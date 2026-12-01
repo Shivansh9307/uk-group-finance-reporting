@@ -1,4 +1,4 @@
--- test: the scale table's description begins SCALE REPLICA and says it is a copy for performance testing, it has every column of dw.fact_outturn with the same type, precision, scale and nullability plus replica_id and is_replica, there is no float or real column, and its keys and amount are unchanged (replica_id and is_replica agree on every row)
+-- test: the scale table's description begins SCALE REPLICA and says it is a copy for performance testing, it has every column of dw.fact_outturn with the same type, precision, scale and nullability plus replica_id and is_replica, there is no float or real column, and replica_id and is_replica agree on every row (that the keys and amounts are unchanged is tested by 961 to 963)
 -- requires: scale.fact_outturn
 SELECT 'description does not begin SCALE REPLICA or does not say it is a copy for performance testing' AS problem, 'scale.fact_outturn' AS detail
 WHERE NOT EXISTS (SELECT 1 FROM sys.extended_properties AS e

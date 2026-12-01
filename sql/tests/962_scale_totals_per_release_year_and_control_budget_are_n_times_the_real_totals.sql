@@ -1,6 +1,6 @@
--- test: for every release, financial year and control budget the total of scale.fact_outturn is exactly N times the total of dw.fact_outturn (decimal, no float), with N times the rows, and the grand total and the total of each financial year tie the same way
--- requires: scale.fact_outturn
-WITH n AS (SELECT CAST(COUNT(DISTINCT replica_id) AS bigint) AS replicas FROM scale.fact_outturn),
+-- test: for every release, financial year and control budget the total of scale.fact_outturn is exactly N times the total of dw.fact_outturn (decimal, no float), with N times the rows, N being the factor audit.scale_build records (so a replica that never loaded fails), and the grand total and the total of each financial year tie the same way
+-- requires: scale.fact_outturn, audit.scale_build
+WITH n AS (SELECT CAST(factor AS bigint) AS replicas FROM audit.scale_build),
 rw AS (
     SELECT f.release_key, r.financial_year, f.control_budget_key, COUNT_BIG(*) AS n_rows, SUM(f.amount_delta) AS amount
     FROM dw.fact_outturn AS f JOIN dw.dim_release AS r ON r.release_key = f.release_key
