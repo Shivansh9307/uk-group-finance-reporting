@@ -82,7 +82,7 @@
                 }
               },
               "nativeQueryRef": "TAC Opening less Prior Year Closing",
-              "displayName": "Opening less last year's closing"
+              "displayName": "Opening minus last year's close"
             },
             {
               "queryRef": "Fact TAC.TAC Restatement",
@@ -97,7 +97,7 @@
                 }
               },
               "nativeQueryRef": "TAC Restatement",
-              "displayName": "Restatement (both files)"
+              "displayName": "Restated, lines in both files"
             }
           ]
         }

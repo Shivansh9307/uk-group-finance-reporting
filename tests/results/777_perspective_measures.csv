@@ -38,6 +38,7 @@ CUBE_NAME,MEASURE_NAME
 "Data Controls","Outturn as at Release (own year)"
 "Data Controls","Difference to File Total"
 "Data Controls","Plan Coverage Total"
+"Data Controls","Plan Measure Label"
 "Data Controls","Rows Read"
 "Data Controls","Rows Loaded"
 "Data Controls","Rows Quarantined"

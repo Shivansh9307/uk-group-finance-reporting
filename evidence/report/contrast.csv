@@ -1,0 +1,24 @@
+kind,name,colour,against,ratio,minimum,result
+text,foreground,#1F2937,#FFFFFF,14.68,4.5,pass
+text,foreground,#1F2937,#F3F4F6,13.34,4.5,pass
+text,secondLevelElements,#4B5563,#FFFFFF,7.56,4.5,pass
+text,secondLevelElements,#4B5563,#F3F4F6,6.87,4.5,pass
+text,textClasses.label,#374151,#FFFFFF,10.31,4.5,pass
+text,textClasses.label,#374151,#F3F4F6,9.37,4.5,pass
+text,neutral,#5F6673,#FFFFFF,5.78,4.5,pass
+text,neutral,#5F6673,#F3F4F6,5.25,4.5,pass
+text,hyperlink,#0072B2,#FFFFFF,5.19,4.5,pass
+text,hyperlink,#0072B2,#F3F4F6,4.71,4.5,pass
+text,text box grey (written by pbir),#666666,#F3F4F6,5.22,4.5,pass
+mark,dataColors[0],#0072B2,#FFFFFF,5.19,3.0,pass
+mark,dataColors[1],#B37400,#FFFFFF,3.88,3.0,pass
+mark,dataColors[2],#8E5EA2,#FFFFFF,4.91,3.0,pass
+mark,dataColors[3],#009E73,#FFFFFF,3.42,3.0,pass
+mark,dataColors[4],#D55E00,#FFFFFF,3.87,3.0,pass
+mark,dataColors[5],#CC79A7,#FFFFFF,3.06,3.0,pass
+mark,dataColors[6],#8C7B00,#FFFFFF,4.24,3.0,pass
+mark,dataColors[7],#555555,#FFFFFF,7.46,3.0,pass
+mark,good,#00508A,#FFFFFF,8.35,3.0,pass
+mark,bad,#D55E00,#FFFFFF,3.87,3.0,pass
+mark,null,#7B8494,#FFFFFF,3.77,3.0,pass
+pair,good against bad,#00508A,#D55E00,2.16,2.0,pass

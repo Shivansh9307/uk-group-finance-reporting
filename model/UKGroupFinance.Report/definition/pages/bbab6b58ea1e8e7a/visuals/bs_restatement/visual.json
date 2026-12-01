@@ -36,7 +36,8 @@
                   "Property": "TAC Restatement"
                 }
               },
-              "nativeQueryRef": "TAC Restatement"
+              "nativeQueryRef": "TAC Restatement",
+              "displayName": "Restated, lines in both files"
             }
           ]
         }

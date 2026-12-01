@@ -66,6 +66,7 @@ var folderOf = new Dictionary<string, string>
     { "Variance to Phased Plan", @"Plan\Derived" },
     { "Variance to Phased Plan %", @"Plan\Derived" },
     { "Latest Release in View", "Report Labels" },
+    { "Plan Measure Label", "Report Labels" },
     { "File Total (4 decimals)", "Audit and control" },
     { "Outturn as at Release (own year)", "Audit and control" },
     { "Difference to File Total", "Audit and control" },

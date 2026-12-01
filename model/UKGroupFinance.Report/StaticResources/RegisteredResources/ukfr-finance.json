@@ -2,21 +2,21 @@
   "name": "ukfr-finance",
   "dataColors": [
     "#0072B2",
-    "#E69F00",
-    "#56B4E9",
+    "#B37400",
+    "#8E5EA2",
     "#009E73",
     "#D55E00",
     "#CC79A7",
-    "#F0E442",
+    "#8C7B00",
     "#555555"
   ],
-  "good": "#0072B2",
-  "neutral": "#6B7280",
+  "good": "#00508A",
+  "neutral": "#5F6673",
   "bad": "#D55E00",
-  "maximum": "#0072B2",
+  "maximum": "#00508A",
   "center": "#F3F4F6",
   "minimum": "#D55E00",
-  "null": "#9CA3AF",
+  "null": "#7B8494",
   "firstLevelElements": "#1F2937",
   "secondLevelElements": "#4B5563",
   "thirdLevelElements": "#E5E7EB",
@@ -165,6 +165,12 @@
           {
             "show": false
           }
+        ],
+        "padding": [
+          {
+            "top": 2,
+            "bottom": 2
+          }
         ]
       }
     },
@@ -173,6 +179,14 @@
         "border": [
           {
             "show": false
+          }
+        ],
+        "padding": [
+          {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
           }
         ]
       }
@@ -223,6 +237,19 @@
           {
             "labelDisplayUnits": 1,
             "fontSize": 24
+          }
+        ]
+      }
+    },
+    "waterfallChart": {
+      "*": {
+        "sentimentColors": [
+          {
+            "totalFill": {
+              "solid": {
+                "color": "#8E5EA2"
+              }
+            }
           }
         ]
       }

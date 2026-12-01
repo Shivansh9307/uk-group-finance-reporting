@@ -67,7 +67,7 @@ test_id,test_name,expected_rows,result_rows,columns,status,max_abs_diff,build_sc
 774,real_terms_statement_total_equals_outturn,9,9,3,pass,0.0000494512927260241,full
 775,real_terms_under_time_and_unit,15,15,3,pass,0.00005245114463127839,full
 776,real_terms_year_without_index_is_blank,4,4,3,pass,0.000029698848367285,full
-777,perspective_measures,53,53,2,pass,,full
+777,perspective_measures,54,54,2,pass,,full
 780,file_control_by_release,31,31,8,pass,0,full
 781,annual_control_rows,60,60,9,pass,0.00000000003,full
 782,pss_control_rows,443,443,11,pass,0.00000000006,full
@@ -127,3 +127,4 @@ test_id,test_name,expected_rows,result_rows,columns,status,max_abs_diff,build_sc
 955,outturn_is_unchanged_with_the_allocation_tables_in_context,9,9,4,pass,0,full
 956,whatif_measures_at_every_setting_2025_26,6,6,7,pass,0.0000430000,full
 957,real_totals_are_identical_at_every_whatif_setting,6,6,5,pass,0,full
+990,plan_measure_label_by_plan_measure,4,4,3,pass,0,full

@@ -2,6 +2,13 @@
 table 'Plan Variance Check'
 	lineageTag: a63a8142-ff23-4345-870a-cb533c3711e6
 
+	/// The plan measure of the row in words, for reading the table: Resource DEL excl. depreciation, Capital DEL, Resource AME or Capital AME. A label, not a number; BLANK when more than one plan measure is in context.
+	measure 'Plan Measure Label' = SWITCH ( SELECTEDVALUE ( 'Plan Variance Check'[Plan Measure] ), "RDEL_EX_DEPN", "Resource DEL excl. depreciation", "CDEL", "Capital DEL", "RAME", "Resource AME", "CAME", "Capital AME" )
+		displayFolder: Report Labels
+		lineageTag: 5d0a6e3c-6b0f-4a42-9a07-3f0f4f6f2b71
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
+
 	/// Financial year of the plan.
 	column 'Financial Year'
 		dataType: string

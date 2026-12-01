@@ -5,9 +5,9 @@ built and why is in [model.md](model.md); how its evidence is kept honest is in 
 
 The hash below is the hash of the model's TMDL files that this page was generated from (`ukfr ledger`, see evidence.md). If the model has changed since, `ukfr ledger check` fails with "model-reference.md is stale" until the page is generated again.
 
-Model projection hash: `5dbb9219c546e3bf9ef07f1ed79400c2077389da6a5ee62af1f3a42adb2414f7`
+Model projection hash: `b1700e1141ff3a1d3c0384cf5c1f50336d4ecc3bf36a604ee6f30085a89c1e7d`
 
-The model has 52 tables, 424 columns, 128 measures, 46 relationships, 23 user-defined functions, 2 roles and 3 perspectives.
+The model has 52 tables, 424 columns, 129 measures, 46 relationships, 23 user-defined functions, 2 roles and 3 perspectives.
 
 ## Tables
 
@@ -46,7 +46,7 @@ The model has 52 tables, 424 columns, 128 measures, 46 relationships, 23 user-de
 | Plan Coverage | table | 8 | 1 | AUDIT and CONTROL, no new number: what the plan fact holds for each plan source, financial year, plan measure and grain, with the number of fact rows, the number of lines in the source sheet and the total. It is how a reader sees which year is published at which grain. Source view dw.v_model_plan_coverage (dw.plan_coverage). |
 | Plan Grain | table | 3 | 0 | AUTHORED list, no amount: the four grains a plan is published at (A OSCAR organisation, B Estimates group, C Estimates 2022-23, D PESA group). A plan can be compared with outturn only at its own grain or coarser. Source view dw.v_model_plan_grain. |
 | Plan Source | table | 15 | 0 | AUTHORED descriptions of published files, no amount: each source and edition a plan comes from: OSCAR Plans, the Estimates workbooks, PESA editions and Spending Review 2025. Carries the basis, whether Scotland is before or after the block grant adjustment and whether the edition is the final plan of its year. Authored descriptions of published files. Source view dw.v_model_plan_source. |
-| Plan Variance Check | table | 17 | 0 | AUDIT and CONTROL, no new number: every plan variance from FY2022-23, one row for each financial year, Spending Review group and plan measure (resource DEL excluding depreciation, capital DEL, departmental resource AME and capital AME), with the independent outturn, the part of the variance each named cause accounts for, the residual and a verdict (ok, fixed, explained with its reason, or unexplained). Amounts in GBP thousands, spending positive; variance is outturn on the plan's basis less plan. Not related to any other table, so no selection reaches it. Full-scope build only. Source view dw.v_model_plan_variance (audit.plan_variance_reconciliation). |
+| Plan Variance Check | table | 17 | 1 | AUDIT and CONTROL, no new number: every plan variance from FY2022-23, one row for each financial year, Spending Review group and plan measure (resource DEL excluding depreciation, capital DEL, departmental resource AME and capital AME), with the independent outturn, the part of the variance each named cause accounts for, the residual and a verdict (ok, fixed, explained with its reason, or unexplained). Amounts in GBP thousands, spending positive; variance is outturn on the plan's basis less plan. Not related to any other table, so no selection reaches it. Full-scope build only. Source view dw.v_model_plan_variance (audit.plan_variance_reconciliation). |
 | PSS Control | table | 13 | 0 | AUDIT and CONTROL, no new number: the Public Spending Statistics database against OSCAR outturn by financial year, Spending Review group and measure (resource DEL excluding depreciation, capital DEL), with the gap and the graded total rows. The known capital DEL gaps of 2023-24 and 2024-25 are in it, not hidden. Full-scope build only. Source view dw.v_model_pss_control (audit.pss_vs_outturn). |
 | Release | table | 11 | 0 | One row per OSCAR in-year release (March 2019 to September 2026, 31 in all). Each release restates the year to date, and Fact Outturn stores the change since the previous release of the same year, so the release is how a view as at a point in time is built. Source view dw.v_model_release. |
 | Scenario | table | 5 | 0 | AUTHORED list, no amount: the five scenarios the model compares: Outturn and Plan (published), Plan (phased) and Own forecast (derived), and Departments' forecast (published). Only Outturn, Plan and Plan (phased) carry rows today. Source view dw.v_model_scenario. |
@@ -2413,6 +2413,18 @@ Format string expression:
 "\£#,##0""k"";-\£#,##0""k"";\£0""k"""
 ```
 
+### Plan Variance Check
+
+#### Plan Measure Label
+
+Display folder `Report Labels`.
+
+The plan measure of the row in words, for reading the table: Resource DEL excl. depreciation, Capital DEL, Resource AME or Capital AME. A label, not a number; BLANK when more than one plan measure is in context.
+
+```dax
+SWITCH ( SELECTEDVALUE ( 'Plan Variance Check'[Plan Measure] ), "RDEL_EX_DEPN", "Resource DEL excl. depreciation", "CDEL", "Capital DEL", "RAME", "Resource AME", "CAME", "Capital AME" )
+```
+
 ### TAC Consolidated Accounts
 
 #### TAC Consolidated Total
@@ -4106,7 +4118,7 @@ What a reader checks before trusting a number: the quarantine tables of the web-
 | Plan Coverage |  | 1 | 7 |
 | Plan Grain |  | 0 | 3 |
 | Plan Source |  | 0 | 14 |
-| Plan Variance Check |  | 0 | 17 |
+| Plan Variance Check |  | 1 | 17 |
 | PSS Control |  | 0 | 13 |
 | Release |  | 0 | 10 |
 

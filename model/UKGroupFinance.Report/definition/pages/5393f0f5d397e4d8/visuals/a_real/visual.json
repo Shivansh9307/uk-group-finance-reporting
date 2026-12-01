@@ -98,7 +98,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'In 2025-26 prices'"
+                  "Value": "'Real terms, all budgets'"
                 }
               }
             }
@@ -124,7 +124,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Outturn of 2025-26 in 2025-26 prices, in billions of pounds'"
+                  "Value": "'Outturn of all budgets for 2025-26 in 2025-26 prices, in billions of pounds; not on the DEL basis of the cards beside it, and equal to the first card because the year is the price year'"
                 }
               }
             }

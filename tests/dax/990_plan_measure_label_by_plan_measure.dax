@@ -1,0 +1,15 @@
+// The label that the reconciliation table on the Variance page shows for each plan measure code, and the number of rows
+// of the table that carry it (364 rows in all in the real data). The label is a text
+// measure: the rows it reads are the table's own.
+EVALUATE
+SELECTCOLUMNS (
+    SUMMARIZECOLUMNS (
+        'Plan Variance Check'[Plan Measure],
+        "label", [Plan Measure Label],
+        "n", COUNTROWS ( 'Plan Variance Check' )
+    ),
+    "measure", 'Plan Variance Check'[Plan Measure],
+    "label", [label],
+    "n", [n]
+)
+ORDER BY [measure]

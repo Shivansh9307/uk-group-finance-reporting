@@ -40,11 +40,11 @@ below: results come from a Desktop that has just loaded the model on disk and re
 straight after. If I edited a result file by hand and ran `ukfr ledger write`, the ledger would accept it as long as it
 equals the expected value. A hosted runner cannot tell the difference.
 
-The ledger in `evidence/ledger.json` holds 993 files: 128 DAX tests, 128 results, 128 expected sources and 129 expected value files (128 and
+The ledger in `evidence/ledger.json` holds 997 files: 129 DAX tests, 129 results, 129 expected sources and 130 expected value files (129 and
 `_meta.csv`), 70 files of the committed-scope set, 29 role-case queries, 23 expected sources and 162 expected value files for them, 173 role-case
 results, the role-case manifest, 2 comparison files and 20 files of the model reference (10 queries, 10 CSVs). The expected values were written at
-`full` scope and the committed set at `committed`. **Tested**: `ukfr ledger check` on 2026-11-25 printed
-`ledger: ok, 993 files, model projection 5dbb9219c546, reference 5dbb9219c546`; the 128 and 173 are the rows of `evidence/model/dax_tests.csv` and
+`full` scope and the committed set at `committed`. **Tested**: `ukfr ledger check` on 2026-12-01 printed
+`ledger: ok, 997 files, model projection b1700e1141ff, reference b1700e1141ff`; the 129 and 173 are the rows of `evidence/model/dax_tests.csv` and
 `evidence/model/rls_tests.csv`, every one with status `pass`.
 
 ## What CI checks

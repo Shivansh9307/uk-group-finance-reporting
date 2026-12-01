@@ -251,6 +251,8 @@ perspective 'Data Controls'
 
 	perspectiveTable 'Plan Variance Check'
 
+		perspectiveMeasure 'Plan Measure Label'
+
 		perspectiveColumn 'Financial Year'
 
 		perspectiveColumn 'Spending Review Group'

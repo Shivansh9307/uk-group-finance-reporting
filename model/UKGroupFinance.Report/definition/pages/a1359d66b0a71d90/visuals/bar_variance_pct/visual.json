@@ -144,6 +144,32 @@
             ]
           }
         }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "maxMarginFactor": {
+              "expr": {
+                "Literal": {
+                  "Value": "40D"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "drillFilterOtherVisuals": true,
@@ -161,7 +187,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'DEL variance % by Spending Review group (blue favourable, orange adverse)'"
+                  "Value": "'DEL variance % by Spending Review group (below plan is favourable: blue; above plan is adverse: orange)'"
                 }
               }
             }
@@ -187,7 +213,27 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bar chart of the DEL variance as a percentage of plan for each Spending Review group in 2024-25, blue where below plan and orange where above'"
+                  "Value": "'Bar chart of the DEL variance as a percentage of plan for each Spending Review group in 2024-25. Each bar carries its value; a negative value is below plan (favourable, blue) and a positive value is above plan (adverse, orange)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Canvas'"
+                }
+              }
+            },
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'8cfb5c06b05c7721'"
                 }
               }
             }

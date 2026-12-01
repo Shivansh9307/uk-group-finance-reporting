@@ -31,7 +31,7 @@ CALENDAR_FUNCTIONS = (
     "DATESBETWEEN",
 )
 # measures that return text (a label for a page) and so have no number format
-TEXT_MEASURES = {"Plan Source and Grain", "Latest Release in View"}
+TEXT_MEASURES = {"Plan Source and Grain", "Latest Release in View", "Plan Measure Label"}
 
 BASE_MEASURES = {
     "Outturn": ("Fact Outturn", "Base"),
@@ -70,6 +70,7 @@ BASE_MEASURES = {
     "Variance to Phased Plan": ("Fact Plan Phased (derived)", r"Plan\Derived"),
     "Variance to Phased Plan %": ("Fact Plan Phased (derived)", r"Plan\Derived"),
     "Latest Release in View": ("Fact Outturn", "Report Labels"),
+    "Plan Measure Label": ("Plan Variance Check", "Report Labels"),
     "File Total (4 decimals)": ("File Control", "Audit and control"),
     "Outturn as at Release (own year)": ("File Control", "Audit and control"),
     "Difference to File Total": ("File Control", "Audit and control"),

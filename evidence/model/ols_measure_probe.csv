@@ -117,6 +117,7 @@ role,user,table,measure,outcome,message
 "Restricted Viewer","chloe.patel@example.org","Pay Coverage","Pay Paybill Mapped",error,"Error: Query (1, 19) The value for 'Pay Paybill Mapped' cannot be determined. Either the column doesn't exist, or there is no current row for this column."
 "Restricted Viewer","chloe.patel@example.org","Pay Coverage","Pay Paybill Published",error,"Error: Query (1, 19) The value for 'Pay Paybill Published' cannot be determined. Either the column doesn't exist, or there is no current row for this column."
 "Restricted Viewer","chloe.patel@example.org","Plan Coverage","Plan Coverage Total",error,"Error: Query (1, 19) The value for 'Plan Coverage Total' cannot be determined. Either the column doesn't exist, or there is no current row for this column."
+"Restricted Viewer","chloe.patel@example.org","Plan Variance Check","Plan Measure Label",error,"Error: Query (1, 19) The value for 'Plan Measure Label' cannot be determined. Either the column doesn't exist, or there is no current row for this column."
 "Restricted Viewer","chloe.patel@example.org","TAC Consolidated Accounts","TAC Consolidated Total",ok,""
 "Restricted Viewer","chloe.patel@example.org","TAC Consolidated Accounts","TAC Elimination Gap",ok,""
 "Restricted Viewer","chloe.patel@example.org","TAC Consolidated Accounts","TAC Elimination Gap %",ok,""

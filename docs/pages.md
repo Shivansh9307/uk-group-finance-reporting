@@ -1,11 +1,13 @@
 # The report pages
 
 `model/UKGroupFinance.Report` is the report that reads the semantic model in `model/UKGroupFinance.SemanticModel` (PBIR, thick
-report, Power BI Desktop only). It has thirteen pages at 1280 x 720: eleven that you navigate to and two that you reach by
-drill-through (`model/UKGroupFinance.Report/definition/pages/`: 13 page folders, two of them `HiddenInViewMode`). Every claim below is labelled **tested** (with the command and the file that holds the result) or **designed**.
+report, Power BI Desktop only). It has fifteen pages: eleven at 1280 x 720 that you navigate to, two of the same size that you reach by
+drill-through, and two small tooltip pages (`model/UKGroupFinance.Report/definition/pages/`: 15 page folders, two of them `HiddenInViewMode`, two of the type Tooltip). Every claim below is labelled **tested** (with the command and the file that holds the result) or **designed**.
 
 How it was made: every page was built with the `pbir` CLI, by the commands in [tools/build_report.sh](../tools/build_report.sh), and
-no report file was edited by hand. One theme (`ukfr-finance`, an accessible Okabe-Ito palette, Segoe UI, no shadows, square
+no report file was edited by hand. A second pass, [tools/finish_report.sh](../tools/finish_report.sh), made the later changes
+the same way: page buttons in place of the page navigator, readable labels, tooltip pages and the theme colours. One theme
+(`ukfr-finance`, an Okabe-Ito based palette with the light colours darkened until they pass a contrast check, Segoe UI, no shadows, square
 borders) carries the formatting; the exceptions are the card and table settings that `pbir` writes on the visual. Amounts show in
 billions or millions through the `Display Unit` calculation group, set by a fixed page filter, and never through a `,,` format
 string. Nothing on a page is a slicer selection, a bookmark or a synced slicer: every fixed state is a page or visual filter with
@@ -15,7 +17,7 @@ its values written in the file.
 
 - Each data visual has a DAX test in `tests/dax/78x_*` or `79x_*` that returns the figures it shows, in the same filter context, and an
   independent SQL (or Python) expectation over `dw` and `audit` in `tests/expected/`. **Tested**: `tools\run_dax_tests.ps1 -Refresh`,
-  `ukfr dax-compare`: 77 of 77 tests passed for the first seven pages, 22 of them new; the whole suite, with the NHS trust accounts, pay bridge, forecast accuracy and allocation pages, is 128 of 128 (`evidence/model/dax_tests.csv`: 128 rows, every status `pass`).
+  `ukfr dax-compare`: 77 of 77 tests passed for the first seven pages, 22 of them new; the whole suite, with the NHS trust accounts, pay bridge, forecast accuracy and allocation pages, is 129 of 129 (`evidence/model/dax_tests.csv`: 129 rows, every status `pass`).
 - I read the displayed figures off the cropped screenshots myself and wrote them to
   [evidence/report/screenshot_figures.csv](../evidence/report/screenshot_figures.csv): 190 figures (120 on the first seven pages, 28 on the three NHS pages, 20 on the pay bridge page, 11 on the forecast accuracy page, 11 on the allocation page), each with its page, visual,
   label, the figure as displayed, the test, the row of the test result and how it is displayed (divisor and decimals).
@@ -26,8 +28,18 @@ its values written in the file.
   screenshot` at scale 2 after a refresh and a wait, cropped to the page canvas (2034 x 1144), so no title bar, account name or path is
   in an image. **Tested**: the same pytest file checks that the thirteen files exist and have the same size. The two drill-through pages
   are captured without a selection, so they show all departments and all groups; reached from a department or a group they open
-  filtered to it. I did not click through a drill-through, and that click is **designed**, not run.
-- `pbir validate --all`: valid, 164 visuals, 185 advisory warnings (below). `pbir bpa run`: passed, 0 errors, 174 warnings, 30 rules, 323
+  filtered to it. The two tooltip pages are not in the screenshot folder (they are 400 x 300, not the page canvas); I looked at their captures.
+- **Interactions: what I checked and what I did not.** I cannot click in this setup (no input is sent to Desktop), so no click below is claimed.
+
+  | Interaction | Checked how | Result |
+  |---|---|---|
+  | Eleven page buttons on eleven pages (121 buttons) | `pbir visuals action` writes the page's name (its folder id, which is what a button must hold) and I read all 121 back from the page files; screenshots of every page | **Tested** (bindings and rendering): every button names an existing page; the page's own button is drawn disabled by Desktop. **Not verified**: the navigation itself, because no click was made |
+  | Page navigator | replaced (see the design table): `pbir` cannot set `showHiddenPages`, and a capture showed the two drill-through pages in the navigator's list | Replaced by the buttons |
+  | Department detail and Group detail, reached by drill-through | a page filter with `--values` (Department for Education; Education) on each page, captured, then removed (`git checkout` of the page file, because adding a filter on the drill field replaced the drill-through field) | **Tested** (target pages): Department detail year to date 155,805.4m, equal to the 155,805,364 thousand of test 790 for the Department for Education; Group detail drew its months and its plan. **Not verified**: the drill-through gesture and the Variance page's two buttons (they bind `Drillthrough` to the page's name and are disabled with nothing selected) |
+  | Back buttons | the `Back` action is on both drill pages, read from the files | **Not verified** by a click |
+  | Tooltip pages (executive line, variance bars) | the pages render with the figures of tests 789 and 793 (plan 602.11bn, outturn 594.45bn, variance -7.66bn, -1.3% for all groups at once, the same total as the waterfall's plan bar and outturn bar); each visual's `visualTooltip` names the page's id | **Tested** (pages and bindings). **Not verified**: the hover itself, and that Desktop filters the page to the point hovered (the group card is empty with every group in view, as it should be) |
+  | Decomposition tree | none is left in the report (see the Variance page) | Replaced |
+- `pbir validate --all`: valid, 283 visuals, 204 advisory warnings (below). `pbir bpa run`: passed, 0 errors, 193 warnings and 121 information findings, 30 rules, 449
   objects, listed in [evidence/report/pbir_bpa.csv](../evidence/report/pbir_bpa.csv).
 - CI (`report-checks`) runs Fab Inspector with the rules in `tests/report/report-rules.json` on the real report and keeps a negative
   control that must fail (`tests/report/report-rules-negative.json`), gating on the JSON output.
@@ -37,7 +49,7 @@ its values written in the file.
 **The plan filter.** One report-level filter keeps the plan measures resource DEL excluding depreciation and capital DEL (`Fact Plan[Plan Measure]`; `tools/build_report.sh report_filters`), so every plan figure on a page is DEL, the voted limits. Departmental AME is a forecast and the in-year outturn of AME is a first look, so an AME variance is a different quantity; it is reconciled on the Variance page and left out of the headline. With every measure the first version of the report led with -8.5% in 2025-26; the DEL figure is -1.3% (`docs/reconciliation.md`, section 9).
 
 Each page has the same header: the title, a subtitle that states the basis (unit, nominal or real terms, structure, year), the latest
-release in the model (measure `Latest Release in View`) and the page navigator. Each plan figure sits beside the plan badge, a table of the
+release in the model (measure `Latest Release in View`) and a row of eleven page buttons (the page you are on is the grey, bold one). Each plan figure sits beside the plan badge, a table of the
 measure `Plan Source and Grain`, which names the plan source and the grain it is published at for the year in view (test 785); a plan
 below its grain is BLANK by the model's grain guard, never a coarse plan repeated.
 
@@ -57,6 +69,8 @@ below its grain is BLANK by the model's grain guard, never a coarse plan repeate
   structure in 2025-26, a Top N filter (test 790); DEL, AME and non-budget (test 791). The charts show no data labels, so only the cards
   are in the figures file.
 - Departments are not a drill-through button here: a right-click on a bar opens Department detail (**designed**; the Variance page has buttons).
+- **Cards in real terms.** The two cards in 2025-26 prices (outturn of all budgets) sit beside DEL cards, and no measure gives real terms on the plan's basis. I kept them and say what they are in the title: "Real terms, all budgets". In 2025-26 the first of them equals the nominal card beside it (the year is the price year). The alt text says the same.
+- **Tooltip.** Hovering the line chart opens the report-page tooltip `Tooltip outturn by year`: the year under the pointer, its outturn and its outturn in 2025-26 prices, GBP billions (test 789).
 
 ### 2. P&L statement
 
@@ -83,11 +97,13 @@ below its grain is BLANK by the model's grain guard, never a coarse plan repeate
   is the theme's `bad`, otherwise `good`; blue and orange, not red and green).
 - **The decomposition tree is gone.** It opened collapsed and showed one number, and the plan measures it split by were mostly AME. In its place is the reconciliation table
   (model table `Plan Variance Check`, from `audit.plan_variance_reconciliation`): the 2024-25 variances that are explained, fixed or unexplained, DEL and AME, in GBP thousands, with the verdict and its reason.
-  The verdict text is cut off at the cell edge in the capture; the full text is in `evidence/full/plan_variance_reconciliation.csv`. Test 800 returns every row of the table (364) and the three
+  The plan measure shows in words (Resource DEL excl. depreciation, Capital DEL, Resource AME, Capital AME) through the text measure `Plan Measure Label` (test 990: each code, its label and the rows that carry it), not as RDEL_EX_DEPN, RAME or CAME. The columns have fixed widths so that the verdict wraps over several lines instead of being cut at the cell edge; the full text is also in `evidence/full/plan_variance_reconciliation.csv`. Test 800 returns every row of the table (364) and the three
   figures and one verdict I read off the capture are in the figures file (**tested**). The cell counts by verdict are in `docs/reconciliation.md`, section 9.
 - **A change from my first design**: I had planned department as the breakdown and control budget below it. Plan is published by Spending
   Review group, so any department or control budget selection is below the plan's grain and `Plan` is BLANK (test 723). The page uses the group and says so.
 - Buttons for the two drill-through pages (greyed in a capture, because nothing is selected).
+- **Colour and sign.** The waterfall's total bars (outturn and plan) are purple, the increase bars dark blue and the decrease bar orange, so the total no longer shares the blue of the increases (theme setting `waterfallChart.sentimentColors.totalFill`, not a local override). Both charts carry data labels: the variance bars show their percentage, whose sign is the direction (below plan is negative and favourable, above plan is positive and adverse), so favourable and adverse are not told by colour alone. The open data questions behind this page (the seven plan variances I cannot explain, among them CLG Communities, and the Home Office fee income) are in [open-questions.md](open-questions.md), questions 1 and 9.
+- **Tooltip.** Hovering a bar of the variance chart opens the report-page tooltip `Tooltip variance by group` (plan, outturn on the plan basis, variance and variance % of the group, 2024-25, GBP billions): the figures of test 793.
 
 ### 4. Department detail (drill-through)
 
@@ -139,6 +155,7 @@ below its grain is BLANK by the model's grain guard, never a coarse plan repeate
 - Six cards: the closing balance of the four blocks of the balance sheet, total assets employed as published and the number of providers with statements. A matrix by block gives, for 2024-25, the closing balance, the opening balance as the file of the year restated it, the closing balance of the year before as that file published it, their difference and the restatement (the values both files hold that differ by GBP 1,000 or more). A column chart gives the restatement of opening net assets by year, one more gives total assets at each year end, a line the providers with statements, and a table the providers that stop reporting with their last year and successor.
 - **Tested**: tests 152 (closing balance and providers by year and block), 153 (opening, prior-year closing, difference, restatement), 154 (restatement against `audit.tac_prior_year_summary`), 155 and 156 and 157 (a balance over a span is the last year; a provider that has gone adds nothing to later years); the 6 card figures are in the figures file and equal test 152.
 - The matrix is by block because the 40 lines of the balance sheet do not fit a readable table beside the charts; the lines are in the model and in test 158.
+- Two column headings of the matrix are renamed with `pbir fields rename` (the display name of the field only): "Opening minus last year's close" (the opening balance of 2024-25 less the closing balance of 2023-24 as that year's file published it) and "Restated, lines in both files" (the restatement). The first is every difference, entries and exits of providers included, the second only the lines that both files hold.
 
 ### 9. NHS cash flow
 
@@ -156,6 +173,7 @@ below its grain is BLANK by the model's grain guard, never a coarse plan repeate
 - **Fixed**: 2024-25 on the cards and the keyed values; every year on the gap table and chart; GBP millions, TAC sign.
 - Four cards (the gap in operating income, operating expenses, total assets and cash), a table of the six control lines for each of the six years (provider sum, consolidated, gap, gap %), a line chart of the gap as a share of the consolidated figure and the eight values keyed for 2024-25 with their printed and PDF pages. The consolidated figures are **authored** (hand-keyed from the published report); the gap is a difference, never a sum.
 - The gap table is longer than its visual and scrolls: the screenshot shows the first 27 of its 36 rows; the figures are in test 162.
+- The note under the keyed values is no longer cut off: the table above it is 24 points shorter and the note 24 points taller. The two open questions about the NHS accounts (the 72 provider-years whose published cash change differs from the balance sheet movement, and the cash-flow residual that I read as depreciation) are in [open-questions.md](open-questions.md), questions 6 and 7.
 - **Tested**: test 162 (36 cells against the provider lines and the keyed values), 163 (the keyed values stay out of real totals); 8 figures in the figures file equal 162. The keyed values are checked in `sql/tests/156`.
 
 ### 11. Pay bridge
@@ -201,23 +219,40 @@ below its grain is BLANK by the model's grain guard, never a coarse plan repeate
 |---|---|---|
 | Synced slicers, state bookmarks | page and visual filters with fixed values; page buttons | `pbir` cannot author them (`docs/spikes/pbir_coverage.md`) |
 | Field parameter switching a visual | fixed measures in fixed visuals | `pbir` cannot author a field parameter on a visual |
-| Expanded decomposition tree | opens collapsed, the page says so | no `pbir` command writes the expansion state |
+| Expanded decomposition tree | no tree: a reconciliation table and ranked bars on the Variance page | a tree opens collapsed and showed one number; no `pbir` command writes the expansion state |
+| Page navigator | eleven page buttons on every page that has a header | the navigator lists the two drill-through pages and truncates its labels, and `pbir` cannot set `showHiddenPages`; the cost is 121 more visuals (every page now has 11 more) |
+| Synced slicers, bookmarks | not built | report-level and page filters with fixed values, and the page buttons, do the job; no manual Desktop step was taken |
 | Department variance and department phased plan | Spending Review group on the Variance and Group detail pages | the plan grain guard: no plan below the group |
 | One statement matrix | two matrices | 39 rows do not fit at a readable size |
 | Text boxes in a small font | 14 point text boxes | `pbir set` writes a text box's paragraphs as a string; only `pbir add title` and `add subtitle` write valid ones, at 24 and 14 points |
 | One visual calculation on a table | dropped | matrix visual calculations do not render (`docs/spikes/pbir_coverage.md`) and no page needed one |
 | Image, map and Q and A visuals | none | out of scope; CI rejects them |
-| Tab order, mobile layout | not set | `pbir` cannot set a tab order; the mobile layout is **designed, not run** |
+| Tab order | not set | `pbir` cannot set a tab order |
+| Mobile layout | **designed, not built** | it cannot be authored with `pbir` and checked without manual steps in Desktop's phone view; the 1280 x 720 pages are the only layout |
+| Hover tooltips | two report-page tooltips, on the executive line and the variance bars | `pbir visuals tooltip --type Canvas` with `visualTooltip.section`; the cards are measures that tests 789 and 793 cover |
 
 ## What the validators say
 
-On the 13 pages and 164 visuals, `pbir validate UKGroupFinance.Report --all` (run from `model/`, 2026-11-25) gives 185 advisory warnings and no error, in six kinds: 72 visuals under the recommended size (the cards are 192 x 92 pixels, on purpose, so that six sit in a row),
-83 visual-level filters (a card must fix its own year, scenario item or period; a page filter cannot differ between cards on one page), 13 text boxes under the height floor for
-their text, 14 visuals with more than four fields (the statement matrices, the tables of controls and the NHS tables), two pages with more than fifteen visuals (the executive summary and the forecast accuracy page) and one for the number of pages.
-`pbir bpa run UKGroupFinance.Report` on the same day passes with 174 warnings. I did not ignore any rule. The committed list [evidence/report/pbir_bpa.csv](../evidence/report/pbir_bpa.csv) has 174 rows, written from that run (`pbir bpa run UKGroupFinance.Report -o json`), so it includes the allocation page's findings.
+On the 15 pages and 283 visuals, `pbir validate UKGroupFinance.Report --all` (run from `model/`) is valid with 204 advisory warnings and no error: 85 visual-level filters (a card must fix its own year, scenario item or period; a page filter cannot differ between cards on one page), 80 visuals under the recommended size (the cards are 192 x 92 pixels, on purpose, so that six sit in a row; the tooltip cards are 188 x 100), 14 visuals with more than four fields, 13 text boxes under the height floor for their text, 11 pages with more than fifteen visuals and one for the number of pages. The eleven pages with a header have crossed fifteen visuals because of the eleven page buttons on each; CI counts data visuals only and keeps the limit at thirty.
+`pbir bpa run UKGroupFinance.Report -o json` passes: 0 errors, 193 warnings, 121 information findings, 30 rules, 449 objects. There is no missing-alt-text finding: every visual, the buttons and the tooltip cards included, carries alt text. The committed list [evidence/report/pbir_bpa.csv](../evidence/report/pbir_bpa.csv) has the 314 findings. I ignored none, and each kind that remains is there for a reason:
+
+| Finding | Count | Why it stays |
+|---|---|---|
+| `PBIR_HARDCODED_COLOR` (information) | 121 | the page buttons carry hex values for their fill, text and outline. The tool can only turn a hex into a theme reference when the colour is in the data palette, and the neutral colours must not be (an eighth series would draw in white). The values are the theme's own neutrals |
+| `PBIR_VISUAL_LEVEL_FILTERS` | 85 | each card fixes its own year, scenario item or period |
+| `PBIR_VISUAL_UNDERSIZED` | 80 | cards of 192 x 92 and 188 x 100 are chosen to fit six in a row and four on a tooltip |
+| `PBIR_TOO_MANY_FIELDS` | 14 | the statement matrices and the control tables |
+| `PBIR_TOO_MANY_VISUALS` | 11 | the page buttons count as visuals |
+| `PBIR_TOO_MANY_PAGES` | 1 | fifteen pages, two of them drill-through and two tooltips |
+| `PBIR_SHOW_ALL_ITEMS` | 2 | the statement matrices, which need their empty spacer rows |
+
+**Contrast.** `tools/check_contrast.py` computes the WCAG 2.1 contrast ratio of the theme's text colours against the backgrounds they sit on (4.5:1 needed) and of its data and semantic colours against the white background of a visual (3:1 needed), and writes [evidence/report/contrast.csv](../evidence/report/contrast.csv): 23 pairs, 0 fail (**tested**: `uv run --project pipeline python -I tools/check_contrast.py`). Before I changed the theme the same script reported six failures: neutral grey on the page background (4.39), amber (2.25), light blue (2.31), yellow (1.32), the null colour (2.54) and good against bad (1.34, my own criterion of 2:1 so that the two read differently in greyscale). I changed the theme only: amber to #B37400, light blue to a purple #8E5EA2, yellow to an olive #8C7B00, good to #00508A, neutral to #5F6673, null to #7B8494. **Not covered**: the series colours of the forecast accuracy page (the method legend draws pale pink, teal and slate and a salmon bar). They are not in the theme (Desktop assigns them), I did not find where, and a fix would need a local colour on each of four charts, and I kept every colour change in the theme. That page's bars are also told apart by the legend and by their position, but the pink bar is below 3:1 and I did not fix it. Text drawn on top of coloured marks was not measured.
 
 ## Things I could not do or check
 
-- I did not click: the drill-through (right-click and buttons), the page navigator, and the decomposition tree's expansion are **designed**; the pages render and the files validate.
+- I did not click anything (see the table of interactions above): navigation, drill-through, Back and hover are not verified; the targets and bindings are.
+- The tooltip pages show their figures only when a point is hovered, and their group and year cards are empty in a capture with no point selected.
+- The forecast accuracy page's series colours (above).
+- The page buttons in a capture: Desktop draws the button of the page itself as disabled; I took that as evidence that it resolves the page, not as a test of the click.
 - The data controls page needs the full-scope database (three of its tables read audit tables that exist only after a full build).
 - The report was captured on one machine in one session; the figures file says what I read, and the tests say what the model returns. They agree on all 190 figures.

@@ -59,3 +59,4 @@ test,reason
 954_allocation_tie_and_coverage_by_year,"needs dw.allocation_pool, dw.fact_allocation, audit.allocation_participation"
 956_whatif_measures_at_every_setting_2025_26,needs dw.fact_allocation
 957_real_totals_are_identical_at_every_whatif_setting,needs dw.fact_allocation
+990_plan_measure_label_by_plan_measure,needs audit.plan_variance_reconciliation

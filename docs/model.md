@@ -780,7 +780,7 @@ its audit table, and DAX tests 780 to 784 show that the model returns the same f
 | Plan Coverage | `dw.v_model_plan_coverage` (`dw.plan_coverage`) | 69 | committed and full | plan fact rows, source lines and total by plan source, year, measure and grain |
 | Annual Control | `dw.v_model_annual_control` (`audit.bud_vs_inyear_del`) | 60 | full | in-year outturn against the restated annual file; only DEL at total level is graded |
 | PSS Control | `dw.v_model_pss_control` (`audit.pss_vs_outturn`) | 443 | full | the Public Spending Statistics database against OSCAR; the capital DEL gaps of 2023-24 and 2024-25 are rows of it |
-| Plan Variance Check | `dw.v_model_plan_variance` (`audit.plan_variance_reconciliation`) | 364 | full | every plan variance from FY2022-23 by group and measure, with the independent outturn, the gaps, the residual and the verdict (ok, fixed, explained, unexplained); related to nothing |
+| Plan Variance Check | `dw.v_model_plan_variance` (`audit.plan_variance_reconciliation`) | 364 | full | every plan variance from FY2022-23 by group and measure, with the independent outturn, the gaps, the residual and the verdict (ok, fixed, explained, unexplained); related to nothing. One text measure, `Plan Measure Label`, gives the plan measure in words for the report's table (test 990) |
 | Load Control | `dw.v_model_load_control` | 46 | full | rows read, loaded and quarantined of every in-year and annual file |
 
 The four full-scope views need files that are not in git, so a model on a committed-scope database cannot refresh these four
