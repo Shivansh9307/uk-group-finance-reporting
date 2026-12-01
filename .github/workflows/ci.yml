@@ -228,7 +228,7 @@ jobs:
         # Nothing it writes goes to evidence/build (the replica's own audit file goes to a temporary folder).
         run: |
           source .github/scripts/step-timer.sh
-          timed scale_build bash -o pipefail -c 'uv run --project pipeline --frozen ukfr scale build --factor 2 --out-dir "$RUNNER_TEMP/scale" | tee "$RUNNER_TEMP/scale-build.txt"'
+          timed scale_build bash -o pipefail -c 'uv run --project pipeline --frozen ukfr scale build --factor 2 --yes --out-dir "$RUNNER_TEMP/scale" | tee "$RUNNER_TEMP/scale-build.txt"'
           timed scale_tests bash -o pipefail -c 'UKFR_REQUIRE_SCALE=1 uv run --project pipeline --frozen pytest -q -m scale | tee "$RUNNER_TEMP/pytest-scale.txt"'
 
       - name: Recompute the committed-scope expected values
