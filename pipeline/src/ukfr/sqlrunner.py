@@ -12,7 +12,8 @@ run again without losing data (`IF OBJECT_ID(...) IS NULL CREATE TABLE ...`); `p
 what they own (`DROP ... IF EXISTS`, then create).
 
 Scope. `-- scope: full` in the header marks a file that needs data that is not in git; the default
-is `committed`.
+is `committed`. `-- scope: scale` marks a file of the scale replica: `ukfr build` never runs it, only
+`ukfr scale build` does.
 
 `sql/tests/` holds invariant checks (a query that returns the offending rows); the build never runs
 them and pytest does.
@@ -31,7 +32,7 @@ from pathlib import Path
 LAYER_ORDER = ("raw", "quarantine", "authored", "synthetic", "stg", "dw", "scale", "audit")
 PRE_BY_DEFAULT = frozenset({"raw", "quarantine"})
 TESTS_DIR = "tests"
-SCOPES = ("committed", "full")
+SCOPES = ("committed", "full", "scale")
 
 _FILE_RE = re.compile(r"^(\d{3})_([a-z0-9][a-z0-9_]*)\.sql$")
 _GO_RE = re.compile(r"^\s*GO(?:\s+\d+)?\s*(?:--.*)?$", re.IGNORECASE)
@@ -142,17 +143,18 @@ def discover(sql_root: Path) -> list[SqlFile]:
             if phase not in ("pre", "post"):
                 raise SqlLayoutError(f"{p}: phase must be pre or post, got {phase!r}")
             if scope not in SCOPES:
-                raise SqlLayoutError(f"{p}: scope must be committed or full, got {scope!r}")
+                raise SqlLayoutError(f"{p}: scope must be committed, full or scale, got {scope!r}")
             files.append(SqlFile(entry.name, number, m.group(2), p, phase, scope))
     order = {name: i for i, name in enumerate(LAYER_ORDER)}
     return sorted(files, key=lambda f: (order[f.layer], f.number))
 
 
 def select(files: list[SqlFile], phase: str, scope: str) -> list[SqlFile]:
-    """The files of one phase that the chosen build scope includes (`full` includes `committed`)."""
+    """The files of one phase that the chosen build scope includes (`full` includes `committed`). Files of scope
+    `scale` belong to `ukfr scale build` alone: no other scope selects them, and that scope selects nothing else."""
     if scope not in SCOPES:
         raise ValueError(f"scope must be one of {SCOPES}")
-    allowed = {"committed"} if scope == "committed" else {"committed", "full"}
+    allowed = {"committed": {"committed"}, "full": {"committed", "full"}, "scale": {"scale"}}[scope]
     return [f for f in files if f.phase == phase and f.scope in allowed]
 
 

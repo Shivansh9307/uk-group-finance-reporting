@@ -1,5 +1,5 @@
-"""Command line: fetch, build, build-summary, control, inventory, real-totals, negative-control, expected, dax-compare,
-rls-expected, rls-compare, model-docs, ledger, profile, zip-head."""
+"""Command line: fetch, build, scale, build-summary, control, inventory, real-totals, negative-control, expected,
+dax-compare, rls-expected, rls-compare, model-docs, ledger, profile, zip-head."""
 
 from __future__ import annotations
 
@@ -130,6 +130,29 @@ def _build(args) -> int:
         )
     except (ValueError, RuntimeError) as exc:
         print(f"build failed: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _scale(args) -> int:
+    from . import scale as scalemod
+    from .db import DbSettings
+
+    root = find_repo_root()
+    settings = DbSettings.from_env()
+    if args.database:
+        settings = settings.with_database(args.database)
+    try:
+        scalemod.build_scale(
+            settings,
+            root,
+            factor=args.factor,
+            target_rows=args.target_rows,
+            out_dir=args.out_dir,
+            allow_main_database=args.yes,
+        )
+    except (scalemod.ScaleError, ValueError, RuntimeError) as exc:
+        print(f"scale build failed: {exc}", file=sys.stderr)
         return 1
     return 0
 
@@ -351,6 +374,16 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--wait", type=float, default=0, metavar="SECONDS", help="retry the first login for this long")
     b.add_argument("--list-stages", action="store_true", help="print the load stages and exit")
     b.set_defaults(func=_build)
+    sc = sub.add_parser("scale", help="the labelled scale replica of the outturn fact (outside the normal builds)")
+    sc_sub = sc.add_subparsers(dest="scale_cmd", required=True)
+    sb = sc_sub.add_parser("build", help="fill scale.fact_outturn with N exact copies of dw.fact_outturn")
+    size = sb.add_mutually_exclusive_group(required=True)
+    size.add_argument("--factor", type=int, help="number of copies N (replica 0 is the real one)")
+    size.add_argument("--target-rows", type=int, help="the smallest factor that holds at least this many rows")
+    sb.add_argument("--database", help="database to build in (default UKFR_SQL_DATABASE)")
+    sb.add_argument("--out-dir", type=Path, help="where scale_build.csv goes (default evidence/scale)")
+    sb.add_argument("--yes", action="store_true", help="allow the default database name")
+    sb.set_defaults(func=_scale)
     c = sub.add_parser("control", help="independent recomputation of source-file controls")
     c.add_argument("what", choices=["inyear", "bud", "pss", "forecast", "tac"])
     c.add_argument("--out", type=Path, help="output CSV (default data/audit/<what>_independent_control.csv)")

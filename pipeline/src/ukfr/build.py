@@ -89,11 +89,20 @@ def record_scope(db: Db, scope: str) -> None:
     )
 
 
+# Audit tables that a normal build does not export: the scale build writes its own file (evidence/scale/), so that a
+# database that also holds the scale replica still writes the same files to evidence/build.
+NOT_EXPORTED = frozenset({"scale_build"})
+
+
 def export_audit(db: Db, out_dir: Path) -> list[Path]:
     """Write each table in schema `audit` to `<out_dir>/<table>.csv`, sorted by primary key (then by
     the whole row), UTF-8, LF line ends. Removes CSVs there that no longer have a table."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    tables = [r[0] for r in db.query("SELECT name FROM sys.tables WHERE schema_id = SCHEMA_ID(N'audit') ORDER BY name")]
+    tables = [
+        r[0]
+        for r in db.query("SELECT name FROM sys.tables WHERE schema_id = SCHEMA_ID(N'audit') ORDER BY name")
+        if r[0] not in NOT_EXPORTED
+    ]
     written: list[Path] = []
     for table in tables:
         pk = [
