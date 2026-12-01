@@ -15,6 +15,12 @@ from ukfr.scale import DEFAULT_TARGET_ROWS, EVIDENCE_NAME, ScaleError, factor_fo
 
 REAL_LAYERS = ("raw", "quarantine", "authored", "synthetic", "stg", "dw", "audit")
 NAMES_SCALE = re.compile(r"(?<![A-Za-z0-9_])\[?scale\]?\.\[?[A-Za-z_]")
+# in a model file: the table written out, or the schema as a Power Query navigation step (Schema = "scale")
+NAMES_SCALE_IN_MODEL = re.compile(r"scale\.fact_outturn|\[scale\]\.|\"scale\"\.|Schema\s*=\s*\"scale\"", re.IGNORECASE)
+
+
+def names_scale_in_model_text(text: str) -> bool:
+    return bool(NAMES_SCALE_IN_MODEL.search(text))
 
 
 def test_only_the_scale_build_runs_the_scale_sql_files(repo_root):
@@ -67,9 +73,42 @@ def test_no_real_sql_file_and_no_model_file_names_the_scale_schema(repo_root):
     for path in sorted((repo_root / "model").rglob("*")):
         if path.is_file() and path.suffix in {".tmdl", ".json", ".pbir", ".pbism", ".pbip"}:
             text = path.read_text(encoding="utf-8", errors="replace")
-            if re.search(r"scale\.fact_outturn|\[scale\]\.|\"scale\"\.", text):
+            if names_scale_in_model_text(text):
                 offenders.append(path.relative_to(repo_root).as_posix())
     assert not offenders, offenders
+
+
+@pytest.mark.parametrize(
+    "text, names_it",
+    [
+        # how every partition of the model reads a table: navigation by schema and item
+        ('Source{[Schema = "scale", Item = "fact_outturn"]}[Data]', True),
+        ('Source{[Schema="scale",Item="fact_outturn"]}[Data]', True),
+        ('Source{[Item = "fact_outturn", Schema = "scale"]}[Data]', True),
+        ('Source{[Schema = "scale", Item = "anything_else"]}[Data]', True),
+        ("SELECT * FROM scale.fact_outturn", True),
+        ("SELECT * FROM [scale].[fact_outturn]", True),
+        ('Source{[Schema = "dw", Item = "fact_outturn"]}[Data]', False),
+        ('Source{[Schema = "dw", Item = "v_model_fact_outturn"]}[Data]', False),
+        ("a description that says the table is read at scale. Then more text", False),
+    ],
+)
+def test_the_model_guard_catches_every_way_a_partition_can_name_the_scale_schema(text, names_it):
+    """The guard above can fail: each way a partition can name the replica is caught, and a real partition is not."""
+    assert names_scale_in_model_text(text) is names_it
+
+
+def test_the_guard_finds_the_replica_in_a_temporary_partition_file(tmp_path):
+    """The same function the real scan calls, run over a temporary partition file instead of the model."""
+    partition = tmp_path / "Fact Outturn.tmdl"
+    partition.write_text(
+        "table 'Fact Outturn'\n"
+        "\tpartition 'Fact Outturn' = m\n"
+        "\t\tsource =\n"
+        '\t\t\tlet t = Source{[Schema = "scale", Item = "fact_outturn"]}[Data] in t\n',
+        encoding="utf-8",
+    )
+    assert names_scale_in_model_text(partition.read_text(encoding="utf-8"))
 
 
 def _evidence(repo_root) -> dict[str, str]:
@@ -90,6 +129,7 @@ def test_the_committed_full_factor_run_is_internally_consistent_and_reaches_100_
     assert (factor - 1) * real_rows < DEFAULT_TARGET_ROWS, "the factor is the smallest that reaches 100 million rows"
     assert Decimal(row["scale_total"]) == factor * Decimal(row["real_total"])
     assert Decimal(row["load_seconds"]) > 0 and Decimal(row["table_size_mb"]) > 0
+    assert int(row["row_groups"]) > 0 and row["row_groups"] == row["compressed_row_groups"]
     text = "\n".join(row.values())
     assert ":\\" not in text and "/Users/" not in text
 
