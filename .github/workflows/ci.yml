@@ -230,6 +230,9 @@ jobs:
           source .github/scripts/step-timer.sh
           timed scale_build bash -o pipefail -c 'uv run --project pipeline --frozen ukfr scale build --factor 2 --yes --out-dir "$RUNNER_TEMP/scale" | tee "$RUNNER_TEMP/scale-build.txt"'
           timed scale_tests bash -o pipefail -c 'UKFR_REQUIRE_SCALE=1 uv run --project pipeline --frozen pytest -q -m scale | tee "$RUNNER_TEMP/pytest-scale.txt"'
+          # the tests that must still hold with the replica present: nothing real reads it (821, 964), the register and the
+          # audit export leave it out
+          timed scale_guards bash -o pipefail -c 'UKFR_REQUIRE_SCALE=1 uv run --project pipeline --frozen pytest -q pipeline/tests/test_sql_invariants.py pipeline/tests/test_register.py pipeline/tests/test_audit_output.py -k "821_only or 964_nothing or test_the_synthetic_schemas_hold or test_the_audit_export" | tee "$RUNNER_TEMP/pytest-scale-guards.txt"'
 
       - name: Recompute the committed-scope expected values
         # The expected values of the DAX tests are written at full scope, which a runner cannot build. A second set is
@@ -279,7 +282,7 @@ jobs:
             echo
             echo "Test results:"
             echo '```'
-            for f in pytest-unit pytest-db pytest-scale; do
+            for f in pytest-unit pytest-db pytest-scale pytest-scale-guards; do
               echo "$f: $(tail -n 1 "$RUNNER_TEMP/$f.txt" 2>/dev/null)"
             done
             echo '```'
