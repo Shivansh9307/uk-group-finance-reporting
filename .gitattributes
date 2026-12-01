@@ -50,3 +50,5 @@ docs/model-reference.md text eol=lf
 
 # Diagnosis output of the seasonal forecast (tests/diagnostics): LF so a rerun leaves git status clean.
 tests/diagnostics/*.csv text eol=lf
+# Written by `ukfr scale build` (the full-factor run); pinned to LF.
+evidence/scale/*.csv text eol=lf
