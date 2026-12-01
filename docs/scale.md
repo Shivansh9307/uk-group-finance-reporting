@@ -4,7 +4,7 @@
 model, a query or an aggregation against a fact of the size where design choices start to matter (DirectQuery,
 aggregations, a composite model). The real fact has 658,554 rows; nothing about it needs 100 million rows, and this page
 says plainly that the copy is a test rig and not data. Every claim is labelled **tested** (with the command and the result
-file) or **designed** (not run).
+file), **observed** (I saw it once or twice and kept no result file) or **designed** (not run).
 
 ## What it is, and what it is not
 
@@ -42,14 +42,19 @@ uv run --project pipeline ukfr scale build --target-rows 100000000     # the sam
   (151 times 658,554 is 99,441,654; 152 times it is 100,100,208). **Tested**: `pipeline/tests/test_scale_files.py`.
 - `ukfr build` does not touch the replica: `audit.table_counts` leaves the `scale` schema out by name, and the export of
   the audit tables to `evidence/build` skips `audit.scale_build`, whose own file is `evidence/scale/scale_build.csv`.
-  A database that holds the replica therefore writes the same files to `evidence/build` as one that does not
-  (**tested**: `pipeline/tests/test_scale.py`).
+  A database that holds the replica therefore writes the same files to `evidence/build` as one that does not.
+  **Tested**: `pipeline/tests/test_scale.py::test_the_table_counts_rebuilt_with_the_replica_present_are_the_same_and_leave_the_replica_out`
+  runs `sql/audit/090_table_counts.sql` again in a database that holds the replica, requires the counts to be unchanged and
+  to name no scale table, exports every audit table to a temporary folder (never `evidence/build`), requires that no
+  `scale_build.csv` is among them and, in a committed-scope database, that `table_counts.csv` equals the committed copy
+  byte for byte. CI runs it after the factor-2 build.
 
 ## Result of the full-factor run (tested)
 
 Command: `ukfr scale build --factor 152` in a database built with `ukfr build --scope full --recreate --yes`
 (SQL Server 2022 Developer on the development machine, default instance, `max server memory` 8 GB). Result file:
-[`evidence/scale/scale_build.csv`](../evidence/scale/scale_build.csv), which is `audit.scale_build` as the build wrote it.
+[`evidence/scale/scale_build.csv`](../evidence/scale/scale_build.csv), which is `audit.scale_build` as the build wrote it, including the row-group counts. It is the second full-factor run
+(the first, 175.1 s, was before the row-group columns existed); the load time varies by a few seconds between runs.
 
 | Measure | Value |
 |---|---:|
@@ -59,19 +64,20 @@ Command: `ukfr scale build --factor 152` in a database built with `ukfr build --
 | Total of `amount_delta` in the replica (GBP thousand) | 1,382,995,342,098.272 |
 | Total of `amount_delta` in the real fact (GBP thousand) | 9,098,653,566.436 |
 | The replica total divided by N | 9,098,653,566.436 (difference 0) |
-| Load time (the insert loop) | 175.1 s |
+| Load time (the insert loop) | 179.5 s |
 | Table size, `sp_spaceused` reserved | 608.1 MB |
 | Table size, `sp_spaceused` data | 593.8 MB |
-| Row groups | 152, all compressed |
+| Row groups, and how many are compressed | 152 and 152 |
 
 The size is small because the replicas are exact repeats: a columnstore index stores each distinct value once per row group
 and run-length encodes the rest, and the replicas repeat the same values. A table of 100 million different
 rows would be much larger. A performance test of storage size on this table says almost nothing; a test of query plans,
-storage-engine scans and the shape of a composite model says what it should, and that is what the table is for. The
-same command at factor 2 on a database built with `--scope committed` (the CI path) gives 1,317,108 rows in 6.8 s and 7.5 s
-(two runs, 8.1 MB).
+storage-engine scans and the shape of a composite model says what it should, and that is what the table is for. At
+factor 2 on a database built with `--scope committed` (the CI path) the table holds 1,317,108 rows and is 8.1 MB. I
+observed loads of 6.8 s and 7.5 s locally and 4.2 s in one CI run; these are observations, not a committed result file.
 
-Total per fiscal year, real against replica divided by N (query run against the full-factor database, **tested**):
+Total per fiscal year, real against replica divided by N. This is the output of one run of this query against the
+full-factor database (**observed**, not a committed result file; `sql/tests/962` asserts the same tie, and a finer one, on every run):
 
 ```sql
 SELECT r.financial_year,
@@ -102,20 +108,21 @@ sum up to its last release); they are only the numbers the two tables must agree
 | Test | What it proves | Runs |
 |---|---|---|
 | `sql/tests/961_scale_replica_rows_are_n_exact_copies_of_the_real_rows.sql` | the row count is N times the real count; the replica ids are exactly 0 to N-1; each replica has the real row count, amount sum, key sums and row checksum; `audit.scale_build` records what the table holds | replica built |
-| `sql/tests/962_scale_totals_per_release_year_and_control_budget_are_n_times_the_real_totals.sql` | for every release, financial year and control budget, rows and total are exactly N times the real ones (decimal); the same for each year and in total | replica built |
+| `sql/tests/962_scale_totals_per_release_year_and_control_budget_are_n_times_the_real_totals.sql` | for every release, financial year and control budget, rows and total are exactly N times the real ones (decimal), N being the factor `audit.scale_build` records, so a replica that never loaded fails; the same for each year and in total | replica built |
 | `sql/tests/963_scale_replica_zero_is_the_real_fact_row_for_row.sql` | replica 0 against `dw.fact_outturn`, every distinct row with its multiplicity, `EXCEPT` in both directions | replica built |
 | `sql/tests/964_nothing_in_the_real_warehouse_reads_the_scale_schema.sql` | no object outside the `scale` schema references it (`sys.sql_expression_dependencies`, check constraints excluded, plus the text of every module and every foreign key); this covers `dw`, `stg`, `audit` and every `dw.v_model_` view | always |
-| `sql/tests/965_scale_table_is_labelled_a_replica_and_typed_like_the_real_fact.sql` | the description begins `SCALE REPLICA`; same columns and types as `dw.fact_outturn` plus the two replica columns; no float | replica built |
-| `pipeline/tests/test_scale_files.py` | the scale files are run by nothing but `ukfr scale build`; the factor arithmetic; no SQL file, model file or report file names the schema; the committed evidence file is consistent (rows equal N times the real rows, total equals N times the real total, at least 100 million rows, started from the real rows of the full build) | always |
-| `pipeline/tests/test_scale.py` | the row count by the partition statistics (a second route), the index type and row groups, the audit file against the table, and that a build's own outputs leave the replica out | replica built |
+| `sql/tests/965_scale_table_is_labelled_a_replica_and_typed_like_the_real_fact.sql` | the description begins `SCALE REPLICA`; same columns and types as `dw.fact_outturn` plus the two replica columns; no float; `is_replica` agrees with `replica_id` (that keys and amounts are unchanged is 961 to 963) | replica built |
+| `pipeline/tests/test_scale_files.py` | the scale files are run by nothing but `ukfr scale build`; the factor arithmetic; no SQL file, model file or report file names the schema; no model partition names the schema, by table name or as a `Schema = "scale"` navigation step, and the guard is itself tested on strings that must and must not match; the committed evidence file is consistent (rows equal N times the real rows, total equals N times the real total, at least 100 million rows, all row groups compressed, started from the real rows of the full build) | always |
+| `pipeline/tests/test_scale.py` | the row count by the partition statistics (a second route), the index type and row groups (also against the audit row), the audit file against the table, and that the table counts and the audit export, rebuilt with the replica present, leave it out | replica built |
 
 A test marked `scale` skips when the replica is not built, and fails when `UKFR_REQUIRE_SCALE=1`. A single planted error
 (one amount in one replica moved by 0.0001) made 961 and 962 fail, and a view over the replica made 964 fail, on a
-factor-2 database (**tested** by hand; I restored both and the tests passed again).
+factor-2 database (**observed** once by hand, not a committed test; I restored both and the tests passed again).
 
 CI: the job `pipeline-sql` has one added step, `Scale replica at factor 2`, after the database tests. It runs
 `ukfr scale build --factor 2` in the database the committed build just made and then `pytest -m scale` with
-`UKFR_REQUIRE_SCALE=1`. The ordinary database-test step is now `pytest -m "db and not scale"`.
+`UKFR_REQUIRE_SCALE=1`. A second call then reruns 821, 964, the register test and the audit export test with the replica present, so that the
+exclusions they carry are exercised. The ordinary database-test step is now `pytest -m "db and not scale"`.
 
 ## Does the scale model need a replica-specific key?
 
