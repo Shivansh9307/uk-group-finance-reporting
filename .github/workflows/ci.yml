@@ -220,7 +220,16 @@ jobs:
       - name: Database tests
         run: |
           source .github/scripts/step-timer.sh
-          timed db_tests bash -o pipefail -c 'uv run --project pipeline --frozen pytest -q -m db | tee "$RUNNER_TEMP/pytest-db.txt"'
+          timed db_tests bash -o pipefail -c 'uv run --project pipeline --frozen pytest -q -m "db and not scale" | tee "$RUNNER_TEMP/pytest-db.txt"'
+
+      - name: Scale replica at factor 2
+        # `ukfr scale build` is not part of any normal build. Factor 2 puts the real rows and one replica (about 1.3 million
+        # rows) into scale.fact_outturn in the database just built, then the scale tests run with the replica required.
+        # Nothing it writes goes to evidence/build (the replica's own audit file goes to a temporary folder).
+        run: |
+          source .github/scripts/step-timer.sh
+          timed scale_build bash -o pipefail -c 'uv run --project pipeline --frozen ukfr scale build --factor 2 --out-dir "$RUNNER_TEMP/scale" | tee "$RUNNER_TEMP/scale-build.txt"'
+          timed scale_tests bash -o pipefail -c 'UKFR_REQUIRE_SCALE=1 uv run --project pipeline --frozen pytest -q -m scale | tee "$RUNNER_TEMP/pytest-scale.txt"'
 
       - name: Recompute the committed-scope expected values
         # The expected values of the DAX tests are written at full scope, which a runner cannot build. A second set is
@@ -270,7 +279,7 @@ jobs:
             echo
             echo "Test results:"
             echo '```'
-            for f in pytest-unit pytest-db; do
+            for f in pytest-unit pytest-db pytest-scale; do
               echo "$f: $(tail -n 1 "$RUNNER_TEMP/$f.txt" 2>/dev/null)"
             done
             echo '```'
