@@ -54,3 +54,11 @@ SET table_size_mb = CAST(CAST(REPLACE(s.reserved, ' KB', '') AS decimal(18,1)) /
 FROM audit.scale_build AS b CROSS JOIN #space AS s;
 DROP TABLE #space;
 GO
+
+-- the row groups of the table, from the storage statistics: how many, and how many are compressed (not open or closed delta stores)
+UPDATE audit.scale_build
+SET row_groups = (SELECT COUNT(*) FROM sys.dm_db_column_store_row_group_physical_stats
+                  WHERE object_id = OBJECT_ID(N'scale.fact_outturn') AND state_desc <> 'TOMBSTONE'),
+    compressed_row_groups = (SELECT COUNT(*) FROM sys.dm_db_column_store_row_group_physical_stats
+                             WHERE object_id = OBJECT_ID(N'scale.fact_outturn') AND state_desc = 'COMPRESSED');
+GO

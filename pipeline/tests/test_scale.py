@@ -9,7 +9,8 @@ from decimal import Decimal
 
 import pytest
 
-from ukfr.build import export_audit
+from ukfr import sqlrunner
+from ukfr.build import DEFAULT_AUDIT_DIR, export_audit
 from ukfr.scale import EVIDENCE_NAME, export_scale_build
 
 pytestmark = [pytest.mark.db, pytest.mark.scale]
@@ -61,10 +62,38 @@ def test_the_audit_file_is_the_audit_table_and_the_normal_export_does_not_write_
     assert "scale_build.csv" not in {p.name for p in export_audit(scale_db, tmp_path / "build")}
 
 
-def test_a_database_that_holds_the_replica_leaves_the_real_counts_alone(scale_db):
-    """audit.table_counts is rebuilt by every build and leaves the scale schema out by name"""
-    assert scale_db.scalar("SELECT COUNT(*) FROM audit.table_counts WHERE schema_name = 'scale'") == 0
-    real = scale_db.scalar(
-        "SELECT COUNT(*) FROM audit.table_counts WHERE schema_name = 'dw' AND table_name = 'fact_outturn'"
+def test_the_table_counts_rebuilt_with_the_replica_present_are_the_same_and_leave_the_replica_out(
+    scale_db, repo_root, tmp_path
+):
+    """Rebuilds audit.table_counts from its SQL file now that the replica exists (the file the build runs, in this
+    database), exports every audit table to a temporary folder, and compares. In a committed-scope database the
+    exported table_counts.csv must also equal the committed evidence/build copy byte for byte."""
+    before = scale_db.query("SELECT schema_name, table_name, row_count FROM audit.table_counts ORDER BY 1, 2")
+    assert before
+    files = [f for f in sqlrunner.discover(repo_root / "sql") if f.rel == "audit/090_table_counts.sql"]
+    assert len(files) == 1
+    sqlrunner.run_file(scale_db, files[0])
+    after = scale_db.query("SELECT schema_name, table_name, row_count FROM audit.table_counts ORDER BY 1, 2")
+    # a full-scope database has tables that files after audit/090 create (they were not in the stored counts), so every
+    # stored count must be unchanged and extra rows are allowed; a committed-scope database is compared in full below
+    assert set(before) <= set(after), sorted(set(before) - set(after))
+    assert not [r for r in after if r[0] == "scale"]
+    assert ("dw", "fact_outturn") in {(r[0], r[1]) for r in after}
+    exported = {p.name: p for p in export_audit(scale_db, tmp_path)}
+    assert "scale_build.csv" not in exported and "table_counts.csv" in exported
+    scope = scale_db.scalar(
+        "SELECT CAST(value AS varchar(20)) FROM sys.extended_properties WHERE class = 0 AND name = N'ukfr_build_scope'"
     )
-    assert real == 1
+    if scope == "committed":
+        want = (repo_root / DEFAULT_AUDIT_DIR / "table_counts.csv").read_bytes().replace(b"\r\n", b"\n")
+        assert exported["table_counts.csv"].read_bytes() == want
+
+
+def test_the_row_groups_in_the_audit_row_are_the_row_groups_of_the_table(scale_db):
+    row_groups, compressed = scale_db.query("SELECT row_groups, compressed_row_groups FROM audit.scale_build")[0]
+    live = scale_db.query(
+        "SELECT COUNT(*), SUM(CASE WHEN state_desc = 'COMPRESSED' THEN 1 ELSE 0 END) "
+        "FROM sys.dm_db_column_store_row_group_physical_stats "
+        "WHERE object_id = OBJECT_ID('scale.fact_outturn') AND state_desc <> 'TOMBSTONE'"
+    )[0]
+    assert (row_groups, compressed) == (int(live[0]), int(live[1])) and row_groups > 0

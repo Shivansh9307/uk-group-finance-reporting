@@ -1,2 +1,2 @@
-factor,row_count,real_rows,scale_total,real_total,load_seconds,table_size_mb,data_size_mb
-152,100100208,658554,1382995342098.272,9098653566.436,175.1,608.1,593.8
+factor,row_count,real_rows,scale_total,real_total,load_seconds,table_size_mb,data_size_mb,row_groups,compressed_row_groups
+152,100100208,658554,1382995342098.272,9098653566.436,179.5,608.1,593.8,152,152

@@ -62,6 +62,8 @@ CREATE TABLE audit.scale_build (
     load_seconds    decimal(10,1)  NOT NULL,
     table_size_mb   decimal(12,1)  NULL,
     data_size_mb    decimal(12,1)  NULL,
+    row_groups      int            NULL,
+    compressed_row_groups int      NULL,
     CONSTRAINT pk_audit_scale_build PRIMARY KEY (factor)
 );
 GO
