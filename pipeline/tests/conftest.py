@@ -15,6 +15,7 @@ from dbfixtures import (  # noqa: F401  (fixtures and hooks)
     pytest_collection_modifyitems,
     pytest_configure,
     repo_root,
+    scale_db,
 )
 
 from ukfr.config import parse_settings

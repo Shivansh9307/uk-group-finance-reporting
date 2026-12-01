@@ -10,6 +10,8 @@ Scope of a SQL test:
 - `committed`: runs on a build from the files in git, which is what CI builds;
 - `full`: needs a full-scope build (`-- requires:` objects that only a full build creates, or
   `-- marker: localdata` for files outside git). CI skips these; a local full build runs them.
+- `scale`: needs the scale replica (`-- requires:` an object of `scale.*` or `audit.scale_build`). Built by
+  `ukfr scale build`, not by any build; CI builds it at factor 2 and runs these with the replica required.
 
 The evidence file is the file in `evidence/` that the test reads, found by the `audit.<table>` names in
 its text; a test that has none reads the warehouse directly and its evidence is the query itself.
@@ -98,7 +100,9 @@ def sql_assertions(root: Path) -> tuple[list[SqlAssertion], list[str]]:
         seen[ident] = rel
         marker = d.get("marker", "")
         requires = d.get("requires", "")
-        scope = "full" if marker == "localdata" or requires else "committed"
+        needed = [n.strip().lower() for n in requires.split(",")]
+        is_scale = any(n.startswith("scale.") or n == "audit.scale_build" for n in needed)
+        scope = "scale" if is_scale else "full" if marker == "localdata" or requires else "committed"
         out.append(
             SqlAssertion(
                 ident=ident,
@@ -145,7 +149,7 @@ def python_assertions(root: Path) -> list[PyAssertion]:
                 continue
             doc = ast.get_docstring(node)
             proves = doc.strip().splitlines()[0] if doc else node.name.removeprefix("test_").replace("_", " ")
-            scope = "full" if "localdata" in marks else "committed"
+            scope = "scale" if "scale" in marks else "full" if "localdata" in marks else "committed"
             out.append(
                 PyAssertion(
                     ident=f"{path.stem}::{node.name}",
@@ -178,6 +182,8 @@ def _cell(text: str) -> str:
 
 
 def where_runs(scope: str) -> str:
+    if scope == "scale":
+        return "CI (pipeline-sql, replica at factor 2) and locally after `ukfr scale build`"
     return "CI (pipeline-sql) and local builds" if scope == "committed" else "local full build only"
 
 
@@ -186,9 +192,10 @@ def render_markdown(root: Path) -> str:
     py = python_assertions(root)
     lines = [
         f"{len(sql)} SQL assertions ({sum(a.scope == 'committed' for a in sql)} committed scope, "
-        f"{sum(a.scope == 'full' for a in sql)} full scope) and {len(py)} Python assertions that read the built "
+        f"{sum(a.scope == 'full' for a in sql)} full scope, {sum(a.scope == 'scale' for a in sql)} scale replica) and "
+        f"{len(py)} Python assertions that read the built "
         f"database ({sum(a.scope == 'committed' for a in py)} committed scope, "
-        f"{sum(a.scope == 'full' for a in py)} full scope).",
+        f"{sum(a.scope == 'full' for a in py)} full scope, {sum(a.scope == 'scale' for a in py)} scale replica).",
         "",
         "### SQL assertions (`sql/tests/`)",
         "",

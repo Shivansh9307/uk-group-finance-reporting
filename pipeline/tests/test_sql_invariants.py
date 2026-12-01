@@ -4,11 +4,15 @@ Each file is one query that returns the rows that break the invariant, so zero r
 first lines carry `-- test: <what must hold>`; a check that reads data that is not in git adds
 `-- marker: localdata` and is skipped when `$UKFR_DATA_DIR` has no files. A check on objects that only a
 full-scope build creates adds `-- requires: schema.table[, schema.table]` and is skipped when the
-database was built without them (a committed-scope build). Adding a check means adding a file; this
-module collects it by scanning the folder.
+database was built without them (a committed-scope build). A check that requires an object of the scale replica
+(`scale.fact_outturn`, `audit.scale_build`) is marked `scale`, and with `UKFR_REQUIRE_SCALE=1` a replica that has not
+been built is a failure instead of a skip. Adding a check means adding a file; this module collects it by scanning
+the folder.
 """
 
 from __future__ import annotations
+
+import os
 
 import pytest
 
@@ -23,8 +27,18 @@ def test_the_sql_tests_folder_is_not_empty():
     assert FILES, f"no .sql files under {SQL_DIR / 'tests'}"
 
 
+def _is_scale_object(name: str) -> bool:
+    return name.lower().startswith("scale.") or name.lower() == "audit.scale_build"
+
+
+def _requires(directives: dict[str, str]) -> list[str]:
+    return [n.strip() for n in directives.get("requires", "").split(",") if n.strip()]
+
+
 def _param(path):
     marks = [pytest.mark.db]
+    if any(_is_scale_object(n) for n in _requires(sqlrunner.header_directives(path.read_text(encoding="utf-8")))):
+        marks.append(pytest.mark.scale)
     if sqlrunner.header_directives(path.read_text(encoding="utf-8")).get("marker") == "localdata":
         marks.append(pytest.mark.localdata)
     return pytest.param(path, marks=marks, id=path.relative_to(SQL_DIR / "tests").as_posix())
@@ -36,8 +50,12 @@ def test_invariant(db, path):
     d = sqlrunner.header_directives(text)
     assert "test" in d, f"{path.name} needs a '-- test: ...' line near the top"
     assert len(sqlrunner.split_batches(text)) == 1, f"{path.name}: a test is one batch (no GO)"
-    for needed in (n.strip() for n in d.get("requires", "").split(",") if n.strip()):
+    for needed in _requires(d):
         if db.scalar("SELECT OBJECT_ID(?)", (needed,)) is None:
+            if _is_scale_object(needed) and os.environ.get("UKFR_REQUIRE_SCALE") == "1":
+                pytest.fail(
+                    f"{needed} is not in this database but UKFR_REQUIRE_SCALE=1 (run `ukfr scale build`)", pytrace=False
+                )
             pytest.skip(f"{needed} is not in this database (built without the scope that creates it)")
     rows = db.query(text)
     shown = "\n".join(repr(r) for r in rows[:10])

@@ -17,11 +17,12 @@ def test_every_sql_test_has_a_header_and_is_listed_exactly_once(repo_root):
 def test_every_assertion_has_a_scope_and_a_place_it_runs(repo_root):
     listed, _ = inventory.sql_assertions(repo_root)
     py = inventory.python_assertions(repo_root)
-    assert {a.scope for a in listed} <= {"committed", "full"}
-    assert {a.scope for a in py} <= {"committed", "full"}
+    assert {a.scope for a in listed} <= {"committed", "full", "scale"}
+    assert {a.scope for a in py} <= {"committed", "full", "scale"}
     for a in listed:
         if a.marker == "localdata" or a.marker.startswith("requires"):
-            assert a.scope == "full", a.name
+            assert a.scope in ("full", "scale"), a.name
+            assert (a.scope == "scale") == ("scale." in a.marker or "audit.scale_build" in a.marker), a.name
     assert any(a.scope == "committed" for a in listed) and any(a.scope == "full" for a in listed)
     assert py, "no Python test that reads the database was found"
 

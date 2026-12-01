@@ -17,12 +17,25 @@ from ukfr.config import data_dir, find_repo_root
 from ukfr.db import Db, DbSettings
 
 REQUIRE = "UKFR_REQUIRE_DB"
+REQUIRE_SCALE = "UKFR_REQUIRE_SCALE"
 
 
 def _unavailable(reason: str):
     if os.environ.get(REQUIRE) == "1":
         pytest.fail(f"database tests are required ({REQUIRE}=1) but {reason}", pytrace=False)
     pytest.skip(reason)
+
+
+@pytest.fixture(scope="session")
+def scale_db(db):
+    """The database, when it holds the scale replica; otherwise a skip, or a failure with UKFR_REQUIRE_SCALE=1."""
+    missing = [n for n in ("scale.fact_outturn", "audit.scale_build") if db.scalar("SELECT OBJECT_ID(?)", (n,)) is None]
+    if missing:
+        reason = "the scale replica is not built (run `ukfr scale build`)"
+        if os.environ.get(REQUIRE_SCALE) == "1":
+            pytest.fail(f"scale tests are required ({REQUIRE_SCALE}=1) but {reason}", pytrace=False)
+        pytest.skip(reason)
+    return db
 
 
 @pytest.fixture(scope="session")
@@ -59,6 +72,11 @@ def pytest_configure(config):
         "markers",
         "db: needs the SQL Server database built by `ukfr build` (skipped when it is not there; "
         "CI sets UKFR_REQUIRE_DB=1 so a skip becomes a failure)",
+    )
+    config.addinivalue_line(
+        "markers",
+        "scale: needs the scale replica built by `ukfr scale build` (skipped when it is not there; "
+        "UKFR_REQUIRE_SCALE=1 makes that a failure, CI sets it for the factor-2 step)",
     )
     config.addinivalue_line(
         "markers", "localdata: needs source files that are not in git (under UKFR_DATA_DIR); skipped when absent"

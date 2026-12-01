@@ -136,7 +136,9 @@ def test_the_synthetic_schemas_hold_exactly_the_registered_tables_and_no_fact_or
         "SELECT SCHEMA_NAME(schema_id) + '.' + name FROM sys.tables "
         "WHERE SCHEMA_NAME(schema_id) IN ('synthetic', 'scale') ORDER BY 1"
     )
-    assert {t[0] for t in tables} == SYNTHETIC_TABLES, tables
+    # the scale replica (`ukfr scale build`, not part of a normal build) is the one other table that may be here; the
+    # scale tests (sql/tests/961 to 965) and docs/scale.md own it
+    assert {t[0] for t in tables} - {"scale.fact_outturn"} == SYNTHETIC_TABLES, tables
     readers = db.query(
         "SELECT DISTINCT OBJECT_SCHEMA_NAME(d.referencing_id) + '.' + OBJECT_NAME(d.referencing_id) "
         "FROM sys.sql_expression_dependencies AS d "
