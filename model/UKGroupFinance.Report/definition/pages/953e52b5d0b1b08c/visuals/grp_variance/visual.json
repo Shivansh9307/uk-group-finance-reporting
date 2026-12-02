@@ -124,7 +124,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Outturn less the derived phased plan for the selected year, in the display unit carried from the Variance page (billions of pounds)'"
+                  "Value": "'Outturn less the derived phased plan for 2025-26 in millions of pounds Group detail always shows 2025-26 in millions of pounds, whatever year the Variance page shows.'"
                 }
               }
             }

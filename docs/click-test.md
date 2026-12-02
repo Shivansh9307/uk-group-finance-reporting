@@ -43,10 +43,10 @@ has no committed figure it says "write down" and I record what you saw, without 
 |---|---|---|---|---|
 | 18 | Variance | With nothing selected, look at the **Department detail** and **Group detail** buttons (bottom right) | Both are greyed out | |
 | 19 | Variance | Click the **Business and Trade** bar in the chart "DEL variance %" (label -23.8%) | The other charts cross-highlight; the **Group detail** button becomes active | |
-| 20 | Variance | Ctrl+click **Group detail** | `Group detail: outturn and phased plan` opens for **2024-25** filtered to Business and Trade, in billions: the cards read about £2.47bn (Plan basis, to date), £3.24bn (Phased plan), -£0.77bn (Variance to phased plan) and -23.8% (the Variance bar's label); the chart axis and the table read in billions, no figure ends in a percent sign; the badge reads `Supplementary Estimate 2024-25, Departmental DEL budgets at Estimates group`; the subtitle fits on one line and does not cover the Back button. Write down the cards and the first two table rows | |
+| 20 | Variance | Ctrl+click **Group detail** | `Group detail: outturn and phased plan` opens for **2025-26** in millions whatever year the Variance page shows, filtered to Business and Trade: the cards show amounts such as `£1,234.5m`, none ends in a percent sign; the chart axis and the table read in millions; the badge reads `Supplementary Estimate 2025-26, Departmental DEL budgets at Estimates group`; the subtitle `GBP millions, always 2025-26, not the Variance year; ...` fits on one line clear of the Back button; Variance % is a percent. There are no committed 2025-26 figures for the group: write down the four cards and the first two table rows | |
 | 21 | Group detail | Ctrl+click **Back** | Returns to the Variance page | |
 | 22 | Variance | With the bar still selected, look at **Department detail** | Write down whether it is active. I expect it to stay greyed (the page has no department field), which would be correct, not a fault | |
-| 23 | Variance | Click an empty part of the chart to clear the selection, then right-click the **Business and Trade** bar > Drill through | **Group detail** is offered (and Department detail is not); click it: it opens as in step 20 (cards, chart, table and badge drawn in billions, as step 20) | |
+| 23 | Variance | Click an empty part of the chart to clear the selection, then right-click the **Business and Trade** bar > Drill through | **Group detail** is offered (and Department detail is not); click it: it opens as in step 20 (2025-26, millions, no percent signs on the amounts) | |
 | 24 | Group detail | Ctrl+click **Back** | Returns to the Variance page | |
 
 ## D. Hover tooltips
@@ -59,9 +59,16 @@ has no committed figure it says "write down" and I record what you saw, without 
 | 28 | Variance | Hover the **Cabinet Office** bar | The tooltip changes to Cabinet Office; its variance % is -15.0% | |
 | 29 | Executive summary | Hover a card, a bar of "Ten largest departments", and the empty page | No tooltip page opens from them | |
 
-## Repeat after the fix (steps 18 to 24)
+## Repeat after the fix (steps 19, 20, 21, 23, 24, and the unit on step 14)
 
-The first run failed steps 20 and 23: Group detail opened empty because the drill-through carried the Variance page's year (2024-25) and the page filtered 2025-26 as well. I removed the page's year filter and the badge's, so the page follows the carried year. Steps 18 to 24 were repeated after that change and showed a second defect (unscaled amounts with a percent format, and a subtitle that overflowed), fixed by removing the page's own unit filter and shortening the subtitle; steps 19, 20 and 23 are repeated again, and in step 14 please also write down the unit of the year-to-date card; the first run's results are in `evidence/report/click_test.csv`.
+Steps 20 and 23 failed twice. First the page opened empty (the drill-through carried the Variance year, 2024-25, into a page that fixes 2025-26). Then it opened drawn but every amount was unscaled with a percent format. The cause: a drill-through also carries the filter of the visual it starts from, and the Variance page's bar chart has the filter `Comparison` = `Variance %`, which switches off the `Display Unit` scaling (DAX table in [pages.md](pages.md)). `pbir` cannot turn off "Keep all filters" on a page, so it is one manual step in Desktop, then the repeat. With it off Group detail always shows 2025-26 in millions of pounds, whatever year the Variance page shows (the cost of this design).
+
+**The manual step (the user does it once, in the open `t38` Desktop window):**
+1. Go to the page **Group detail** (it is hidden: right-click its tab > Unhide, or open it from the tab list).
+2. Click an empty part of the page so no visual is selected. In the Visualizations pane, on the Build visual tab, find the **Drill through** section (it lists `Spending Review Group` under "Drill through fields"). Set **Keep all filters** to **Off**. Change nothing else.
+3. File > **Save**. Accept any upgrade or format prompt that appears and say so. Then close Desktop and tell me; I review the diff, restore the `$schema` lines Desktop strips, check only that one setting changed, and reopen Desktop for the repeat.
+
+**The repeat** (one session after I reopen): step 14 again, writing down the unit of the year-to-date card; steps 19, 20, 21, 23 and 24 as written above.
 
 ## E. After the last step
 

@@ -295,6 +295,7 @@ PBIR_VISUAL_LEVEL_FILTERS,warning,Department detail.Page/dept_ytd.Visual,Visual 
 PBIR_VISUAL_UNDERSIZED,warning,Department detail.Page/dept_ytd.Visual,"Visual 'dept_ytd' (cardVisual) is width 232px, height 84px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_UNDERSIZED,warning,Department detail.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 76px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Group detail.Page/group_months.Visual,Visual 'group_months' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_VISUAL_LEVEL_FILTERS,warning,Group detail.Page/grp_badge.Visual,Visual 'grp_badge' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Group detail.Page/grp_badge.Visual,"Visual 'grp_badge' (tableEx) is width 472px, height 116px (recommend >= width 300px, height 200px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Group detail.Page/grp_basis.Visual,Visual 'grp_basis' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Group detail.Page/grp_basis.Visual,"Visual 'grp_basis' (cardVisual) is width 232px, height 84px (recommend >= width 290px, height 140px)"

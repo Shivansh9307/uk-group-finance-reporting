@@ -140,7 +140,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Table of outturn on the plan's basis, the derived phased plan and the variance to it for each month of the selected year, in the display unit carried from the Variance page (billions of pounds)'"
+                  "Value": "'Table of outturn on the plan's basis, the derived phased plan and the variance to it for each month of 2025-26, in millions of pounds Group detail always shows 2025-26 in millions of pounds, whatever year the Variance page shows.'"
                 }
               }
             }
