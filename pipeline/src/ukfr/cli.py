@@ -253,6 +253,8 @@ def _expected(args) -> int:
                 args.out_dir,
                 skip_unavailable=args.skip_unavailable,
                 skipped=skipped,
+                dax_dir=args.dax_dir,
+                sql_dir=args.sql_dir,
             )
     except modeltests.ModelTestError as exc:
         print(f"expected: {exc}", file=sys.stderr)
@@ -271,8 +273,8 @@ def _dax_compare(args) -> int:
     root = find_repo_root()
     expected_dir = args.expected_dir or root / modeltests.EXPECTED_DIR
     try:
-        problems = modeltests.check_pairs(root)
-        outcomes = modeltests.compare_all(root, expected_dir, args.results_dir)
+        problems = modeltests.check_pairs(root, args.dax_dir, expected_dir if args.dax_dir else None)
+        outcomes = modeltests.compare_all(root, expected_dir, args.results_dir, args.dax_dir)
     except modeltests.ModelTestError as exc:
         print(f"dax-compare: {exc}", file=sys.stderr)
         return 1
@@ -417,6 +419,8 @@ def main(argv: list[str] | None = None) -> int:
         help="leave out (and list in _skipped.csv) a test whose expected source reads a file that is not in git; "
         "used for the committed-scope set, which has to be reproducible on a runner with no data/raw",
     )
+    e.add_argument("--dax-dir", type=Path, help="another folder of .dax tests (default tests/dax); the scale model's")
+    e.add_argument("--sql-dir", type=Path, help="the folder of their expected .sql files (default tests/expected)")
     e.set_defaults(func=_expected)
     d = sub.add_parser(
         "dax-compare", help="compare tests/results with tests/expected; write evidence/model/dax_tests.csv"
@@ -424,6 +428,7 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--expected-dir", type=Path, help="default tests/expected")
     d.add_argument("--results-dir", type=Path, help="default tests/results")
     d.add_argument("--evidence", type=Path, help="default evidence/model/dax_tests.csv")
+    d.add_argument("--dax-dir", type=Path, help="another folder of .dax tests (default tests/dax); the scale model's")
     d.set_defaults(func=_dax_compare)
     r = sub.add_parser("rls-expected", help="run tests/rls/expected/*.sql for every role case; write the expected CSVs")
     r.add_argument("--filter", help="only the cases whose name contains this text")

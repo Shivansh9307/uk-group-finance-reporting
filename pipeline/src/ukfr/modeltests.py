@@ -75,19 +75,25 @@ def expected_sources(root: Path, expected_dir: Path | None = None) -> dict[str, 
     return out
 
 
-def check_pairs(root: Path) -> list[str]:
-    """Problems with the pairing of tests and expected sources (empty when every .dax has one source and back)."""
+def check_pairs(root: Path, dax_dir: Path | None = None, sql_dir: Path | None = None) -> list[str]:
+    """Problems with the pairing of tests and expected sources (empty when every .dax has one source and back).
+
+    `dax_dir` and `sql_dir` name another pair of folders (the scale model's tests); the defaults are tests/dax and
+    tests/expected.
+    """
     problems = []
-    dax = {p.stem: p for p in dax_tests(root)}
-    exp = expected_sources(root)
+    dax = {p.stem: p for p in dax_tests(root, dax_dir)}
+    exp = expected_sources(root, sql_dir)
+    dax_name = (dax_dir or DAX_DIR).as_posix()
+    exp_name = (sql_dir or EXPECTED_DIR).as_posix()
     for stem in dax:
         if not ID_RE.match(stem):
             problems.append(f"{stem}.dax: the name must be <three digits>_<lower_case_words>")
         if stem not in exp:
-            problems.append(f"{stem}.dax has no tests/expected/{stem}.sql (or .py)")
+            problems.append(f"{stem}.dax has no {exp_name}/{stem}.sql (or .py)")
     for stem in exp:
         if stem not in dax:
-            problems.append(f"tests/expected/{exp[stem].name} has no tests/dax/{stem}.dax")
+            problems.append(f"{exp_name}/{exp[stem].name} has no {dax_name}/{stem}.dax")
     ids = [s[:3] for s in dax]
     for i in sorted({i for i in ids if ids.count(i) > 1}):
         problems.append(f"test number {i} is used by more than one .dax file")
@@ -198,6 +204,8 @@ def write_expected(
     *,
     skip_unavailable: bool = False,
     skipped: list[tuple[str, str]] | None = None,
+    dax_dir: Path | None = None,
+    sql_dir: Path | None = None,
 ) -> list[tuple[str, int]]:
     """Run every expected source whose stem contains `pattern` and write its CSV. Returns (stem, rows).
 
@@ -206,13 +214,13 @@ def write_expected(
     appended to `skipped` as (stem, reason) and, for a whole run, written to `_skipped.csv` next to the CSVs, so a
     reader of a partial set can see what is missing and why. A reason never holds a path.
     """
-    problems = check_pairs(root)
+    problems = check_pairs(root, dax_dir, sql_dir)
     if problems:
         raise ModelTestError("; ".join(problems))
-    out_dir = out_dir or root / EXPECTED_DIR
+    out_dir = out_dir or sql_dir or root / EXPECTED_DIR
     skipped = skipped if skipped is not None else []
     done = []
-    for stem, src in expected_sources(root).items():
+    for stem, src in expected_sources(root, sql_dir).items():
         if pattern and pattern not in stem:
             continue
         missing = unmet_requirements(db, src)
