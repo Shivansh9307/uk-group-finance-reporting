@@ -264,6 +264,10 @@ the captures `evidence/aggregations/xe_*.csv`, the compact traces in `evidence/a
 | Miss: outturn by year x revision number (`106`) | `attemptFailed`, "no column mapping" for `Fact Outturn (scale)[Revision Number]` | 0 | 1 | **1** (1,036 ms, 31 rows) | 31 | 1,049 |
 | Miss: the hidden forced-DirectQuery measure by year x department | `attemptFailed` | 0 | 1 | **1** | 537 | 1,671 |
 
+A capture of a hit is a file with a header and no row. That is an absence and not a broken session, and [`evidence/aggregations/README.md`](../evidence/aggregations/README.md) says how I know: the misses come from the same recipe and each holds its one statement, and
+a positive control, `xe_control_hit_year_department.csv`, ran the hit query `103` while one statement known to reach SQL Server was sent from `sqlcmd`: the capture holds that statement and nothing else, and the trace is `matchFound` with no DirectQuery event
+(**tested**: `pipeline/tests/test_scale_model.py`). The control session left out the client name of an unrelated test run that was using the database at the time, the capture being database-wide; the other captures had no exclusion and hold no statement from any client. One capture per query, cold cache, one machine.
+
 The Extended Events client of the one statement of a miss is `Framework Microsoft SqlClient Data Provider`; the schema probes in the refresh capture come from `Mashup Engine`. The three
 `attemptFailed` rewrites are what a missing mapping looks like; I did not trace a type mismatch in this model (the spike did, [desktop_capabilities.md](spikes/desktop_capabilities.md)). The hit and the miss return the same
 numbers: test 106 summed over its revision numbers equals test 101 per year, test 105 summed over control budgets equals it too, and test 107 returns the aggregation and the forced-DirectQuery measure side by side with
@@ -337,7 +341,7 @@ The aggregation table is 128,005 rows and 3,179,600 bytes; the DirectQuery table
 (sql test 303), so the year is the unit that changes; the window keeps all nine years of the data and one more. **Desktop stores the policy and never applies it**: refreshes here are TMSL with `applyRefreshPolicy: false` and I never called `RequestRefresh`, so no partition per year exists, the
 polling expression never ran, and what the refresh did is run the one partition query with the parameters' default values (`RangeStart` 1 April 2018, `RangeEnd` 1 April 2027, which cover every period). What it does in the service (partitions by year, incremental refresh of the last one) is **designed, not run**.
 
-**Folding is tested.** The refresh of the whole scale model took 9.1 s (`tools/run_dax.ps1 -Refresh`), of which the one query of the aggregation table was 2,696.7 ms and returned 128,005 rows. The Extended Events capture [`evidence/aggregations/xe_refresh_agg.csv`](../evidence/aggregations/xe_refresh_agg.csv) holds it:
+**Folding is tested.** The one query of the aggregation table took 2,696.7 ms and returned 128,005 rows (`tools/run_dax.ps1 -Refresh`). The Extended Events capture [`evidence/aggregations/xe_refresh_agg.csv`](../evidence/aggregations/xe_refresh_agg.csv) holds it:
 `select [_].[release_key], ... from [scale].[v_model_fact_outturn_month_agg] as [_] where [_].[period_start_date] >= convert(datetime2, '2018-04-01 00:00:00') and [_].[period_start_date] < convert(datetime2, '2027-04-01 00:00:00')`.
 The date predicate reached SQL Server, as the spike found for a small table. No statement of that refresh read the DirectQuery view.
 
@@ -345,9 +349,14 @@ The date predicate reached SQL Server, as the spike found for a small table. No 
 
 - No report page and no visual on the scale model (the one blank page exists so that Desktop opens the project). Nothing was timed through Performance Analyzer.
 - One machine, one run order each way, five runs per cell; the DirectQuery figure is for this exact-repeat table.
-- BPA on the scale model, TE2 and `te/bpa/rules.json`: [`evidence/scale/bpa_scale_model.txt`](../evidence/scale/bpa_scale_model.txt), 13 findings, none at severity 3. Two are the string `Financial Year` relationship keys that the real model has too; five are the label rules written for the synthetic tables
-  (the rule for a `(scale)` table asks for a description beginning `SYNTHETIC` and the folder `Synthetic`, while the task's label is `SCALE REPLICA, test rig, not data`; I left the rule file alone because CI compares its counts for the real model); one is the `Scenario` copy whose description no longer begins `AUTHORED`;
-  five are "unnecessary column" findings on columns that the aggregation mapping or a copied dimension holds (an aggregation column is used by the engine, not by a DAX expression).
+- BPA on the scale model (Tabular Editor 2, `te/bpa/rules.json`, [`evidence/scale/bpa_scale_model.txt`](../evidence/scale/bpa_scale_model.txt)): 13 findings, **6 of them at severity 3**, so the rule file would fail a `model-bpa` run on this model.
+  CI runs that job on the real model only (`BPA_MODEL_DIR`), so no job fails, and this model is not covered by the committed counts in `evidence/bpa`. The six are all label rules:
+  `Fact Outturn (scale)` and `Fact Outturn Month Agg (scale)` ("Derived table says so in its name and description", 2), their visible columns `Revision Number`, `Replica Id` and `Is Replica`
+  ("Derived table has its visible columns in the Derived folder", 3) and the `Scenario` copy ("Authored table says so in its description", 1). They conflict with the label I chose: for a table whose name ends in `(scale)` the rules
+  expect a description that begins `SYNTHETIC` and the display folder `Synthetic` (they were written for the synthetic tables), while every table and measure here says `SCALE REPLICA, test rig, not data`, which is what says plainly
+  that the replica is not data; and the `Scenario` copy has the description of a dimension copy and not of the authored list. I did not change the rule file, because the committed counts for the real model are compared against it.
+  The other seven are below severity 3: two are the string `Financial Year` relationship keys (severity 1; the real model has them too) and five are "unnecessary column" findings (severity 2) on columns that the aggregation mapping
+  or a copied dimension holds (an aggregation column is used by the engine, not by a DAX expression).
 
 ## Not run
 
