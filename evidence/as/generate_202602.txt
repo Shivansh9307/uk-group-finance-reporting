@@ -1,0 +1,10 @@
+# tools\deploy_as.ps1 -Action Generate -MaxPeriod 202602
+# exit code 0
+Tabular Editor 2.29.0 (build 2.29.9750.30716)
+--------------------------------
+Loading model...
+Loaded script: <repo>\te\scripts\as_monthly_partitions.csx
+Executing script 0...
+Partitions of Fact Outturn: 99 (P201800 to P202602)
+Saving Model.bim file to TMDL ...
+No file changed.

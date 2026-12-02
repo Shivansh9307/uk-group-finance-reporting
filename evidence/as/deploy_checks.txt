@@ -1,0 +1,48 @@
+# Checks on UKGroupFinance_test, period 202603. Commands as run from the repository root; output as printed.
+
+> tools\as_partitions.ps1 -Action List -Database UKGroupFinance_test
+  exit code 0
+  UKGroupFinance_test: 99 partitions, 652668 rows
+
+# check 1: AddMonth with a wrong -ExpectedRows removes the partition it added
+> tools\as_partitions.ps1 -Action AddMonth -Database UKGroupFinance_test -Period 202603 -ExpectedRows 1
+  exit code 1
+  Added and processed P202603 in UKGroupFinance_test: 5886 rows (state Ready)
+  Removed partition P202603 again after the failure.
+  Partition P202603 holds 5886 rows, expected 1.
+
+> tools\as_partitions.ps1 -Action List -Database UKGroupFinance_test
+  exit code 0
+  UKGroupFinance_test: 99 partitions, 652668 rows
+
+# check 2: a month closed after the TMDL was generated, and what a redeploy does to it
+> tools\as_partitions.ps1 -Action AddMonth -Database UKGroupFinance_test -Period 202603 -ExpectedRows 5886
+  exit code 0
+  Added and processed P202603 in UKGroupFinance_test: 5886 rows (state Ready)
+
+> tools\as_partitions.ps1 -Action List -Database UKGroupFinance_test
+  exit code 0
+  UKGroupFinance_test: 100 partitions, 658554 rows
+
+> tools\deploy_as.ps1 -Action Deploy -Environments test -KeepPartitions
+  exit code 0
+  Deploy: UKGroupFinance_test
+    Deploying...
+    Deployment succeeded.
+  Processed UKGroupFinance_test: 100 partitions of Fact Outturn, 2.5 s
+
+> tools\as_partitions.ps1 -Action List -Database UKGroupFinance_test
+  exit code 0
+  UKGroupFinance_test: 100 partitions, 658554 rows
+
+> tools\deploy_as.ps1 -Action Deploy -Environments test
+  exit code 0
+  Deploy: UKGroupFinance_test
+    Deploying...
+    Deployment succeeded.
+  Processed UKGroupFinance_test: 99 partitions of Fact Outturn, 2.5 s
+
+> tools\as_partitions.ps1 -Action List -Database UKGroupFinance_test
+  exit code 0
+  UKGroupFinance_test: 99 partitions, 652668 rows
+

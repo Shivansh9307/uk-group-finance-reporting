@@ -1,2 +1,2 @@
-Added and processed P202603 in UKGroupFinance_prod: 5886 rows (state Ready)
   closed period 202603: 5886 rows moved of 5886 in UKGroupFinance, amount 92810936.5086
+Added and processed P202603 in UKGroupFinance_prod: 5886 rows (state Ready)

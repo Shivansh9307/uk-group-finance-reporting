@@ -1,1 +1,1 @@
-as-sidecar close-month failed: period 202603 is already loaded into UKGroupFinance_t33 (5886 fact rows, 1 ledger rows): a month is closed once
+as-sidecar close-month failed: period 202603 is already loaded into UKGroupFinance_as (5886 fact rows, 1 ledger rows): a month is closed once
