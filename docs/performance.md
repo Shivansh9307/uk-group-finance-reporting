@@ -207,7 +207,7 @@ a difference of a millisecond or two a win. (An earlier version with the pool in
 lower median in all twelve cells; that model was replaced because a pool table cannot be secured, [security.md](security.md#the-allocation-and-the-what-if-under-the-two-roles), and its timings are not kept.)
 
 **Each form equals its own SQL recomputation; the forms differ by rounding.** **Tested**: tests 952 and 953 return both forms side by side with their difference. Each test checks that each form equals its own SQL
-recomputation (`ukfr dax-compare`: 128 of 128 pass; largest absolute difference 0 for both); they do not check that the two forms are equal. The plain form is the pool times the stored weight with each product held to four decimals
+recomputation (`ukfr dax-compare`: 129 of 129 pass; largest absolute difference 0 for both); they do not check that the two forms are equal. The plain form is the pool times the stored weight with each product held to four decimals
 (the engine rounds a product with a fixed-decimal amount), the rewrite is the stored amount that carries the rounding remainder. They differ, in GBP thousands, by at most 0.0002 in a department-year cell (GBP 0.20)
 and by at most 0.0004 in a year (GBP 0.40), read from the two result files (108 cells, 8 years).
 

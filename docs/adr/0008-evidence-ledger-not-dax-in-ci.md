@@ -41,8 +41,9 @@ case and model-reference file, the build scope of each expected set, and the has
 - Refreshing the evidence is a seven-step procedure in a fixed order, and it needs Desktop and the full-scope database
   ([evidence.md](../evidence.md#how-to-refresh-it)). That is the price of the check.
 - A release workflow (`.github/workflows/release.yml`) runs the same check on a tag before it publishes. **Tested**: it ran
-  once, on the tag `v1.0.0` on 2026-11-24, and every step succeeded ([run 45298915073](https://github.com/Shivansh9307/uk-group-finance-reporting/actions/runs/45298915073)); it has not run on
-  any other tag.
+  on the tags `v1.0.0` (2026-11-24, [run 45298915073](https://github.com/Shivansh9307/uk-group-finance-reporting/actions/runs/45298915073)),
+  `v1.1.0` (2026-11-25, run 45555417651) and `v1.2.0` (2026-12-02, run 46804273031), and each run concluded success
+  (`gh run list --workflow release.yml`).
 
 ## Evidence
 
@@ -53,5 +54,5 @@ case and model-reference file, the build scope of each expected set, and the has
 - **Tested**: the write gate, the check, the projection and the committed-scope set, in `pipeline/tests/test_ledger.py`
   (no database or Desktop needed).
 - The ledger itself: [evidence/ledger.json](../../evidence/ledger.json); the comparisons it embeds:
-  [evidence/model/dax_tests.csv](../../evidence/model/dax_tests.csv) (84 of 84),
-  [evidence/model/rls_tests.csv](../../evidence/model/rls_tests.csv) (87 of 87).
+  [evidence/model/dax_tests.csv](../../evidence/model/dax_tests.csv) (129 of 129),
+  [evidence/model/rls_tests.csv](../../evidence/model/rls_tests.csv) (173 of 173).
