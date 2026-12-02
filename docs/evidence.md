@@ -130,8 +130,11 @@ is how the CI job and the release workflow run it.
 
 `.github/workflows/release.yml` runs on a tag that starts with `v`. It runs the ledger check on the tagged commit, zips
 `model/` (without `.pbi/cache.abf` and `localSettings.json`) and `evidence/`, and attaches both to a GitHub release created
-with `gh release create`, with the tag message as the notes. **Tested**: it ran once, on the tag `v1.0.0` on 2026-11-24 ([run 45298915073](https://github.com/Shivansh9307/uk-group-finance-reporting/actions/runs/45298915073),
+with `gh release create`, with the tag message as the notes. **Tested**: it ran on the tag `v1.0.0` on 2026-11-24 ([run 45298915073](https://github.com/Shivansh9307/uk-group-finance-reporting/actions/runs/45298915073),
 `gh run view 45298915073`), and every step succeeded: the ledger check, reading the tag message, building the two
 archives and creating the release, which holds `ukgroupfinance-pbip-v1.0.0.zip` and `ukgroupfinance-evidence-v1.0.0.zip`
-(`gh release view v1.0.0`). That is the only run. I did not list the archives' contents after the run, and I have not run
-the file through a workflow linter.
+(`gh release view v1.0.0`). It ran again on the tag `v1.1.0` on 2026-11-25 ([run 45555417651](https://github.com/Shivansh9307/uk-group-finance-reporting/actions/runs/45555417651),
+`gh run view 45555417651`) and its conclusion was success; the release holds the two archives named for that tag
+(`gh release view v1.1.0`). Those are the two runs. I did not list the archives' contents after either run, and I have not run
+the file through a workflow linter. The notes of a release are the message of its tag, so the repository holds no
+release-notes file.

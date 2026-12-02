@@ -5,12 +5,18 @@ releases (31 of them, March 2019 to September 2026) as the ledger of one group: 
 arm's-length bodies are the entities. On that ledger I built the reporting a group finance team would ask for: an income and
 expenditure statement, outturn against plan and against a phased plan, how each figure was restated from release to release,
 everything in real terms, and a page of data controls. The plans come from the Estimates and PESA tables, the deflators from
-HM Treasury and the CPI from the ONS. The one part of the group with statutory accounts, the NHS trusts and foundation trusts,
-adds a balance sheet with its restatements, an indirect cash flow set against the published one, and a control of the sum of
-their accounts against the consolidated NHS provider accounts. The departmental workforce files add a bridge of the paybill into
-volume, rate and mix; the departments' own monthly forecast returns are scored against two forecasts of mine; and an allocation
-rule of mine spreads one real pool by payroll full-time equivalent, with a synthetic what-if on top. It is one SQL Server warehouse, one Power BI semantic model and one report, built and
-proved in Power BI Desktop alone: no service, no cloud.
+HM Treasury and the CPI from the ONS.
+
+More parts sit on that ledger. The NHS trusts and foundation trusts, the one part of the group with statutory accounts,
+add a balance sheet with its restatements, an indirect cash flow set against the published one, and a control of the sum of
+their accounts against the consolidated NHS provider accounts. The departmental workforce files add a bridge of the paybill
+into volume, rate and mix, and the departments' own monthly forecast returns are scored against two forecasts of mine. An
+allocation rule of mine spreads one real pool by payroll full-time equivalent, with a synthetic what-if on top. I also tested the
+design at scale (a 100-million-row copy of the fact behind a composite model with an aggregation), on a local Analysis Services
+instance (partitions that close a month) and from Excel (a PivotTable over the model).
+
+It is one SQL Server warehouse, one Power BI semantic model and one report with 15 pages, built and proved in Power BI Desktop
+alone: no Power BI service, no cloud.
 
 I wrote it so that a reader can check it. The totals tie to the published files, every claim in the docs points at the command
 and the result file behind it, and where the source is wrong or I could not explain a gap I say so and leave the number in
@@ -33,13 +39,24 @@ view.
 3. **Row-level and object-level security is tested against SQL.** Two roles, an invented user map, 173 role cases, 173 equal to
    SQL. **Tested**: [docs/security.md](docs/security.md), [evidence/model/rls_tests.csv](evidence/model/rls_tests.csv).
 4. **CI can tell when the evidence is stale.** A hosted runner cannot run DAX, so a ledger records the hash of the model and of
-   every test, expected value and result (993 files), and CI fails if any of them changes alone. I pushed a commit that changed
+   every test, expected value and result (997 files), and CI fails if any of them changes alone. I pushed a commit that changed
    one measure and nothing else: only the ledger job went red; the commit that restored it was green. **Tested**:
    [docs/evidence.md](docs/evidence.md#the-red-and-the-green-run), [ADR 0008](docs/adr/0008-evidence-ledger-not-dax-in-ci.md).
 
-The model has 128 DAX tests, each compared with a SQL (or Python) expectation that shares nothing with the model, and 128 of
-128 pass ([evidence/model/dax_tests.csv](evidence/model/dax_tests.csv)). The 190 figures that the pages display, which I read off
+The model has 129 DAX tests, each compared with a SQL (or Python) expectation that shares nothing with the model, and 129 of
+129 pass ([evidence/model/dax_tests.csv](evidence/model/dax_tests.csv)); the scale model has 8 more, 8 of 8 passing
+([evidence/scale/dax_tests.csv](evidence/scale/dax_tests.csv)). The 190 figures that the pages display, which I read off
 the screenshots, equal the test results ([evidence/report/screenshot_figures.csv](evidence/report/screenshot_figures.csv)).
+
+To run it, on a Windows machine with SQL Server 2022 Developer and [uv](https://docs.astral.sh/uv/) (Power BI Desktop for the
+model and report; the full steps are [below](#how-to-rebuild-it)):
+
+```
+uv run --project pipeline ukfr fetch --verify                          # every committed file equals its sha256
+uv run --project pipeline ukfr build --scope committed --recreate --yes   # the warehouse, from the files in git
+uv run --project pipeline pytest -q                                    # the tests
+uv run --project pipeline ukfr ledger check                            # the evidence ledger
+```
 
 ![Executive summary page: 2025-26 outturn, DEL plan, variance and variance per cent, with outturn by year and by department](screenshots/01_executive_summary.png)
 
@@ -64,7 +81,7 @@ flowchart LR
     D2 --> D3
   end
   M["Import semantic model, TMDL<br/>model/UKGroupFinance.SemanticModel"]
-  R["PBIR report, 13 pages<br/>model/UKGroupFinance.Report"]
+  R["PBIR report, 15 pages<br/>model/UKGroupFinance.Report"]
   S1 --> P1 --> D1
   S3 --> P1
   D4 --> D2
@@ -72,6 +89,14 @@ flowchart LR
   D3 --> M
   S2 -. "read by Power Query" .-> M
   M --> R
+  subgraph EXT["Also built and tested"]
+    X1["Scale replica (100M rows) and<br/>composite scale model"]
+    X2["Analysis Services side-car:<br/>monthly partitions"]
+    X3["Excel PivotTable over the model"]
+  end
+  D2 --> X1
+  D2 --> X2
+  M --> X3
   subgraph CHK["Tests and CI around it"]
     T1["sql/tests: assertions on every load"]
     T2["tests/dax vs tests/expected: model vs SQL"]
@@ -90,11 +115,13 @@ flowchart LR
 Python fetches, parses and loads, and decides nothing about a number; every business transform is T-SQL under
 [sql/](sql/README.md). The model reads one view per table and does not reshape anything. The report is built with the `pbir`
 command line only. How each stage works: [docs/pipeline.md](docs/pipeline.md), [docs/model.md](docs/model.md),
-[docs/pages.md](docs/pages.md). Where each source comes from: [docs/data-sources.md](docs/data-sources.md).
+[docs/pages.md](docs/pages.md), [docs/scale.md](docs/scale.md), [docs/analysis-services.md](docs/analysis-services.md) and
+[docs/excel.md](docs/excel.md). Where each source comes from: [docs/data-sources.md](docs/data-sources.md).
 
-## The thirteen pages
+## The fifteen pages
 
-Eleven pages are navigated to and two are reached by drill-through. Page by page, what each shows, which filters are fixed and
+Eleven pages are navigated to, two are reached by drill-through and two small tooltip pages open on hover. The table shows the
+thirteen full pages; the tooltips are described in the page notes. Page by page, what each shows, which filters are fixed and
 which test is behind each figure: [docs/pages.md](docs/pages.md#the-pages).
 
 | | |
@@ -107,8 +134,9 @@ which test is behind each figure: [docs/pages.md](docs/pages.md#the-pages).
 | <img src="screenshots/10_nhs_elimination_control.png" width="440" alt="NHS elimination control"><br>**[NHS elimination control](docs/pages.md#10-nhs-elimination-control)**: the sum of the provider accounts against the consolidated accounts I keyed by hand, with the page of each value. | <img src="screenshots/11_pay_bridge.png" width="440" alt="Pay bridge"><br>**[Pay bridge](docs/pages.md#11-pay-bridge)**: the departmental paybill of 2025-26 against 2024-25 as volume, rate, mix, entry and exit, with the coverage of the workforce files. |
 | <img src="screenshots/12_forecast_accuracy.png" width="440" alt="Forecast accuracy"><br>**[Forecast accuracy](docs/pages.md#12-forecast-accuracy)**: the departments' own monthly forecasts against my run-rate and seasonal methods, with and without the returns I flagged. | <img src="screenshots/13_allocation_and_whatif.png" width="440" alt="Allocation and what-if"><br>**[Allocation and what-if](docs/pages.md#13-allocation-and-what-if)**: my allocation of the Cabinet Office administration pool by payroll full-time equivalent, tied to the pool, and a synthetic what-if. |
 
-I did not click through the drill-through pages or the page navigator; the pages render and the files validate, and the
-clicks are **designed**, not run ([docs/pages.md](docs/pages.md#things-i-could-not-do-or-check)).
+I did not click through the drill-through pages, the Back buttons or the page buttons, and I did not hover the tooltips; the
+pages render, the files validate and the bindings are read back, and the clicks and hovers are **designed**, not run
+([docs/pages.md](docs/pages.md#things-i-could-not-do-or-check)).
 
 ## How I know the numbers are right
 
@@ -127,17 +155,18 @@ clicks are **designed**, not run ([docs/pages.md](docs/pages.md#things-i-could-n
   [evidence/full/bud_vs_inyear_del.csv](evidence/full/bud_vs_inyear_del.csv),
   [evidence/full/pss_vs_outturn.csv](evidence/full/pss_vs_outturn.csv).
 - **The model is tested against the warehouse.** Each DAX test returns a grid from the model open in Desktop; a SQL or Python
-  query over the base tables returns the same grid; `ukfr dax-compare` compares them. **Tested**: 128 of 128
-  ([docs/model-testing.md](docs/model-testing.md)).
+  query over the base tables returns the same grid; `ukfr dax-compare` compares them. **Tested**: 129 of 129,
+  and 8 of 8 on the scale model ([docs/model-testing.md](docs/model-testing.md)).
 - **The real facts are pinned.** The row count and sum of each real fact are in
   [evidence/expected/real_fact_totals.csv](evidence/expected/real_fact_totals.csv) and a test compares every build with
   them, so nothing derived, authored or synthetic can move a real total unnoticed. **Tested**:
   `pipeline/tests/test_real_totals.py`, `sql/tests/558_nothing_derived_reaches_a_real_total.sql`.
 - **The ledger.** [docs/evidence.md](docs/evidence.md) says what CI checks, and as plainly what it cannot: it proves that the
   evidence in git is the evidence that was compared and passed together, not that a result file came from Desktop.
-- **The whole pipeline test suite.** 897 passed, 0 failed, 0 skipped against the full-scope database
-  ([evidence/full/pytest_summary.csv](evidence/full/pytest_summary.csv)). CI runs the committed-scope part of it, and the
-  model's Best Practice Analyzer rules, on every pull request ([docs/pipeline.md](docs/pipeline.md#continuous-integration)).
+- **The whole pipeline test suite.** 973 passed, 0 failed, 0 skipped in 577 s against the full-scope database that holds the
+  scale replica and has the side-car database beside it (`UKFR_REQUIRE_DB=1 UKFR_REQUIRE_SCALE=1 uv run --project pipeline
+  pytest -q`; [evidence/full/pytest_summary.csv](evidence/full/pytest_summary.csv)). CI runs the committed-scope part of it,
+  and the model's Best Practice Analyzer rules, on every pull request ([docs/pipeline.md](docs/pipeline.md#continuous-integration)).
 - **The model's own rules are checked.** Tabular Editor's Best Practice Analyzer runs 63 rules (48 standard, 15 mine) on every pull
   request and must give exactly the 32 violations in the committed files, all at severity 1 (14 `ENSURE_TABLES_HAVE_RELATIONSHIPS`,
   18 `RELATIONSHIP_COLUMNS_SHOULD_BE_OF_INTEGER_DATA_TYPE`), each with its reason in [docs/model.md](docs/model.md). **Tested**:
@@ -145,6 +174,21 @@ clicks are **designed**, not run ([docs/pages.md](docs/pages.md#things-i-could-n
 - **One performance claim, with its failure.** Rewriting the year-to-date variance rank cut its cold time from 259 to 154 ms
   (and from 203 to 111 ms over three years); rewriting the as-at measure in three forms did not make it faster, and the weighted allocation, rewritten, is not measurably
   faster either: on a 108-row bridge both forms take a few milliseconds. The page says so. **Tested**: [docs/performance.md](docs/performance.md).
+
+## At scale, on Analysis Services, and from Excel
+
+Five things I built to test the design beyond the report, each in a place that cannot reach a real total (see the register
+below). Every row is **tested** with the command and file named, unless it says **designed**.
+
+| What | Result | Command and result file |
+|---|---|---|
+| A replica of the outturn fact at 100 million rows | `scale.fact_outturn` is 152 exact copies of the real fact: 100,100,208 rows, total 1,382,995,342,098.272 against 152 times the real 9,098,653,566.436 (difference 0), loaded in 179.5 s. Exact copies flatter compression, so its size (608 MB) says nothing about different rows | `ukfr scale build --factor 152`; [evidence/scale/scale_build.csv](evidence/scale/scale_build.csv), [docs/scale.md](docs/scale.md), [ADR 0009](docs/adr/0009-scale-replica-as-exact-copies.md) |
+| A composite model with an aggregation | DirectQuery detail, an Import aggregation of 128,005 rows, dimensions in Dual mode. A query at the aggregation's grain sent 0 statements to SQL Server; two deliberate misses sent one each (1,416 and 1,036 ms in SQL Server). Cold medians: 7 to 10 ms from the aggregation, 952 to 1,480 ms forced to DirectQuery. The scale measures equal 152 times the real model's in every cell checked, 8 of 8 tests | `tools/trace_query.ps1`, `tools/xe_capture.ps1`; [evidence/aggregations/aggregation_cases.json](evidence/aggregations/aggregation_cases.json), [evidence/scale/dax_tests.csv](evidence/scale/dax_tests.csv), [docs/performance.md](docs/performance.md#scale-the-aggregation-the-refresh-policy-and-the-as-at-measure-on-100-million-rows), [ADR 0010](docs/adr/0010-composite-model-with-a-month-aggregation.md) |
+| The refresh policy on that aggregation | Stored in the model; Desktop never applies it. The date filter of the one partition query reached SQL Server (**tested**). Partitions by year, as the service would make them, are **designed, not run** | [evidence/aggregations/xe_refresh_agg.csv](evidence/aggregations/xe_refresh_agg.csv) |
+| A side-car on Analysis Services partitions | A second model on the local Analysis Services instance: 99 monthly partitions (652,668 rows), deployed to three databases. Closing 2026-27 period 3 added one partition of 5,886 rows (658,554 rows in all), and 9 of 9 financial years tie to SQL before and after. It is Analysis Services partitions, not Power BI incremental refresh | `ukfr as-sidecar close-month`, `tools/deploy_as.ps1`; [evidence/as/](evidence/as/), [docs/analysis-services.md](docs/analysis-services.md), [ADR 0011](docs/adr/0011-analysis-services-side-car-not-incremental-refresh.md) |
+| An Excel PivotTable over the model | Excel reads the open model through an OLE DB connection. Outturn by department and year (537 cells) and plan by group, source and year (387 cells): all 924 equal the expected values of DAX tests 720 and 722 | `tools/build_excel_pivot.ps1`; [evidence/excel/pivot_cells.csv](evidence/excel/pivot_cells.csv), [docs/excel.md](docs/excel.md) |
+
+![Excel PivotTable of outturn by department and financial year, read from the model](screenshots/14_excel_pivot.png)
 
 ## Register of real, authored, derived and synthetic data
 
@@ -244,6 +288,9 @@ labelled AUTHORED in their descriptions and in a display folder, and a rule of t
 | `scale.fact_outturn` (built by `ukfr scale build`, not by `ukfr build`) | derived | `scale.fact_outturn` | none in a normal build; 100,100,208 at factor 152 | `SCALE REPLICA`: 152 exact copies of the real outturn fact (every key and amount unchanged, plus a replica id), for performance testing only | no: nothing in the warehouse, the model or the report reads it, and its total is N times the real total by construction | `sql/tests/961_scale_replica_rows_are_n_exact_copies_of_the_real_rows.sql` to `965`, `pipeline/tests/test_scale_files.py` |
 | `scale.v_model_fact_outturn` and `scale.v_model_fact_outturn_month_agg` (created by `ukfr scale build`, not by `ukfr build`) | derived | two views over `scale.fact_outturn` | 100,100,208 and 128,005 at factor 152 | `SCALE REPLICA, test rig, not data`: the detail view and the month x department x account x release aggregation that the scale model reads | no: only `model_scale/` reads them, and nothing in the warehouse, the real model or the report does | `sql/tests/980_scale_detail_view_keeps_every_row_and_amount_and_is_labelled.sql`, `981_scale_aggregation_view_equals_a_recompute_of_the_replica_and_n_times_the_real_fact.sql`, `pipeline/tests/test_scale_files.py` |
 | Scale model `model_scale/UKGroupFinanceScale.pbip` (tables `Fact Outturn (scale)` and `Fact Outturn Month Agg (scale)`, the real dimensions in Dual mode) | derived | the two scale views and the real `dw.v_model_*` dimension views | 100,100,208 (DirectQuery) and 128,005 (Import) | `SCALE REPLICA, test rig, not data` in every table description and measure folder: a composite model with user-defined aggregations and a refresh policy, built to prove one hit, two misses and a tie to the real totals | no: a separate project; its totals are 152 times the real model's and are never added to them | `pipeline/tests/test_scale_model.py`, `tests/dax_scale/` with `evidence/scale/dax_tests.csv` |
+| SQL database `UKGroupFinance_as` (built by `ukfr as-sidecar create`, not by `ukfr build`) | derived | `UKGroupFinance_as`: `dw.fact_outturn`, four `dw` dimensions, `audit.as_month_load` | 652,668 fact rows at the start, 658,554 after the close | a copy of the real outturn fact up to a cut-off month (every row equal to its source row), the dimension tables whole, and a ledger of the months loaded | no: a separate database that only the side-car model reads; the warehouse is only read and nothing in it, the real model or the report reads the copy | `pipeline/tests/test_as_sidecar.py` (`test_the_side_car_fact_up_to_the_cut_off_is_the_source_fact_up_to_the_cut_off_row_for_row`), `evidence/as/` |
+| Analysis Services databases `UKGroupFinance_dev`, `UKGroupFinance_test`, `UKGroupFinance_prod` (instance `localhost`; the model is `model_as/`) | derived | none: Tabular databases deployed from `model_as/definition` | 99 partitions and 652,668 rows each at the start; the production one has 100 and 658,554 after the close | the side-car model deployed three times; all three read the one side-car SQL database, so they hold the same data | no: they hold copies of real rows, no other source, and nothing adds them to a real total | `evidence/as/partitions_prod_after.csv`, `evidence/as/tie_source_after.csv`, `pipeline/tests/test_as_sidecar.py` |
+| Excel workbook `excel/UKGroupFinance_pivot.xlsx` | derived | none: two PivotTables over the model | 924 cells | the values of the measures `Outturn` and `Plan` as Excel read them from the open model | no: it holds values read from the model and no source data; each cell equals a DAX test's expected value | `evidence/excel/pivot_cells.csv`, `tools/build_excel_pivot.ps1` |
 
 ## Limitations and known source errors
 
@@ -280,6 +327,18 @@ These are the gaps I know about. Each is in the docs with its evidence; none is 
   full-scope database.
 - **One machine, one session.** The timings and screenshots come from one Desktop on one machine. They rank queries against
   each other and are not absolute figures.
+- **The scale numbers are for exact repeats.** The replica repeats the same 658,554 rows 152 times, which flatters
+  compression, so I claim no size or DirectQuery time for 100 million different rows. The scale model breaks six rules of the
+  model checker that I did not relax (the rules expect another label for a replica); CI checks the real model only
+  ([docs/performance.md](docs/performance.md#where-this-stops)).
+- **The side-car measure that cannot fail.** In the Analysis Services side-car `Outturn at Latest Release` equals `Outturn` in
+  every year, which is right with no release chosen and proves nothing about the measure; I did not run it under a release
+  slicer ([docs/analysis-services.md](docs/analysis-services.md#evidence-all-files-in-evidenceas)).
+- **Built, not click-tested.** The drill-through pages, the Back buttons and the two tooltip pages render and their
+  bindings are read back, but I made no click or hover ([docs/pages.md](docs/pages.md#things-i-could-not-do-or-check)).
+- **Colours on the forecast accuracy page.** Its series colours are not in the theme (Desktop assigns them), and one bar
+  (pink) is below 3:1 contrast against the white background. The theme's own colours pass: 23 pairs, 0 fail
+  ([evidence/report/contrast.csv](evidence/report/contrast.csv), [docs/pages.md](docs/pages.md)).
 - **Security is tested in Desktop with an invented user map.** A security role was not run in the service, and I did not run the
   report under a role ([docs/security.md](docs/security.md#designed-not-run)).
 
@@ -292,7 +351,13 @@ not run them:
   names them as out of scope. I have written no design beyond that and run nothing.
 - **Entra ID groups as role members, the app audiences, the form of `USERPRINCIPALNAME()` in the service, workspace roles that
   bypass row-level security, and the report under a role.** Described in [docs/security.md](docs/security.md#designed-not-run).
-- **Drill-through clicks, the mobile layout and tab order** ([docs/pages.md](docs/pages.md#design-alternatives-chosen-and-what-i-dropped)).
+- **Drill-through and Back clicks, tooltip hovers, the mobile layout and tab order** ([docs/pages.md](docs/pages.md#design-alternatives-chosen-and-what-i-dropped)).
+- **The refresh policy as the service applies it** (partitions by year, the last year refreshed), a different connection string
+  per Analysis Services target, and reprocessing an earlier month of the side-car after a restatement
+  ([docs/performance.md](docs/performance.md#the-refresh-policy), [docs/analysis-services.md](docs/analysis-services.md#limits)).
+- **Excel connected to a published model, and Excel connected as a security role.** The pivot ran on the local engine, as me.
+  ([docs/excel.md](docs/excel.md#what-it-does-not-prove)).
+- **DirectQuery or Import over 100 million different rows.** I tested exact repeats only ([docs/scale.md](docs/scale.md)).
 
 ## Decision records
 
@@ -308,6 +373,9 @@ Why the project is built the way it is, one page each, with the evidence behind 
 | [0006](docs/adr/0006-plan-grain-and-the-grain-guard.md) | Compare a plan only at the grain it is published at, and enforce it in the model |
 | [0007](docs/adr/0007-del-headline-ame-reconciled-separately.md) | The headline plan variance is DEL only, and AME is reconciled separately |
 | [0008](docs/adr/0008-evidence-ledger-not-dax-in-ci.md) | An evidence ledger that CI checks, instead of running the DAX tests in CI |
+| [0009](docs/adr/0009-scale-replica-as-exact-copies.md) | The scale replica is exact copies of the real fact, with no noise |
+| [0010](docs/adr/0010-composite-model-with-a-month-aggregation.md) | A composite scale model with a month aggregation, kept out of the real model |
+| [0011](docs/adr/0011-analysis-services-side-car-not-incremental-refresh.md) | The partition side-car runs on Analysis Services, not as Power BI incremental refresh |
 
 ## How to rebuild it
 
@@ -330,9 +398,27 @@ The build reads `UKFR_SQL_*` environment variables (server, database, an optiona
 `localhost`, database `UKGroupFinance`, Windows authentication. A scratch database is `UKFR_SQL_DATABASE=<name>`. All the
 variables and options are in [docs/pipeline.md](docs/pipeline.md#run-it-locally).
 
+The full run of the tests, which counts the scale and side-car tests too, needs the full-scope database with the replica built
+into it and `UKFR_REQUIRE_DB=1 UKFR_REQUIRE_SCALE=1` set: `uv run --project pipeline pytest -q`.
+
 The full scope adds the restated annual files, the Public Spending Statistics, the OSCAR Plans, the NHS trust accounts, the
 departmental workforce files and the forecast returns, which are downloaded, not in git: set `UKFR_DATA_DIR` to a folder, run `ukfr fetch`, then `ukfr build --scope full --recreate --yes`
 ([docs/data-sources.md](docs/data-sources.md#running-it)). The model's data-controls tables need this scope.
+
+The three parts beyond the report are optional and each is described in its own page:
+
+```
+# the 100-million-row replica and the two views the scale model reads (the load took 179.5 s here)
+uv run --project pipeline ukfr scale build --factor 152
+# the Analysis Services side-car: needs the local Analysis Services instance running (I never start or stop it from the tools)
+uv run --project pipeline ukfr as-sidecar create --cutoff 202602 --recreate --grant-read-to "NT SERVICE\MSSQLServerOLAPService"
+powershell.exe -NoProfile -File tools\deploy_as.ps1 -Action Deploy
+# the Excel PivotTable: with model/UKGroupFinance.pbip open in Desktop and refreshed
+powershell.exe -NoProfile -File tools\build_excel_pivot.ps1 -Screenshot screenshots\14_excel_pivot.png -CellsCsv evidence\excel\pivot_cells.csv
+```
+
+The first is [docs/scale.md](docs/scale.md), the second [docs/analysis-services.md](docs/analysis-services.md) (which also
+lists what it leaves on the machine: a SQL login, four databases) and the third [docs/excel.md](docs/excel.md).
 
 The model and report are read by Power BI Desktop alone:
 
@@ -357,6 +443,8 @@ The model and report are read by Power BI Desktop alone:
 | DAX Studio command line (`dscmd`) | 3.6.2 | DAX queries, benchmarks and the VertiPaq export |
 | `pbir` command line | 0.9.33 | the only tool that writes the report |
 | Fab Inspector command line | 4.0.0 | report rules in CI |
+| SQL Server Analysis Services (Tabular), the instance that came with SQL Server Developer | 16.0.42.209 | the partition side-car; no service of Power BI |
+| Microsoft Excel (Office 16 desktop) with the MSOLAP provider, driven through COM | 16.0 | the PivotTable over the model (`tools/build_excel_pivot.ps1`) |
 
 The environment is recorded in [docs/spikes/environment.md](docs/spikes/environment.md), and what Desktop can and cannot do in
 [docs/spikes/desktop_capabilities.md](docs/spikes/desktop_capabilities.md) and
@@ -364,12 +452,23 @@ The environment is recorded in [docs/spikes/environment.md](docs/spikes/environm
 
 ## Roadmap
 
-Built and tested: everything above, including the NHS trust accounts, the workforce pay bridge, the forecast accuracy and the
-allocation with its what-if, and the scale model (an aggregation over a 100-million-row replica with one hit, two misses, a tie to the
-real totals and a refresh policy whose date filter reaches SQL Server; [docs/performance.md](docs/performance.md#scale-the-aggregation-the-refresh-policy-and-the-as-at-measure-on-100-million-rows)).
-**Designed, not run**: the refresh policy as the service applies it (partitions by year), a side-car file, and an Excel pivot over the model. None of them has a
-table, a measure or a result file in this repository yet. The questions about the data that I could not settle are in
-[docs/open-questions.md](docs/open-questions.md).
+Built and tested: everything above, including the NHS trust accounts, the workforce pay bridge, the forecast accuracy and
+the allocation with its what-if, the scale model with its traced hit and misses, the Analysis Services side-car and the
+Excel PivotTable. What I would do next, in this order:
+
+1. **Click through the report in Desktop**: the drill-through pages, the Back buttons, the page buttons and the two tooltips,
+   in one recorded session, and move the forecast accuracy colours into the theme so the pink bar passes 3:1.
+2. **Make the side-car measure testable.** Run `Outturn at Latest Release` under a release slicer on the side-car, so that
+   the test can fail, and reprocess one earlier month after a restatement instead of only adding a new one.
+3. **Trace the two reconciliation gaps I could not explain**: the DSIT hold-out and capital DEL in the Public Spending
+   Statistics. Both are in [docs/open-questions.md](docs/open-questions.md), with the evidence I have.
+4. **Time a bigger allocation bridge**, so that the claim about the weighted allocation does not rest on 108 rows.
+5. **Parse the six consolidated NHS provider accounts** instead of hand-keying 48 values, and keep the hand-keyed file as the
+   independent check.
+
+What needs the Power BI service (a refresh policy that makes partitions, scheduled refresh, row-level security for real
+users, Analyze in Excel on a published model) stays **designed, not run** under [ADR 0002](docs/adr/0002-power-bi-desktop-only.md).
+The questions about the data that I could not settle are in [docs/open-questions.md](docs/open-questions.md).
 
 ## Data sources and licence
 
