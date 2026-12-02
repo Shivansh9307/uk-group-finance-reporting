@@ -10,7 +10,7 @@ result file) or **designed** (not run, because it needs the Power BI service, wh
 No real person is in this repository. The map is `synthetic/user_department.csv`: eight invented users with addresses at
 `example.org` (a reserved domain), 11 rows in all, each row a user and a three-digit department number. It is loaded into
 `synthetic.user_department` by its own stage, labelled SYNTHETIC in the table description and in the model, and listed in
-the register in the [README](../README.md#register-of-real-authored-derived-and-synthetic-data). It holds no amount.
+the [register](register.md#register-of-real-authored-derived-and-synthetic-data). It holds no amount.
 
 | User | Departments (number) | Why this user is in the map |
 |---|---|---|

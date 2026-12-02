@@ -55,8 +55,8 @@ The profile of the 31 releases found that the three-letter prefix is mostly a du
 - The profile and the candidate rows: [profiling/organisation-keys.md](../profiling/organisation-keys.md) (section 11),
   [profiling/data/org_durable_key_candidates.csv](../profiling/data/org_durable_key_candidates.csv).
 - The authored files: [authored/organisation_key_override.csv](../../authored/organisation_key_override.csv),
-  [authored/department_name.csv](../../authored/department_name.csv), registered in the README
-  ([register](../../README.md#register-of-real-authored-derived-and-synthetic-data)).
+  [authored/department_name.csv](../../authored/department_name.csv), listed in the
+  [register](../register.md#register-of-real-authored-derived-and-synthetic-data).
 - How the dimension is built and its row counts (409 rows: 408 versions and Unknown):
   [data-dictionary/organisation.md](../data-dictionary/organisation.md).
 - **Tested** (committed scope, run by CI job `pipeline-sql`): overrides are well formed and every one is used

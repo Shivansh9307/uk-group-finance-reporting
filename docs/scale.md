@@ -11,7 +11,7 @@ file), **observed** (I saw it once or twice and kept no result file) or **design
 | It is | It is not |
 |---|---|
 | `dw.fact_outturn` repeated N times, every key and every amount unchanged, plus `replica_id` (0 is the real copy, 1 to N-1 are repeats) and `is_replica` | a forecast, a projection or a second source |
-| labelled `SCALE REPLICA` in the table description, in the README register and in the schema it lives in (`scale`) | part of any real total: no table, view, model partition or report of the real warehouse names it |
+| labelled `SCALE REPLICA` in the table description, in the register and in the schema it lives in (`scale`) | part of any real total: no table, view, model partition or report of the real warehouse names it |
 | built by `ukfr scale build`, outside `ukfr build` | built by CI's normal build, by `--scope committed` or by `--scope full` |
 
 Because the copies are exact, a total over all replicas is exactly N times the real total, to the last decimal. That is

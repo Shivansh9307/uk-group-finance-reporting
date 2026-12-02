@@ -145,7 +145,7 @@ row between them; and HM Land Registry in its own collection, because the BEIS s
 
 **Tested**: `607_workforce_org_map_rows_are_well_formed.sql` (known series, key exists, reason on every exclusion),
 `608_workforce_every_authored_map_row_is_used.sql` (no dead rows), `609_workforce_no_published_name_matches_two_map_rows.sql`.
-The README register lists the file.
+The register lists the file.
 
 ## Controls
 

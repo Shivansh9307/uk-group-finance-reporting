@@ -854,7 +854,7 @@ powershell.exe -NoProfile -File tools\run_te_script.ps1 -Script te\scripts\descr
 The failing paths: `descriptions.csx` named five planted offenders (a table, two columns, a measure and a perspective) and, in another
 run, a function without a description, and exited 1, and `display_folders.csx` named three planted measures it had no folder for. The descriptions of the
 table, column and measure files are written by hand in the TMDL (`///` lines); the script only checks them. The two CSV files
-(`perspectives.csv`, `ignores.csv`) are metadata about the model and hold no data, so they are not in the README register, which
+(`perspectives.csv`, `ignores.csv`) are metadata about the model and hold no data, so they are not in the register, which
 lists authored data files that reach the warehouse. `pipeline/tests/test_model_scripts.py` checks that the TMDL says what the
 scripts and their CSV files say.
 

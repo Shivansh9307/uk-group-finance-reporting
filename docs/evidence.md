@@ -135,6 +135,44 @@ with `gh release create`, with the tag message as the notes. **Tested**: it ran 
 archives and creating the release, which holds `ukgroupfinance-pbip-v1.0.0.zip` and `ukgroupfinance-evidence-v1.0.0.zip`
 (`gh release view v1.0.0`). It ran again on the tag `v1.1.0` on 2026-11-25 ([run 45555417651](https://github.com/Shivansh9307/uk-group-finance-reporting/actions/runs/45555417651),
 `gh run view 45555417651`) and its conclusion was success; the release holds the two archives named for that tag
-(`gh release view v1.1.0`). Those are the two runs. I did not list the archives' contents after either run, and I have not run
+(`gh release view v1.1.0`). It ran a third time on the tag `v1.2.0` on 2026-12-02 ([run 46804273031](https://github.com/Shivansh9307/uk-group-finance-reporting/actions/runs/46804273031),
+`gh run list --workflow release.yml`), conclusion success, and the release holds the two archives named for that tag. Those are the three runs. I did not list the archives' contents after any run, and I have not run
 the file through a workflow linter. The notes of a release are the message of its tag, so the repository holds no
 release-notes file.
+
+## How I know the numbers are right: the full list
+
+- **Every file is checked as it loads.** The sha256 of each committed file equals the manifest. Rows read, loaded and
+  quarantined equal the publisher's counts, and the exact amount sum, with up to 31 decimals, equals the control sum with
+  tolerance 0. A second control recomputes rows and sums without the readers' code. **Tested**: 31 of 31 releases
+  ([reconciliation.md](reconciliation.md#the-chain-source-by-source),
+  [data/audit/inyear_independent_control.csv](../data/audit/inyear_independent_control.csv)).
+- **A control that cannot fail is not a control.** In CI the build plants three errors in a throwaway database (a control total
+  one thousand pounds too high, one raw source amount wrong, one fact delta wrong), requires the controls to go red, restores each and
+  requires them to go green again. **Tested**: [reconciliation.md](reconciliation.md#the-negative-control).
+- **Independent sources.** The restated annual files agree with the in-year releases for DEL at total level in 15 of 15
+  year-and-vintage pairs (-3.18% to +3.40%, tolerance 3.5%), and the Public Spending Statistics agree for resource DEL in all
+  four years. Capital DEL misses its tolerance in two years, and I cannot say why ([limitations](limitations.md)). **Tested**:
+  [reconciliation.md](reconciliation.md#known-residuals-published-not-hidden),
+  [evidence/full/bud_vs_inyear_del.csv](../evidence/full/bud_vs_inyear_del.csv),
+  [evidence/full/pss_vs_outturn.csv](../evidence/full/pss_vs_outturn.csv).
+- **The model is tested against the warehouse.** Each DAX test returns a grid from the model open in Desktop; a SQL or Python
+  query over the base tables returns the same grid; `ukfr dax-compare` compares them. **Tested**: 129 of 129,
+  and 8 of 8 on the scale model ([docs/model-testing.md](model-testing.md)).
+- **The real facts are pinned.** The row count and sum of each real fact are in
+  [evidence/expected/real_fact_totals.csv](../evidence/expected/real_fact_totals.csv) and a test compares every build with
+  them, so nothing derived, authored or synthetic can move a real total unnoticed. **Tested**:
+  `pipeline/tests/test_real_totals.py`, `sql/tests/558_nothing_derived_reaches_a_real_total.sql`.
+- **The ledger.** [docs/evidence.md](evidence.md) says what CI checks, and as plainly what it cannot: it proves that the
+  evidence in git is the evidence that was compared and passed together, not that a result file came from Desktop.
+- **The whole pipeline test suite.** 973 passed, 0 failed, 0 skipped in 577 s against the full-scope database that holds the
+  scale replica and has the side-car database beside it (`UKFR_REQUIRE_DB=1 UKFR_REQUIRE_SCALE=1 uv run --project pipeline
+  pytest -q`; [evidence/full/pytest_summary.csv](../evidence/full/pytest_summary.csv)). CI runs the committed-scope part of it,
+  and the model's Best Practice Analyzer rules, on every pull request ([docs/pipeline.md](pipeline.md#continuous-integration)).
+- **The model's own rules are checked.** Tabular Editor's Best Practice Analyzer runs 63 rules (48 standard, 15 mine) on every pull
+  request and must give exactly the 32 violations in the committed files, all at severity 1 (14 `ENSURE_TABLES_HAVE_RELATIONSHIPS`,
+  18 `RELATIONSHIP_COLUMNS_SHOULD_BE_OF_INTEGER_DATA_TYPE`), each with its reason in [docs/model.md](model.md). **Tested**:
+  [evidence/bpa/bpa_counts.csv](../evidence/bpa/bpa_counts.csv), [evidence/bpa/bpa_violations.csv](../evidence/bpa/bpa_violations.csv).
+- **One performance claim, with its failure.** Rewriting the year-to-date variance rank cut its cold time from 259 to 154 ms
+  (and from 203 to 111 ms over three years); rewriting the as-at measure in three forms did not make it faster, and the weighted allocation, rewritten, is not measurably
+  faster either: on a 108-row bridge both forms take a few milliseconds. The page says so. **Tested**: [docs/performance.md](performance.md).

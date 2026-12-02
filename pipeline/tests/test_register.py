@@ -1,4 +1,4 @@
-"""The real-versus-derived register in README.md covers every authored file, and one path loads each of them."""
+"""The real-versus-derived register in docs/register.md covers every authored file, and one path loads each of them."""
 
 from __future__ import annotations
 
@@ -24,8 +24,8 @@ SCALE_READERS = {"scale.v_model_fact_outturn", "scale.v_model_fact_outturn_month
 
 
 def _block(repo_root) -> str:
-    text = (repo_root / "README.md").read_text(encoding="utf-8")
-    assert HEADING in text, f"README.md has no section '{HEADING}'"
+    text = (repo_root / "docs" / "register.md").read_text(encoding="utf-8")
+    assert HEADING in text, f"docs/register.md has no section '{HEADING}'"
     start = text.index(HEADING)
     nxt = text.find("\n## ", start + len(HEADING))
     return text[start : nxt if nxt != -1 else len(text)]

@@ -78,7 +78,7 @@ string or a block comment; the split is by line.
 - Amounts are `DECIMAL`, never `FLOAT`. OSCAR amounts are GBP thousands, spending positive, income
   negative. A test fails the build if any column anywhere is `float` or `real`.
 - Real data only in real totals. Anything authored or synthetic lives in `authored`, `synthetic` or
-  `scale`, is labelled in the table description and the README register, and has a test that it never
+  `scale`, is labelled in the table description and the register (docs/register.md), and has a test that it never
   reaches a real total.
 - Nothing is dropped silently. A row the load rejects goes to `quarantine` with a reason.
 

@@ -18,7 +18,7 @@ data, or to copy the real rows exactly.
 
 `scale.fact_outturn` is `dw.fact_outturn` repeated 152 times (the smallest factor that gives at least 100 million rows),
 every key and every amount unchanged, plus `replica_id` and `is_replica`. It lives in its own schema, is labelled
-`SCALE REPLICA` in its description and in the README register, is built by `ukfr scale build` and not by `ukfr build`,
+`SCALE REPLICA` in its description and in the register, is built by `ukfr scale build` and not by `ukfr build`,
 and nothing in the warehouse, the real model or the report reads it. I did not add noise and I did not generate rows.
 
 ## Consequences
