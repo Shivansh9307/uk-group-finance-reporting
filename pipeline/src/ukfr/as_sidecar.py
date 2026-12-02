@@ -1,6 +1,6 @@
 """`ukfr as-sidecar`: the SQL side of the Analysis Services partition side-car.
 
-The side-car is a small separate database (default `UKGroupFinance_t33`) that holds a slice of the real warehouse:
+The side-car is a small separate database (default `UKGroupFinance_as`) that holds a slice of the real warehouse:
 the four dimension tables the side-car model keeps and `dw.fact_outturn` up to a cut-off fiscal month. An Analysis
 Services Tabular model reads it through the views `dw.v_as_*` (`sql/dw/985` to `989`), one Import partition per fiscal
 month. `close_month` copies the real rows of one further fiscal month from the source database into the side-car, the
@@ -26,7 +26,7 @@ DIMENSIONS = ("dw.dim_period", "dw.dim_release", "dw.dim_account", "dw.dim_depar
 FACT = "dw.fact_outturn"
 VIEW_FILES = range(985, 990)  # sql/dw/985 .. 989
 LEDGER = "audit.as_month_load"
-DEFAULT_DATABASE = "UKGroupFinance_t33"
+DEFAULT_DATABASE = "UKGroupFinance_as"
 DEFAULT_SOURCE = "UKGroupFinance"
 
 _NAME = re.compile(r"^[A-Za-z0-9_]{1,100}$")
@@ -203,6 +203,26 @@ def close_month(
     result = MonthClose(period_key, src_rows, moved, src_amount, amount)
     log(f"  closed period {period_key}: {moved} rows moved of {src_rows} in {source}, amount {amount}")
     return result
+
+
+def add_month_command(as_server: str, as_database: str, period_key: int, rows: int) -> list[str]:
+    """The command (run from the repository root) that adds and processes one month's partition and checks its rows."""
+    check_name(as_database)
+    check_period_key(period_key)
+    return [
+        "powershell.exe", "-NoProfile", "-File", r"tools\as_partitions.ps1", "-Action", "AddMonth",
+        "-Server", as_server, "-Database", as_database, "-Period", str(period_key), "-ExpectedRows", str(rows),
+    ]  # fmt: skip
+
+
+def recovery_text(command: list[str], period_key: int) -> str:
+    """What to tell the person when the rows are committed to the side-car but the Analysis Services step failed."""
+    return (
+        f"the rows of period {period_key} are in the side-car and the ledger, but the Analysis Services step failed, "
+        "so the month is not in the model (the step removes a partition it could not process or verify). "
+        "`close-month` will not run again for this month. From the repository root, run the step alone: "
+        + " ".join(command)
+    )
 
 
 # -- the tie of the Analysis Services figures to SQL ---------------------------------------------------------------

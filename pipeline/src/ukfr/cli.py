@@ -180,14 +180,9 @@ def _as_sidecar(args) -> int:
             result = asc.close_month(settings, source=args.source, target=args.database, period_key=args.period)
             sys.stdout.flush()
             if args.as_database:
-                script = root / "tools" / "as_partitions.ps1"
-                cmd = [
-                    "powershell.exe", "-NoProfile", "-File", str(script), "-Action", "AddMonth",
-                    "-Server", args.as_server, "-Database", args.as_database, "-Period", str(result.period_key),
-                    "-ExpectedRows", str(result.rows_moved),
-                ]  # fmt: skip
-                if subprocess.run(cmd, check=False).returncode != 0:
-                    print("the rows are in the side-car but the Analysis Services step failed", file=sys.stderr)
+                command = asc.add_month_command(args.as_server, args.as_database, result.period_key, result.rows_moved)
+                if subprocess.run(command, cwd=root, check=False).returncode != 0:
+                    print(asc.recovery_text(command, result.period_key), file=sys.stderr)
                     return 1
         elif args.as_cmd == "tie":
             as_rows = asc.read_dax_csv(args.dax_csv)
@@ -470,7 +465,7 @@ def main(argv: list[str] | None = None) -> int:
         ("tie", "compare Analysis Services outturn per financial year with SQL"),
     ):
         sp = as_sub.add_parser(name, help=text)
-        sp.add_argument("--database", default="UKGroupFinance_t33", help="the side-car database")
+        sp.add_argument("--database", default="UKGroupFinance_as", help="the side-car database")
         sp.set_defaults(func=_as_sidecar)
         if name != "tie":
             sp.add_argument("--source", default="UKGroupFinance", help="the database the rows are read from")
