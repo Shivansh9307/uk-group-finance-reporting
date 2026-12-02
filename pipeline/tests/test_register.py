@@ -147,7 +147,25 @@ def test_the_synthetic_schemas_hold_exactly_the_registered_tables_and_no_fact_or
         "WHERE OBJECT_SCHEMA_NAME(d.referenced_id) IN ('synthetic', 'scale') "
         "AND d.referencing_id NOT IN (SELECT object_id FROM sys.check_constraints) ORDER BY 1"
     )
-    assert {r[0] for r in readers} - SCALE_READERS == SYNTHETIC_READERS, readers
+    found = {r[0] for r in readers}
+    # with the replica built, its two model views must exist and be the only objects of the scale schema that read it;
+    # without it, none of them may be there. Beyond them, the readers are exactly the synthetic ones.
+    replica_built = db.scalar("SELECT OBJECT_ID('scale.fact_outturn')") is not None
+    assert found & SCALE_READERS == (SCALE_READERS if replica_built else set()), (replica_built, readers)
+    assert {f for f in found if f.startswith("scale.")} <= SCALE_READERS, readers
+    assert found - SCALE_READERS == SYNTHETIC_READERS, readers
+    # the two scale views reference scale and dw objects only: nothing synthetic, authored or staged reaches the replica
+    # model, and the replica is not mixed into anything beyond the dimension tables it is cut by
+    schemas = db.query(
+        "SELECT DISTINCT d.referenced_schema_name FROM sys.sql_expression_dependencies AS d "
+        "WHERE OBJECT_SCHEMA_NAME(d.referencing_id) + '.' + OBJECT_NAME(d.referencing_id) "
+        "IN ('scale.v_model_fact_outturn', 'scale.v_model_fact_outturn_month_agg') "
+        "AND d.referencing_id NOT IN (SELECT object_id FROM sys.check_constraints)"
+    )
+    referenced = {r[0] for r in schemas}
+    assert referenced <= {"scale", "dw"}, referenced
+    assert "synthetic" not in referenced
+    assert referenced == ({"scale", "dw"} if replica_built else set()), referenced
     onward = db.query(
         "SELECT OBJECT_SCHEMA_NAME(d.referencing_id) + '.' + OBJECT_NAME(d.referencing_id) "
         "FROM sys.sql_expression_dependencies AS d WHERE d.referenced_id IN "
