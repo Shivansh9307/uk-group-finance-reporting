@@ -9,8 +9,8 @@ row count and the statement text.
 -Action Stop reads the ring buffer, writes one CSV row per statement, stops and DROPS the session. Nothing is left
 behind on the server and no file is written on the server's disk.
 
-The session name must start with the task's prefix (for example t32_) so that two tasks never touch each other's
-sessions. The CSV holds the statement text and no connection details: the host name, the login and the database are
+Give each run a session name of its own (for example scale_agg_hit), so that two runs never touch each other's
+sessions: Start replaces a session of the same name and Stop drops it. The CSV holds the statement text and no connection details: the host name, the login and the database are
 left out on purpose, so the file can be committed after the text has been read.
 
 Run with Windows PowerShell 5.1 (System.Data.SqlClient is a .NET Framework library), Windows authentication.
@@ -19,7 +19,7 @@ Run with Windows PowerShell 5.1 (System.Data.SqlClient is a .NET Framework libra
 Start or Stop.
 
 .PARAMETER Session
-Session name, for example t32_agg_hit.
+Session name, for example scale_agg_hit.
 
 .PARAMETER Database
 The database whose statements are kept. Default UKGroupFinance.
@@ -27,18 +27,24 @@ The database whose statements are kept. Default UKGroupFinance.
 .PARAMETER Server
 SQL Server instance. Default localhost.
 
+.PARAMETER ExcludeClientApp
+For Start: leave out the statements of clients with this application name. The capture is database-wide, so another
+program using the same database during the run (a test run, say) would otherwise fill the file. Say so wherever the
+capture is quoted. Default: nothing is left out.
+
 .PARAMETER OutCsv
 For Stop: the CSV to write.
 
 .EXAMPLE
-powershell.exe -NoProfile -File tools\xe_capture.ps1 -Action Start -Session t32_agg_hit
-powershell.exe -NoProfile -File tools\xe_capture.ps1 -Action Stop -Session t32_agg_hit -OutCsv evidence\aggregations\xe_hit.csv
+powershell.exe -NoProfile -File tools\xe_capture.ps1 -Action Start -Session scale_agg_hit
+powershell.exe -NoProfile -File tools\xe_capture.ps1 -Action Stop -Session scale_agg_hit -OutCsv evidence\aggregations\xe_hit.csv
 #>
 param(
     [Parameter(Mandatory = $true)][ValidateSet("Start", "Stop")][string]$Action,
     [Parameter(Mandatory = $true)][string]$Session,
     [string]$Database = "UKGroupFinance",
     [string]$Server = "localhost",
+    [string]$ExcludeClientApp = "",
     [string]$OutCsv = ""
 )
 $ErrorActionPreference = "Stop"
@@ -57,17 +63,19 @@ function Invoke-Sql([string]$text) {
 try {
     if ($Action -eq "Start") {
         $dbEsc = $Database.Replace("'", "''")
+        $where = "sqlserver.database_name = N'$dbEsc'"
+        if ($ExcludeClientApp) { $where += " AND sqlserver.client_app_name <> N'" + $ExcludeClientApp.Replace("'", "''") + "'" }
         Invoke-Sql "IF EXISTS (SELECT 1 FROM sys.server_event_sessions WHERE name = N'$Session') DROP EVENT SESSION [$Session] ON SERVER;"
         Invoke-Sql @"
 CREATE EVENT SESSION [$Session] ON SERVER
 ADD EVENT sqlserver.sql_batch_completed (
     SET collect_batch_text = 1
     ACTION (sqlserver.client_app_name)
-    WHERE sqlserver.database_name = N'$dbEsc'),
+    WHERE $where),
 ADD EVENT sqlserver.rpc_completed (
     SET collect_statement = 1
     ACTION (sqlserver.client_app_name)
-    WHERE sqlserver.database_name = N'$dbEsc')
+    WHERE $where)
 ADD TARGET package0.ring_buffer (SET max_memory = 51200)
 WITH (MAX_MEMORY = 51200 KB, EVENT_RETENTION_MODE = ALLOW_SINGLE_EVENT_LOSS, STARTUP_STATE = OFF);
 "@

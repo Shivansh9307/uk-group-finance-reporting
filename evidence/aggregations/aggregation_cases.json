@@ -49,6 +49,61 @@
       "statements": []
     },
     {
+      "case": "control_hit_year_department",
+      "query_file": "103_scale_outturn_by_year_department.dax",
+      "cold_cache": true,
+      "rows_returned": 537,
+      "total_ms": 62,
+      "storage_engine_queries": 1,
+      "direct_query_events": 0,
+      "rewrite_events": [
+        {
+          "table": "Fact Outturn (scale)",
+          "matchingResult": "matchFound",
+          "mapping": {
+            "table": "Fact Outturn Month Agg (scale)"
+          },
+          "dataRequest": [
+            {
+              "aggregation": "Sum",
+              "table": "Fact Outturn (scale)",
+              "column": "Amount Delta",
+              "mapping": {
+                "table": "Fact Outturn Month Agg (scale)",
+                "column": "Amount Delta"
+              }
+            },
+            {
+              "table": "Fiscal Year",
+              "column": "Financial Year",
+              "mapping": {
+                "table": "Fiscal Year",
+                "column": "Financial Year"
+              }
+            },
+            {
+              "table": "Department (current structure)",
+              "column": "Department Number",
+              "mapping": {
+                "table": "Department (current structure)",
+                "column": "Department Number"
+              }
+            }
+          ]
+        }
+      ],
+      "direct_query_sql": [],
+      "statements_that_reached_sql_server": 1,
+      "statements": [
+        {
+          "client": "sqlcmd",
+          "duration_ms": 1940.8,
+          "row_count": 1,
+          "statement": "SET NOCOUNT ON; SELECT COUNT_BIG(*) AS control_rows FROM scale.v_model_fact_outturn_month_agg"
+        }
+      ]
+    },
+    {
       "case": "hit_year_department",
       "query_file": "103_scale_outturn_by_year_department.dax",
       "cold_cache": true,
@@ -140,7 +195,8 @@
         {
           "client": "Framework Microsoft SqlClient Data Provider",
           "duration_ms": 1416.1,
-          "row_count": 27
+          "row_count": 27,
+          "statement": "SELECT TOP (1000001) * FROM ( SELECT [t0].[financial_year] AS [c1],[t5].[control_budget] AS [c46],SUM([t9].[amount_delta]) AS [a0] FROM ( ( (( select [$Table].["
         }
       ]
     },
@@ -188,7 +244,8 @@
         {
           "client": "Framework Microsoft SqlClient Data Provider",
           "duration_ms": 1036.3,
-          "row_count": 31
+          "row_count": 31,
+          "statement": "SELECT TOP (1000001) * FROM ( SELECT [t0].[financial_year] AS [c1],[t9].[revision_no] AS [c94],SUM([t9].[amount_delta]) AS [a0] FROM ( (( select [$Table].[relea"
         }
       ]
     },
@@ -336,7 +393,8 @@
         {
           "client": "Framework Microsoft SqlClient Data Provider",
           "duration_ms": 1630.3,
-          "row_count": 537
+          "row_count": 537,
+          "statement": "SELECT TOP (1000001) * FROM ( SELECT [t0].[financial_year] AS [c1],[t8].[department_number] AS [c79],SUM([t9].[amount_delta]) AS [a0] FROM ( ( (( select [$Table"
         }
       ]
     }

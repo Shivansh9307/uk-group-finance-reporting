@@ -203,16 +203,20 @@ def test_the_miss_by_revision_adds_up_to_the_hit_by_year_and_the_forced_directqu
 
 
 def test_the_committed_traces_show_a_hit_that_sent_nothing_to_sql_and_a_miss_that_sent_one_statement(repo_root):
-    path = repo_root / "evidence" / "aggregations" / "aggregation_cases.json"
-    cases = json.loads(path.read_text(encoding="utf-8"))["cases"]
+    folder = repo_root / "evidence" / "aggregations"
+    cases = json.loads((folder / "aggregation_cases.json").read_text(encoding="utf-8"))["cases"]
     by_name = {c["case"]: c for c in cases}
-    assert {n.split("_")[0] for n in by_name} == {"hit", "miss"}
+    assert {n.split("_")[0] for n in by_name} == {"hit", "miss", "control"}
     for name, case in by_name.items():
         results = [e["matchingResult"] for e in case["rewrite_events"]]
-        if name.startswith("hit"):
+        if name.startswith(("hit", "control")):
             assert results == ["matchFound"], name
             assert case["rewrite_events"][0]["mapping"]["table"] == "Fact Outturn Month Agg (scale)"
-            assert case["direct_query_events"] == 0 and case["statements_that_reached_sql_server"] == 0, name
+            assert case["direct_query_events"] == 0, name
+            if name.startswith("hit"):
+                assert case["statements_that_reached_sql_server"] == 0, name
+                capture = (folder / f"xe_{name}.csv").read_text(encoding="utf-8")
+                assert len(capture.splitlines()) == 1, "an empty capture is the header line only"
         else:
             assert results == ["attemptFailed"], name
             assert case["rewrite_events"][0]["failureReasons"][0]["reason"] == "no column mapping"
@@ -221,6 +225,17 @@ def test_the_committed_traces_show_a_hit_that_sent_nothing_to_sql_and_a_miss_tha
             assert case["statements"][0]["row_count"] == case["rows_returned"]
     text = json.dumps(cases)
     assert ":\\" not in text and "/Users/" not in text
+
+
+def test_the_positive_control_shows_the_capture_sees_a_statement_sent_while_a_hit_query_runs(repo_root):
+    """A hit capture is empty. The control runs the same hit with one known statement sent from another client: the
+    capture holds that statement, so an empty capture is an absence and not a broken session."""
+    cases = json.loads((repo_root / "evidence" / "aggregations" / "aggregation_cases.json").read_text(encoding="utf-8"))
+    control = {c["case"]: c for c in cases["cases"]}["control_hit_year_department"]
+    assert control["statements_that_reached_sql_server"] == 1
+    (statement,) = control["statements"]
+    assert statement["client"] == "sqlcmd" and "control_rows" in statement["statement"] and statement["row_count"] == 1
+    assert control["direct_query_events"] == 0 and control["rows_returned"] > 0
 
 
 def test_the_refresh_capture_shows_the_date_range_reaching_sql_server_and_no_read_of_the_detail_view(repo_root):

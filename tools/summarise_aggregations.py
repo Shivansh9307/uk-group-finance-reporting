@@ -10,7 +10,8 @@ For each case the file holds what decides a hit or a miss:
   - how many storage-engine queries and DirectQuery events the query made, the rows returned and the total time;
   - the SQL the DirectQuery event carried, with white space collapsed;
   - the statements SQL Server itself saw for that run (an Extended Events capture of tools/xe_capture.ps1): how many,
-    and for each the client, the duration and the row count.
+    and for each the client, the duration, the row count and the first 160 characters of the text. Connection
+    housekeeping and schema probes are counted out by tools/compact_xe.py.
 
 Input names are matched on the case: `<trace folder>/<anything>_<case>.json` ends with the case of `<xe folder>/xe_<case>.csv`.
 The script stops if a drive path, a user profile folder or this machine's name is left in the text.
@@ -46,7 +47,12 @@ def summarise(trace_dir: Path, xe_dir: Path) -> dict:
     for path in sorted(trace_dir.glob("*.json")):
         trace = json.loads(path.read_text(encoding="utf-8-sig"))
         xe_path = next(
-            (x for x in sorted(xe_dir.glob("xe_*.csv")) if path.stem.endswith("_" + x.stem[len("xe_"):])), None
+            (
+                x
+                for x in sorted(xe_dir.glob("xe_*.csv"), key=lambda f: -len(f.stem))  # the longest case name wins
+                if path.stem.endswith("_" + x.stem[len("xe_") :])
+            ),
+            None,
         )
         case = xe_path.stem[len("xe_"):] if xe_path else path.stem
         statements = []
@@ -56,7 +62,12 @@ def summarise(trace_dir: Path, xe_dir: Path) -> dict:
                     if r["event"] == "summary":
                         continue
                     statements.append(
-                        {"client": r["client_app"], "duration_ms": float(r["duration_ms"] or 0), "row_count": int(r["row_count"] or 0)}
+                        {
+                            "client": r["client_app"],
+                            "duration_ms": float(r["duration_ms"] or 0),
+                            "row_count": int(r["row_count"] or 0),
+                            "statement": _clean(r["statement"])[:160],
+                        }
                     )
         cases.append(
             {

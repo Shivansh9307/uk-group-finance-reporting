@@ -1,0 +1,3 @@
+event,client_app,duration_ms,row_count,statement
+summary,Mashup Engine,,,1 x connection housekeeping: sp_reset_connection (the first took 0 ms)
+sql_batch_completed,sqlcmd,1940.8,1,SET NOCOUNT ON; SELECT COUNT_BIG(*) AS control_rows FROM scale.v_model_fact_outturn_month_agg
