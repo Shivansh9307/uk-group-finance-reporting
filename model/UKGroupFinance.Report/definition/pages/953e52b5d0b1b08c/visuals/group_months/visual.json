@@ -130,7 +130,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Line chart of outturn on the plan's basis and the derived phased plan by month of the selected year, in millions of pounds'"
+                  "Value": "'Line chart of outturn on the plan's basis and the derived phased plan by month of the selected year, in the display unit carried from the Variance page (billions of pounds)'"
                 }
               }
             }

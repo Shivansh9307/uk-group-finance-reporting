@@ -124,7 +124,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Derived phased plan for the selected year to period 12 in millions of pounds'"
+                  "Value": "'Derived phased plan for the selected year to period 12, in the display unit carried from the Variance page (billions of pounds)'"
                 }
               }
             }

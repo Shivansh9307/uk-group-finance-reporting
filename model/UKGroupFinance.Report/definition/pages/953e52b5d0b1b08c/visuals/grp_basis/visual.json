@@ -124,7 +124,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Outturn on the plan's basis for the selected year to period 12 in millions of pounds'"
+                  "Value": "'Outturn on the plan's basis for the selected year to period 12, in the display unit carried from the Variance page (billions of pounds)'"
                 }
               }
             }
