@@ -55,3 +55,9 @@ evidence/scale/*.csv text eol=lf
 # The Analysis Services side-car evidence (docs/analysis-services.md): written by tools/*.ps1 and `ukfr as-sidecar` with LF line ends.
 evidence/as/*.csv text eol=lf
 evidence/as/*.txt text eol=lf
+
+# Recorded output and tool-written pages: collapsed in pull request diffs and left out of the language statistics.
+evidence/** linguist-generated
+tests/expected/** linguist-generated
+tests/results/** linguist-generated
+docs/model-reference.md linguist-generated
