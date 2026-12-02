@@ -40,7 +40,7 @@
   The SQL Server instance the periods are read from. Default localhost.
 
 .PARAMETER SqlDatabase
-  The side-car SQL database. Default UKGroupFinance_t33.
+  The side-car SQL database. Default UKGroupFinance_as.
 
 .PARAMETER OutDir
   Where the deploy logs go. Default evidence\as.
@@ -64,7 +64,7 @@ param(
     [string] $Server = 'localhost',
     [string] $Prefix = 'UKGroupFinance',
     [string] $SqlServer = 'localhost',
-    [string] $SqlDatabase = 'UKGroupFinance_t33',
+    [string] $SqlDatabase = 'UKGroupFinance_as',
     [string] $OutDir = 'evidence\as',
     [int] $MaxPeriod = 0,
     [switch] $KeepPartitions,
@@ -104,9 +104,16 @@ if ($Action -in 'Generate', 'All') {
     if ($periods.Count -eq 0) { throw "$SqlDatabase holds no fact rows." }
     Write-Host ("Generate: {0} fiscal months, {1} to {2}" -f $periods.Count, $periods[0], $periods[$periods.Count - 1])
     $env:UKFR_AS_PERIODS = ($periods -join ',')
-    & powershell.exe -NoProfile -File (Join-Path $PSScriptRoot 'run_te_script.ps1') `
-        -Definition $definition -Script (Join-Path $repo 'te\scripts\as_monthly_partitions.csx') | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw "run_te_script.ps1 failed with exit code $LASTEXITCODE" }
+    $gen = & powershell.exe -NoProfile -File (Join-Path $PSScriptRoot 'run_te_script.ps1') `
+        -Definition $definition -Script (Join-Path $repo 'te\scripts\as_monthly_partitions.csx') 2>&1 | ForEach-Object { "$_" }
+    $genCode = $LASTEXITCODE
+    $gen | ForEach-Object { Write-Host $_ }
+    # the result of the run, so that a claim about it (for example "no file changed") has a file behind it
+    $name = if ($MaxPeriod -gt 0) { "generate_$MaxPeriod.txt" } else { 'generate.txt' }
+    $head = "# tools\deploy_as.ps1 -Action Generate" + $(if ($MaxPeriod -gt 0) { " -MaxPeriod $MaxPeriod" } else { '' }) + "`n# exit code $genCode`n"
+    $body = Hide-Paths (($gen | Where-Object { $_ -ne '' }) -join "`n")
+    [IO.File]::WriteAllText((Join-Path $out $name), ($head + $body + "`n"), (New-Object Text.UTF8Encoding $false))
+    if ($genCode -ne 0) { throw "run_te_script.ps1 failed with exit code $genCode" }
 }
 
 if ($Action -in 'Deploy', 'All') {

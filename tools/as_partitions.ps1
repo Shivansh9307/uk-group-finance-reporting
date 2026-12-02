@@ -13,7 +13,9 @@
                     one row count per partition (taken from the first column of the table), not from a model query.
   -Action AddMonth  adds the partition P<yyyypp> for -Period to 'Fact Outturn' with the same query as te\scripts\
                     as_monthly_partitions.csx, processes it, and checks that it holds -ExpectedRows rows (when given).
-                    Refuses a partition that already exists, so a month is added once.
+                    Refuses a partition that already exists, so a month is added once. When processing fails or the row
+                    count is wrong, the partition is removed again (the script says so) and the script fails: the month
+                    is then not in the model, and the same command can be run again.
 
 .PARAMETER Action
   Process, List or AddMonth.
@@ -139,15 +141,34 @@ try {
             $src.DataSource = $db.Model.DataSources[$SourceName]
             $src.Query = "SELECT $Columns FROM $View WHERE period_key = $Period"
             $p.Source = $src
-            $table.Partitions.Add($p)
-            $db.Model.SaveChanges() | Out-Null
-            $p.RequestRefresh([Microsoft.AnalysisServices.Tabular.RefreshType]::Full)
-            $db.Model.SaveChanges() | Out-Null
-            $db.Refresh()
-            $counts = Get-PartitionRows
-            $n = [long]$counts[$name]
-            Write-Host ("Added and processed {0} in {1}: {2} rows (state {3})" -f $name, $Database, $n, $table.Partitions[$name].State)
-            if ($ExpectedRows -ge 0 -and $n -ne $ExpectedRows) { throw "Partition $name holds $n rows, expected $ExpectedRows." }
+            $added = $false
+            try {
+                $table.Partitions.Add($p)
+                $db.Model.SaveChanges() | Out-Null
+                $added = $true
+                $p.RequestRefresh([Microsoft.AnalysisServices.Tabular.RefreshType]::Full)
+                $db.Model.SaveChanges() | Out-Null
+                $db.Refresh()
+                $counts = Get-PartitionRows
+                $n = [long]$counts[$name]
+                Write-Host ("Added and processed {0} in {1}: {2} rows (state {3})" -f $name, $Database, $n, $table.Partitions[$name].State)
+                if ($ExpectedRows -ge 0 -and $n -ne $ExpectedRows) { throw "Partition $name holds $n rows, expected $ExpectedRows." }
+            }
+            catch {
+                $reason = $_.Exception.Message
+                # a failure after the partition was added (processing, or the row count) must not leave a half-added month behind
+                if ($added) {
+                    try {
+                        $db.Refresh()
+                        $t = $db.Model.Tables[$TableName]
+                        $x = $t.Partitions.Find($name)
+                        if ($x) { $t.Partitions.Remove($x) | Out-Null; $db.Model.SaveChanges() | Out-Null }
+                        Write-Host "Removed partition $name again after the failure."
+                    }
+                    catch { Write-Host "Could not remove partition ${name}: $($_.Exception.Message)" }
+                }
+                throw $reason
+            }
         }
     }
 }
