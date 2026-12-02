@@ -48,6 +48,7 @@ has no committed figure it says "write down" and I record what you saw, without 
 | 22 | Variance | With the bar still selected, look at **Department detail** | Write down whether it is active. I expect it to stay greyed (the page has no department field), which would be correct, not a fault | |
 | 23 | Variance | Click an empty part of the chart to clear the selection, then right-click the **Business and Trade** bar > Drill through | **Group detail** is offered (and Department detail is not); click it: it opens as in step 20 (2025-26, millions, no percent signs on the amounts) | |
 | 24 | Group detail | Ctrl+click **Back** | Returns to the Variance page | |
+| 30 | Group detail | Open Group detail from its tab with no group selected | The cards read 637,487.3m (plan basis) and 645,984.2m (phased plan), the all-groups 2025-26 figures of test 794 | |
 
 ## D. Hover tooltips
 
@@ -58,6 +59,10 @@ has no committed figure it says "write down" and I record what you saw, without 
 | 27 | Variance | Hover the **Business and Trade** bar | A tooltip headed Business and Trade, 2024-25, with plan, outturn, variance and a variance % of -23.8%, the label on the bar | |
 | 28 | Variance | Hover the **Cabinet Office** bar | The tooltip changes to Cabinet Office; its variance % is -15.0% | |
 | 29 | Executive summary | Hover a card, a bar of "Ten largest departments", and the empty page | No tooltip page opens from them | |
+
+## Result of the repeat
+
+After the manual step steps 14, 19, 20, 21, 23 and 24 passed by hand (step 30, the no-group check, was not supplied). What follows is the reason for the step and how it was done.
 
 ## Repeat after the fix (steps 19, 20, 21, 23, 24, and the unit on step 14)
 
