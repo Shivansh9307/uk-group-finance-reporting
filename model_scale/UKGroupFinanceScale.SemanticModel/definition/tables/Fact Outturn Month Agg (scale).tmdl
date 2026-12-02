@@ -1,0 +1,119 @@
+/// SCALE REPLICA, test rig, not data. The aggregation table of the scale model: the replica summed to month x department x account x release (128,005 rows at 152 copies), Import, hidden, mapped to Fact Outturn (scale) with user-defined aggregations (GroupBy on the four keys, Sum on the amount, Count of rows). A query by those four dimensions is answered from here and sends nothing to SQL Server. It has a refresh policy (a year of the rolling window refreshed, ten years kept) that Desktop stores and never applies. Source view scale.v_model_fact_outturn_month_agg.
+table 'Fact Outturn Month Agg (scale)'
+	isHidden
+	lineageTag: 7bc05594-60d2-4ae5-8fab-acaffa755513
+
+	column 'Release Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: ab4bd627-fea4-418b-b11f-c0242af996bb
+		summarizeBy: none
+		sourceColumn: release_key
+
+		alternateOf
+			baseColumn: 'Fact Outturn (scale)'.'Release Key'
+			summarization: groupBy
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: dd75759a-ce6b-4fa7-b6c2-5a1583891839
+		summarizeBy: none
+		sourceColumn: period_key
+
+		alternateOf
+			baseColumn: 'Fact Outturn (scale)'.'Period Key'
+			summarization: groupBy
+
+	column 'Current Department Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 7bf3d0e1-5433-47f7-8b3c-b22c911ed718
+		summarizeBy: none
+		sourceColumn: current_department_key
+
+		alternateOf
+			baseColumn: 'Fact Outturn (scale)'.'Current Department Key'
+			summarization: groupBy
+
+	column 'Account Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 6498124e-671d-4893-8c7b-a7750549fae8
+		summarizeBy: none
+		sourceColumn: account_key
+
+		alternateOf
+			baseColumn: 'Fact Outturn (scale)'.'Account Key'
+			summarization: groupBy
+
+	/// First day of the month (the first day of the financial year for period 0). It is the column the refresh policy's RangeStart and RangeEnd filter, a function of Period Key, and has no detail column to map to.
+	column 'Period Start Date'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		isAvailableInMdx: false
+		lineageTag: ef06e389-d33f-4570-baf9-68b7a8395c50
+		summarizeBy: none
+		sourceColumn: period_start_date
+
+	/// The sum of Amount Delta over the detail rows of the group, GBP thousands. Same data type as the detail column.
+	column 'Amount Delta'
+		dataType: decimal
+		isHidden
+		formatString: #,##0.0000
+		isAvailableInMdx: false
+		lineageTag: d8a693c8-e6a9-4f5c-a6d9-ce84cf681b58
+		summarizeBy: none
+		sourceColumn: amount_delta
+
+		alternateOf
+			baseColumn: 'Fact Outturn (scale)'.'Amount Delta'
+			summarization: sum
+
+	/// The number of detail rows of the group.
+	column 'Row Count'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 87c673ca-e264-4917-bbb8-0b43a596b53e
+		summarizeBy: none
+		sourceColumn: row_count
+
+		alternateOf
+			baseTable: 'Fact Outturn (scale)'
+			summarization: count
+
+	partition 'Fact Outturn Month Agg (scale)' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "scale", Item = "v_model_fact_outturn_month_agg"]}[Data],
+				    InWindow = Table.SelectRows(Data, each [period_start_date] >= RangeStart and [period_start_date] < RangeEnd)
+				in
+				    InWindow
+
+	refreshPolicy
+		policyType: basic
+		rollingWindowGranularity: year
+		rollingWindowPeriods: 10
+		incrementalGranularity: year
+		incrementalPeriods: 1
+		sourceExpression =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "scale", Item = "v_model_fact_outturn_month_agg"]}[Data],
+				    InWindow = Table.SelectRows(Data, each [period_start_date] >= RangeStart and [period_start_date] < RangeEnd)
+				in
+				    InWindow
+

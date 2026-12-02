@@ -1,0 +1,160 @@
+/// SCALE REPLICA, test rig, not data. The real outturn fact repeated 152 times (100,100,208 rows), read in DirectQuery, so that the aggregation table of this model has something to stand in for. Every key and amount is the real one, so every total is exactly 152 times the real total. Not part of the real model, the real report or any real total. Source view scale.v_model_fact_outturn.
+table 'Fact Outturn (scale)'
+	lineageTag: 6003c17b-4b17-41d1-9e6d-a422d722b4ea
+
+	/// SCALE REPLICA, test rig, not data. The sum of the revision deltas in context, GBP thousands, spending positive and income negative, over the replica. A query by month, department, account or release is answered by the aggregation table; a query by anything else is a DirectQuery scan of the 100 million rows. Exactly 152 times the real model's Outturn.
+	measure 'Outturn (scale)' = SUM ( 'Fact Outturn (scale)'[Amount Delta] )
+		formatString: £#,##0"k";-£#,##0"k";£0"k"
+		displayFolder: SCALE REPLICA, test rig, not data
+		lineageTag: 41874f2a-82c3-41c9-bc83-67a0382d8fe8
+
+	/// SCALE REPLICA, test rig, not data. The number of rows of the replica in context (the count mapping of the aggregation table). Exactly 152 times the number of rows of the real fact.
+	measure 'Outturn Rows (scale)' = COUNTROWS ( 'Fact Outturn (scale)' )
+		formatString: #,##0
+		displayFolder: SCALE REPLICA, test rig, not data
+		lineageTag: 83ab2ff5-0239-44f5-98a1-c7ebf135b7ab
+
+	/// SCALE REPLICA, test rig, not data. The scale copy of the real model's Outturn as at Release: the outturn as the highest release in context stated it, written with a column filter on Release Sequence after REMOVEFILTERS on Release. Same figures as the plain form kept hidden below.
+	measure 'Outturn as at Release (scale)' =
+			VAR AsAt = MAX ( 'Release'[Release Sequence] )
+			RETURN
+			    CALCULATE ( [Outturn (scale)], REMOVEFILTERS ( 'Release' ), 'Release'[Release Sequence] <= AsAt )
+		formatString: £#,##0"k";-£#,##0"k";£0"k"
+		displayFolder: SCALE REPLICA, test rig, not data
+		lineageTag: ae7d2351-cc18-4242-ae32-7020b68ab84f
+
+	/// SCALE REPLICA, test rig, not data. Kept as evidence, hidden, not for reports: the plain form of Outturn as at Release (a CALCULATE over a FILTER of ALL releases up to the highest in context) that docs/performance.md times against the rewrite on the replica.
+	measure 'Outturn as at Release (scale, naive)' =
+			VAR AsAt = MAX ( 'Release'[Release Sequence] )
+			RETURN
+			    CALCULATE ( [Outturn (scale)], FILTER ( ALL ( 'Release' ), 'Release'[Release Sequence] <= AsAt ) )
+		isHidden
+		formatString: £#,##0"k";-£#,##0"k";£0"k"
+		displayFolder: SCALE REPLICA, test rig, not data
+		lineageTag: f889ef4e-c857-48c1-ba2e-a84bdd298511
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UNNECESSARY_MEASURES"]}
+
+	/// SCALE REPLICA, test rig, not data. Kept as evidence, hidden, not for reports: Outturn (scale) with a filter on Revision Number, a column the aggregation table does not hold. Every row has a revision number of 0 or more, so the filter changes no figure and only forces the query to the DirectQuery table. docs/performance.md times it against the same query served by the aggregation.
+	measure 'Outturn (scale, forced DirectQuery)' = CALCULATE ( [Outturn (scale)], 'Fact Outturn (scale)'[Revision Number] >= 0 )
+		isHidden
+		formatString: £#,##0"k";-£#,##0"k";£0"k"
+		displayFolder: SCALE REPLICA, test rig, not data
+		lineageTag: 26590c5e-22ca-4d07-b9d5-482401ed51eb
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UNNECESSARY_MEASURES"]}
+
+	column 'Release Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 06c769e4-83df-4d8e-a689-7bac7518e787
+		summarizeBy: none
+		sourceColumn: release_key
+
+	column 'Organisation Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 631c9e34-11fa-4bb0-82fa-edfd700a8be7
+		summarizeBy: none
+		sourceColumn: organisation_key
+
+	column 'Current Department Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: ee8612eb-6043-4ef5-a07a-9de44545aed6
+		summarizeBy: none
+		sourceColumn: current_department_key
+
+	column 'Segment Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 5ac7cd2a-71a7-41c9-bdb8-310e8a6ec475
+		summarizeBy: none
+		sourceColumn: segment_key
+
+	column 'Account Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 5053b41d-dd70-4b10-b17e-a3256782275e
+		summarizeBy: none
+		sourceColumn: account_key
+
+	column 'Control Budget Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: c868e948-728b-4a32-8d1c-9cec90ec9db0
+		summarizeBy: none
+		sourceColumn: control_budget_key
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: f5171fd9-574c-4ced-8ffb-654e4144c00a
+		summarizeBy: none
+		sourceColumn: period_key
+
+	column 'Scenario Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: ee2cae19-bccd-4ca3-b8c6-949e48d7f2e7
+		summarizeBy: none
+		sourceColumn: scenario_key
+
+	/// Change in the line's amount made by the release, GBP thousands. Hidden: use the measures.
+	column 'Amount Delta'
+		dataType: decimal
+		isHidden
+		formatString: #,##0.0000
+		isAvailableInMdx: false
+		lineageTag: 6078345a-ca41-4bb0-851c-9d30f1700567
+		summarizeBy: none
+		sourceColumn: amount_delta
+
+	/// 0 on the first delta of a line (as first reported), then 1, 2, 3. Not held by the aggregation table, so a query that uses it goes to DirectQuery.
+	column 'Revision Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: ba4e8c14-5020-47b4-a344-e10e860fec5c
+		summarizeBy: none
+		sourceColumn: revision_no
+
+	/// 0 for the real copy of the fact, 1 to 151 for the repeats. Not held by the aggregation table.
+	column 'Replica Id'
+		dataType: int64
+		formatString: 0
+		lineageTag: 4d4ffabf-c3d0-4955-a3ad-d00c106252ee
+		summarizeBy: none
+		sourceColumn: replica_id
+
+	/// True on every row that is a repeat of a real row, false on the real copy. Not held by the aggregation table.
+	column 'Is Replica'
+		dataType: boolean
+		lineageTag: b073aa46-8220-4e0a-ad7e-8128426dac68
+		summarizeBy: none
+		sourceColumn: is_replica
+
+	partition 'Fact Outturn (scale)' = m
+		mode: directQuery
+		source =
+				let
+				    Source = Sql.Database(Server, Database),
+				    Data = Source{[Schema = "scale", Item = "v_model_fact_outturn"]}[Data]
+				in
+				    Data
+

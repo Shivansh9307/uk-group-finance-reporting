@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "UKGroupFinanceScale"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7bc59eb2-819b-4882-9c7b-b03d3c04baab"
+  }
+}

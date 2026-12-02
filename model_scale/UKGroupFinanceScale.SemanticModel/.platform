@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "UKGroupFinanceScale"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a3c1f7d2-5e84-4b19-8d60-1c9e2f3a4b75"
+  }
+}

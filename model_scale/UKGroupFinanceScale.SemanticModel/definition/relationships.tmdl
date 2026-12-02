@@ -1,0 +1,51 @@
+relationship 0d74811a-0a64-45ed-bb48-e11475507024
+	fromColumn: 'Fact Outturn (scale)'.'Release Key'
+	toColumn: Release.'Release Key'
+
+relationship 36126c53-cb36-4b60-a690-69d4b617481b
+	fromColumn: 'Fact Outturn (scale)'.'Organisation Key'
+	toColumn: 'Organisation (as reported)'.'Organisation Key'
+
+relationship 3f996d05-adaa-4c21-81ec-4fd24707b495
+	fromColumn: 'Fact Outturn (scale)'.'Current Department Key'
+	toColumn: 'Department (current structure)'.'Department Key'
+
+relationship 65d43b3b-9dd8-4534-b699-53e94af22778
+	fromColumn: 'Fact Outturn (scale)'.'Segment Key'
+	toColumn: Sub-Segment.'Segment Key'
+
+relationship ac6e871c-82e5-40b1-8707-f96faa39f6ac
+	fromColumn: 'Fact Outturn (scale)'.'Account Key'
+	toColumn: Account.'Account Key'
+
+relationship 51196e15-aa45-4b19-9a4a-e355ce03323a
+	fromColumn: 'Fact Outturn (scale)'.'Control Budget Key'
+	toColumn: 'Control Budget'.'Control Budget Key'
+
+relationship 965f9484-eccf-48a9-a631-04398418fb24
+	fromColumn: 'Fact Outturn (scale)'.'Period Key'
+	toColumn: 'Fiscal Period'.'Period Key'
+
+relationship d1a3bcf0-ab32-418b-a288-df7bd6027ffd
+	fromColumn: 'Fact Outturn (scale)'.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'
+
+relationship 87daafdd-0251-4579-a220-3f93bd03b048
+	fromColumn: 'Fiscal Period'.'Financial Year'
+	toColumn: 'Fiscal Year'.'Financial Year'
+
+relationship 1f0f2a52-5e0a-4b6e-8a4e-6f3c5f9d1a01
+	fromColumn: 'Fact Outturn Month Agg (scale)'.'Release Key'
+	toColumn: Release.'Release Key'
+
+relationship 1f0f2a52-5e0a-4b6e-8a4e-6f3c5f9d1a02
+	fromColumn: 'Fact Outturn Month Agg (scale)'.'Current Department Key'
+	toColumn: 'Department (current structure)'.'Department Key'
+
+relationship 1f0f2a52-5e0a-4b6e-8a4e-6f3c5f9d1a03
+	fromColumn: 'Fact Outturn Month Agg (scale)'.'Account Key'
+	toColumn: Account.'Account Key'
+
+relationship 1f0f2a52-5e0a-4b6e-8a4e-6f3c5f9d1a04
+	fromColumn: 'Fact Outturn Month Agg (scale)'.'Period Key'
+	toColumn: 'Fiscal Period'.'Period Key'

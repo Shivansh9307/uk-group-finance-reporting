@@ -1,0 +1,15 @@
+expression Server = "localhost" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 9d1c2e60-4b0a-4f0e-9a3b-2f6d7e8a1c01
+	queryGroup: Parameters
+
+expression Database = "UKGroupFinance" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 9d1c2e60-4b0a-4f0e-9a3b-2f6d7e8a1c02
+	queryGroup: Parameters
+
+expression RangeStart = #datetime(2018, 4, 1, 0, 0, 0) meta [IsParameterQuery = true, Type = "DateTime", IsParameterQueryRequired = true]
+	lineageTag: 9d1c2e60-4b0a-4f0e-9a3b-2f6d7e8a1c03
+	queryGroup: Parameters
+
+expression RangeEnd = #datetime(2027, 4, 1, 0, 0, 0) meta [IsParameterQuery = true, Type = "DateTime", IsParameterQueryRequired = true]
+	lineageTag: 9d1c2e60-4b0a-4f0e-9a3b-2f6d7e8a1c04
+	queryGroup: Parameters
