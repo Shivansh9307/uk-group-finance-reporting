@@ -1,0 +1,47 @@
+/// One row per financial year and period 0 to 12 (the dimension table of the warehouse, unfiltered). Period 0 is the month the source did not allocate. Source view dw.v_as_fiscal_period in the side-car database. Real reference data.
+table 'Fiscal Period'
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: period_key
+
+	column 'Financial Year'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: financial_year
+
+	column 'Period Number'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: period
+
+	column 'Period Label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period_label
+
+	column 'Month Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: month_name
+
+	column 'Month Start Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: month_start_date
+
+	column 'Fiscal Quarter'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: fiscal_quarter
+
+	partition 'Fiscal Period' = query
+		mode: import
+		source
+			query = SELECT period_key, financial_year, period, period_label, month_name, month_start_date, fiscal_quarter FROM dw.v_as_fiscal_period
+			dataSource: SideCarSql
+

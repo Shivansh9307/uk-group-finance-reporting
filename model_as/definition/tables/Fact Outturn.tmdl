@@ -1,0 +1,652 @@
+/// Real outturn from the OSCAR in-year releases as revision deltas, one row per change a release makes to a line, GBP thousands, spending positive, income negative. One Import partition per fiscal month (the period key), so a month is closed by adding and processing one partition. This is a slice of the warehouse fact for the Analysis Services side-car: not the full semantic model, and not Power BI incremental refresh. Source view dw.v_as_fact_outturn in the side-car database. Real data only.
+table 'Fact Outturn'
+
+	/// Real outturn in GBP thousands: the sum of the revision deltas of every release in context. With no release selected it is what the newest release reports for each line.
+	measure Outturn = SUM ( 'Fact Outturn'[Amount Delta] )
+		formatString: #,##0.0000
+		displayFolder: Base
+
+	/// Real outturn in GBP thousands as the latest release states it, whatever release is selected: the sum of the deltas of every release up to the one flagged as latest on the Release table.
+	measure 'Outturn at Latest Release' =
+			VAR LatestSeq =
+			    CALCULATE ( MAX ( Release[Release Sequence] ), REMOVEFILTERS ( Release ), Release[Is Latest Release] = TRUE () )
+			RETURN
+			    CALCULATE ( [Outturn], REMOVEFILTERS ( Release ), Release[Release Sequence] <= LatestSeq )
+		formatString: #,##0.0000
+		displayFolder: Base
+
+	/// The number of fact rows (revision deltas) in context. It ties to the row count of the SQL fact and to the rows each month's partition holds.
+	measure 'Outturn Rows' = COUNTROWS ( 'Fact Outturn' )
+		formatString: #,##0
+		displayFolder: Base
+
+	column 'Release Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: release_key
+
+	column 'Department Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: current_department_key
+
+	column 'Account Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: account_key
+
+	column 'Period Key'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: period_key
+
+	column 'Amount Delta'
+		dataType: decimal
+		isHidden
+		formatString: #,##0.0000
+		summarizeBy: none
+		sourceColumn: amount_delta
+
+	column 'Revision Number'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: revision_no
+
+	partition P201800 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201800
+			dataSource: SideCarSql
+
+	partition P201801 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201801
+			dataSource: SideCarSql
+
+	partition P201802 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201802
+			dataSource: SideCarSql
+
+	partition P201803 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201803
+			dataSource: SideCarSql
+
+	partition P201804 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201804
+			dataSource: SideCarSql
+
+	partition P201805 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201805
+			dataSource: SideCarSql
+
+	partition P201806 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201806
+			dataSource: SideCarSql
+
+	partition P201807 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201807
+			dataSource: SideCarSql
+
+	partition P201808 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201808
+			dataSource: SideCarSql
+
+	partition P201809 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201809
+			dataSource: SideCarSql
+
+	partition P201810 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201810
+			dataSource: SideCarSql
+
+	partition P201811 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201811
+			dataSource: SideCarSql
+
+	partition P201812 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201812
+			dataSource: SideCarSql
+
+	partition P201901 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201901
+			dataSource: SideCarSql
+
+	partition P201902 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201902
+			dataSource: SideCarSql
+
+	partition P201903 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201903
+			dataSource: SideCarSql
+
+	partition P201904 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201904
+			dataSource: SideCarSql
+
+	partition P201905 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201905
+			dataSource: SideCarSql
+
+	partition P201906 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201906
+			dataSource: SideCarSql
+
+	partition P201907 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201907
+			dataSource: SideCarSql
+
+	partition P201908 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201908
+			dataSource: SideCarSql
+
+	partition P201909 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201909
+			dataSource: SideCarSql
+
+	partition P201910 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201910
+			dataSource: SideCarSql
+
+	partition P201911 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201911
+			dataSource: SideCarSql
+
+	partition P201912 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 201912
+			dataSource: SideCarSql
+
+	partition P202001 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202001
+			dataSource: SideCarSql
+
+	partition P202002 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202002
+			dataSource: SideCarSql
+
+	partition P202003 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202003
+			dataSource: SideCarSql
+
+	partition P202004 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202004
+			dataSource: SideCarSql
+
+	partition P202005 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202005
+			dataSource: SideCarSql
+
+	partition P202006 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202006
+			dataSource: SideCarSql
+
+	partition P202007 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202007
+			dataSource: SideCarSql
+
+	partition P202008 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202008
+			dataSource: SideCarSql
+
+	partition P202009 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202009
+			dataSource: SideCarSql
+
+	partition P202010 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202010
+			dataSource: SideCarSql
+
+	partition P202011 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202011
+			dataSource: SideCarSql
+
+	partition P202012 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202012
+			dataSource: SideCarSql
+
+	partition P202101 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202101
+			dataSource: SideCarSql
+
+	partition P202102 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202102
+			dataSource: SideCarSql
+
+	partition P202103 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202103
+			dataSource: SideCarSql
+
+	partition P202104 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202104
+			dataSource: SideCarSql
+
+	partition P202105 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202105
+			dataSource: SideCarSql
+
+	partition P202106 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202106
+			dataSource: SideCarSql
+
+	partition P202107 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202107
+			dataSource: SideCarSql
+
+	partition P202108 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202108
+			dataSource: SideCarSql
+
+	partition P202109 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202109
+			dataSource: SideCarSql
+
+	partition P202110 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202110
+			dataSource: SideCarSql
+
+	partition P202111 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202111
+			dataSource: SideCarSql
+
+	partition P202112 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202112
+			dataSource: SideCarSql
+
+	partition P202201 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202201
+			dataSource: SideCarSql
+
+	partition P202202 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202202
+			dataSource: SideCarSql
+
+	partition P202203 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202203
+			dataSource: SideCarSql
+
+	partition P202204 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202204
+			dataSource: SideCarSql
+
+	partition P202205 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202205
+			dataSource: SideCarSql
+
+	partition P202206 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202206
+			dataSource: SideCarSql
+
+	partition P202207 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202207
+			dataSource: SideCarSql
+
+	partition P202208 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202208
+			dataSource: SideCarSql
+
+	partition P202209 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202209
+			dataSource: SideCarSql
+
+	partition P202210 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202210
+			dataSource: SideCarSql
+
+	partition P202211 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202211
+			dataSource: SideCarSql
+
+	partition P202212 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202212
+			dataSource: SideCarSql
+
+	partition P202301 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202301
+			dataSource: SideCarSql
+
+	partition P202302 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202302
+			dataSource: SideCarSql
+
+	partition P202303 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202303
+			dataSource: SideCarSql
+
+	partition P202304 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202304
+			dataSource: SideCarSql
+
+	partition P202305 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202305
+			dataSource: SideCarSql
+
+	partition P202306 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202306
+			dataSource: SideCarSql
+
+	partition P202307 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202307
+			dataSource: SideCarSql
+
+	partition P202308 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202308
+			dataSource: SideCarSql
+
+	partition P202309 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202309
+			dataSource: SideCarSql
+
+	partition P202310 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202310
+			dataSource: SideCarSql
+
+	partition P202311 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202311
+			dataSource: SideCarSql
+
+	partition P202312 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202312
+			dataSource: SideCarSql
+
+	partition P202401 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202401
+			dataSource: SideCarSql
+
+	partition P202402 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202402
+			dataSource: SideCarSql
+
+	partition P202403 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202403
+			dataSource: SideCarSql
+
+	partition P202404 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202404
+			dataSource: SideCarSql
+
+	partition P202405 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202405
+			dataSource: SideCarSql
+
+	partition P202406 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202406
+			dataSource: SideCarSql
+
+	partition P202407 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202407
+			dataSource: SideCarSql
+
+	partition P202408 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202408
+			dataSource: SideCarSql
+
+	partition P202409 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202409
+			dataSource: SideCarSql
+
+	partition P202410 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202410
+			dataSource: SideCarSql
+
+	partition P202411 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202411
+			dataSource: SideCarSql
+
+	partition P202412 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202412
+			dataSource: SideCarSql
+
+	partition P202501 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202501
+			dataSource: SideCarSql
+
+	partition P202502 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202502
+			dataSource: SideCarSql
+
+	partition P202503 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202503
+			dataSource: SideCarSql
+
+	partition P202504 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202504
+			dataSource: SideCarSql
+
+	partition P202505 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202505
+			dataSource: SideCarSql
+
+	partition P202506 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202506
+			dataSource: SideCarSql
+
+	partition P202507 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202507
+			dataSource: SideCarSql
+
+	partition P202508 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202508
+			dataSource: SideCarSql
+
+	partition P202509 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202509
+			dataSource: SideCarSql
+
+	partition P202510 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202510
+			dataSource: SideCarSql
+
+	partition P202511 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202511
+			dataSource: SideCarSql
+
+	partition P202512 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202512
+			dataSource: SideCarSql
+
+	partition P202601 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202601
+			dataSource: SideCarSql
+
+	partition P202602 = query
+		mode: import
+		source
+			query = SELECT release_key, current_department_key, account_key, period_key, amount_delta, revision_no FROM dw.v_as_fact_outturn WHERE period_key = 202602
+			dataSource: SideCarSql
+

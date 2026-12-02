@@ -1,0 +1,16 @@
+relationship 'Fact Outturn to Fiscal Period'
+	fromColumn: 'Fact Outturn'.'Period Key'
+	toColumn: 'Fiscal Period'.'Period Key'
+
+relationship 'Fact Outturn to Release'
+	fromColumn: 'Fact Outturn'.'Release Key'
+	toColumn: Release.'Release Key'
+
+relationship 'Fact Outturn to Account'
+	fromColumn: 'Fact Outturn'.'Account Key'
+	toColumn: Account.'Account Key'
+
+relationship 'Fact Outturn to Department'
+	fromColumn: 'Fact Outturn'.'Department Key'
+	toColumn: Department.'Department Key'
+

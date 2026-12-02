@@ -1,0 +1,36 @@
+/// The department of the current structure that an outturn line is placed in (one row per department number and naming period, plus Unknown). Source view dw.v_as_department in the side-car database. Real reference data.
+table Department
+
+	column 'Department Key'
+		dataType: int64
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: department_key
+
+	column 'Department Number'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: department_number
+
+	column Department
+		dataType: string
+		summarizeBy: none
+		sourceColumn: department_name
+
+	column 'Member Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: member_type
+
+	column 'Is Current'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_current
+
+	partition Department = query
+		mode: import
+		source
+			query = SELECT department_key, department_number, department_name, member_type, is_current FROM dw.v_as_department
+			dataSource: SideCarSql
+

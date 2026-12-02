@@ -1,0 +1,9 @@
+-- Outturn and fact rows per financial year, from the side-car model. Compared with SQL by `ukfr as-sidecar tie`.
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Fiscal Period'[Financial Year],
+    "Outturn", [Outturn],
+    "Outturn at Latest Release", [Outturn at Latest Release],
+    "Outturn Rows", [Outturn Rows]
+)
+ORDER BY 'Fiscal Period'[Financial Year]

@@ -1,0 +1,41 @@
+/// The economic category of an outturn line (the account dimension of the warehouse). Source view dw.v_as_account in the side-car database. Real reference data.
+table Account
+
+	column 'Account Key'
+		dataType: int64
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: account_key
+
+	column 'Economic Category Code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: economic_category_code
+
+	column 'Economic Category'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: economic_category_name
+
+	column 'Economic Category Label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: economic_category_label
+
+	column 'Economic Budget'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: economic_budget
+
+	column Flow
+		dataType: string
+		summarizeBy: none
+		sourceColumn: flow
+
+	partition Account = query
+		mode: import
+		source
+			query = SELECT account_key, economic_category_code, economic_category_name, economic_category_label, economic_budget, flow FROM dw.v_as_account
+			dataSource: SideCarSql
+

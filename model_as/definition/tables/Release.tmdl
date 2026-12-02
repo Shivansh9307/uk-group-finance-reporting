@@ -1,0 +1,47 @@
+/// One row per OSCAR in-year release (31 releases, March 2019 to September 2026). Source view dw.v_as_release in the side-car database. Real reference data.
+table Release
+
+	column 'Release Key'
+		dataType: int64
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: release_key
+
+	column Release
+		dataType: string
+		summarizeBy: none
+		sourceColumn: label
+
+	column 'Release Label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: display_label
+
+	column 'Release Sequence'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: release_seq
+
+	column 'Financial Year'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: financial_year
+
+	column 'First Published'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: first_published
+
+	column 'Is Latest Release'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_latest_release
+
+	partition Release = query
+		mode: import
+		source
+			query = SELECT release_key, label, display_label, release_seq, financial_year, first_published, is_latest_release FROM dw.v_as_release
+			dataSource: SideCarSql
+

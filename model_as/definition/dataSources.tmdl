@@ -1,0 +1,4 @@
+dataSource SideCarSql = provider
+	connectionString: Provider=MSOLEDBSQL;Data Source=localhost;Initial Catalog=UKGroupFinance_t33;Integrated Security=SSPI;Use Encryption for Data=False
+	impersonationMode: impersonateServiceAccount
+

@@ -1,0 +1,4 @@
+database UKGroupFinance_AS
+	compatibilityLevel: 1600
+	compatibilityMode: analysisServices
+

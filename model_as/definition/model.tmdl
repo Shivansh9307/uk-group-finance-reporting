@@ -1,0 +1,11 @@
+model Model
+	culture: en-GB
+
+annotation __TEdtr = 1
+
+ref table 'Fiscal Period'
+ref table Release
+ref table Account
+ref table Department
+ref table 'Fact Outturn'
+
