@@ -114,6 +114,8 @@ sum up to its last release); they are only the numbers the two tables must agree
 | `sql/tests/965_scale_table_is_labelled_a_replica_and_typed_like_the_real_fact.sql` | the description begins `SCALE REPLICA`; same columns and types as `dw.fact_outturn` plus the two replica columns; no float; `is_replica` agrees with `replica_id` (that keys and amounts are unchanged is 961 to 963) | replica built |
 | `pipeline/tests/test_scale_files.py` | the scale files are run by nothing but `ukfr scale build`; the factor arithmetic; no SQL file, model file or report file names the schema; no model partition names the schema, by table name or as a `Schema = "scale"` navigation step, and the guard is itself tested on strings that must and must not match; the committed evidence file is consistent (rows equal N times the real rows, total equals N times the real total, at least 100 million rows, all row groups compressed, started from the real rows of the full build) | always |
 | `pipeline/tests/test_scale.py` | the row count by the partition statistics (a second route), the index type and row groups (also against the audit row), the audit file against the table, and that the table counts and the audit export, rebuilt with the replica present, leave it out | replica built |
+| `sql/tests/980_scale_detail_view_keeps_every_row_and_amount_and_is_labelled.sql` and `981_scale_aggregation_view_equals_a_recompute_of_the_replica_and_n_times_the_real_fact.sql` | the two views the scale model reads keep every row and amount of the replica; the aggregation view equals a recompute from the replica and N times the real fact, is decimal(19,4), and both are labelled | replica built |
+| `pipeline/tests/test_scale_model.py` | the scale model's tables and measures are labelled, the modes are the composite design, the aggregation types equal the detail types, the policy filters RangeStart and RangeEnd, the scale DAX results equal 152 times the real expected values cell by cell, the hit and the misses agree, the traces show a hit that sent nothing to SQL Server and a miss that sent one statement, the refresh capture shows the date predicate | always |
 
 A test marked `scale` skips when the replica is not built, and fails when `UKFR_REQUIRE_SCALE=1`. A single planted error
 (one amount in one replica moved by 0.0001) made 961 and 962 fail, and a view over the replica made 964 fail, on a
@@ -134,10 +136,27 @@ If a later test needs a detail grain that does not collapse (for example a disti
 together with the existing keys is unique, so no real key has to change. I did not add a replica-specific release or
 organisation key, because it would break the "every key unchanged" property that makes the tie exact.
 
-## How the scale model will read it (designed)
+## How the scale model reads it
 
-**Designed, not run.** The scale model is a separate semantic model, not the real one: it reads
-`scale.fact_outturn` for the fact and the real `dw.v_model_*` dimension views for everything else, so the dimensions and
-relationships are those of the real model and only the fact is large. Its totals are checked against the real model's
-totals multiplied by N, never added to them. The real model, the real report and every `dw.v_model_` view keep reading
-`dw.fact_outturn` only; test 964 is what stops that changing by accident.
+The scale model is a separate semantic model, `model_scale/UKGroupFinanceScale.pbip` (TMDL for the model, one blank report page so that Desktop opens the project). It reads
+`scale.v_model_fact_outturn` for the fact and the real `dw.v_model_*` dimension views for everything else, so the dimensions are those of the real model and only the fact is large. The real model, the real
+report and every `dw.v_model_` view keep reading `dw.fact_outturn` only; test 964 and `pipeline/tests/test_scale_files.py` are what stop that changing by accident, and `pipeline/tests/test_scale_model.py` checks that nothing under `model/` names the scale model.
+
+| Part | What it is | Status |
+|---|---|---|
+| `sql/scale/980_v_model_fact_outturn.sql` | the detail view: the replica with the keys the scale model relates to, no join and no filter | **tested**: `sql/tests/980`, rows, key sums and amount equal the table |
+| `sql/scale/981_v_model_fact_outturn_month_agg.sql` | the aggregation view: month x department x account x release, 128,005 rows, `amount_delta` decimal(19,4), `row_count`, `period_start_date` | **tested**: `sql/tests/981`, one row per distinct key combination counted a second way, rows and amount add up, each year equals the replica summed on `dw.dim_period` and 152 times the real fact |
+| `Fact Outturn (scale)` | DirectQuery on the detail view | **tested**: the misses in [performance.md](performance.md#scale-the-aggregation-the-refresh-policy-and-the-as-at-measure-on-100-million-rows) read it |
+| `Fact Outturn Month Agg (scale)` | Import, hidden, user-defined aggregations (`GroupBy` x 4, `Sum`, `Count` of rows), a refresh policy | **tested**: hit, misses, tie and refresh folding in performance.md; the policy itself is stored and never applied in Desktop |
+| The nine dimensions | the real views, Dual | **tested**: the hits go through Fiscal Year via Fiscal Period (a snowflake), Department, Account and Release |
+| The refresh policy as the service would run it, partitions by year | `refreshPolicy` in TMDL | **designed, not run** (Desktop never materialises the partitions) |
+| The model in the service, a gateway, an incremental refresh run | none | **designed, not run**: no service is used |
+
+Its totals are checked against the real model's totals multiplied by N, never added to them (the per-year table is in performance.md). Tests: `tests/dax_scale/` with `tests/expected_scale/`, results in
+`evidence/scale/dax_results/`, compared with `ukfr dax-compare --dax-dir tests/dax_scale --expected-dir tests/expected_scale --results-dir evidence/scale/dax_results --evidence evidence/scale/dax_tests.csv` (8 of 8 pass).
+They are not in `tests/dax`, so the real model's tests, expected values and ledger are unchanged. The expected values come from `ukfr expected --dax-dir tests/dax_scale --sql-dir tests/expected_scale`.
+
+How to run it: build the replica as above (the same command creates the two views), `Start-Process model_scale\UKGroupFinanceScale.pbip`, wait until the window title is `UKGroupFinanceScale`, then
+`powershell.exe -NoProfile -File tools\run_dax_tests.ps1 -QueryDir tests\dax_scale -OutDir evidence\scale\dax_results -WindowTitle "UKGroupFinanceScale*" -Refresh`. Data is lost when Desktop closes. The refresh reads the aggregation view once (about 2.7 s) and never reads the DirectQuery view.
+
+A planted error made the two new SQL tests fail (**observed** once by hand, not a committed test): with replica 7 filtered out of each view, test 980 reported 99,441,654 rows against 100,100,208 and test 981 reported the row count, the total and every financial year; I restored both views from their files and both tests returned no row again.

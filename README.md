@@ -242,6 +242,8 @@ labelled AUTHORED in their descriptions and in a display folder, and a rule of t
 | `dw.v_model_whatif_setting` | synthetic | a view over `synthetic.whatif_parameter` | 5 | one row per what-if setting, for the model | no: no amount column; no fact, view of a fact or real measure reads it | `sql/tests/940_whatif_settings_are_synthetic_labelled_and_read_only_by_their_model_view.sql` |
 | Model table `What-if Setting (synthetic)` and its measures (display folder `What-if (synthetic)`) | synthetic | `dw.v_model_whatif_setting` | 5 rows; 7 measures | the settings as a table related to nothing, and the measures that apply the setting in context to the allocated amount and the annualised paybill | no: the table is related to nothing and only the what-if measures read it; the real outturn, the plan rows, the allocated amount and the paybill are the same at every setting | `tests/dax/956_whatif_measures_at_every_setting_2025_26.dax`, `tests/dax/957_real_totals_are_identical_at_every_whatif_setting.dax` |
 | `scale.fact_outturn` (built by `ukfr scale build`, not by `ukfr build`) | derived | `scale.fact_outturn` | none in a normal build; 100,100,208 at factor 152 | `SCALE REPLICA`: 152 exact copies of the real outturn fact (every key and amount unchanged, plus a replica id), for performance testing only | no: nothing in the warehouse, the model or the report reads it, and its total is N times the real total by construction | `sql/tests/961_scale_replica_rows_are_n_exact_copies_of_the_real_rows.sql` to `965`, `pipeline/tests/test_scale_files.py` |
+| `scale.v_model_fact_outturn` and `scale.v_model_fact_outturn_month_agg` (created by `ukfr scale build`, not by `ukfr build`) | derived | two views over `scale.fact_outturn` | 100,100,208 and 128,005 at factor 152 | `SCALE REPLICA, test rig, not data`: the detail view and the month x department x account x release aggregation that the scale model reads | no: only `model_scale/` reads them, and nothing in the warehouse, the real model or the report does | `sql/tests/980_scale_detail_view_keeps_every_row_and_amount_and_is_labelled.sql`, `981_scale_aggregation_view_equals_a_recompute_of_the_replica_and_n_times_the_real_fact.sql`, `pipeline/tests/test_scale_files.py` |
+| Scale model `model_scale/UKGroupFinanceScale.pbip` (tables `Fact Outturn (scale)` and `Fact Outturn Month Agg (scale)`, the real dimensions in Dual mode) | derived | the two scale views and the real `dw.v_model_*` dimension views | 100,100,208 (DirectQuery) and 128,005 (Import) | `SCALE REPLICA, test rig, not data` in every table description and measure folder: a composite model with user-defined aggregations and a refresh policy, built to prove one hit, two misses and a tie to the real totals | no: a separate project; its totals are 152 times the real model's and are never added to them | `pipeline/tests/test_scale_model.py`, `tests/dax_scale/` with `evidence/scale/dax_tests.csv` |
 
 ## Limitations and known source errors
 
@@ -363,9 +365,10 @@ The environment is recorded in [docs/spikes/environment.md](docs/spikes/environm
 ## Roadmap
 
 Built and tested: everything above, including the NHS trust accounts, the workforce pay bridge, the forecast accuracy and the
-allocation with its what-if. **Designed, not run**: a scale database, user-defined aggregations over it, a refresh policy with
-incremental partitions, a side-car file, and an Excel pivot over the model. None of them has a table, a measure or a result file
-in this repository yet. The questions about the data that I could not settle are in
+allocation with its what-if, and the scale model (an aggregation over a 100-million-row replica with one hit, two misses, a tie to the
+real totals and a refresh policy whose date filter reaches SQL Server; [docs/performance.md](docs/performance.md#scale-the-aggregation-the-refresh-policy-and-the-as-at-measure-on-100-million-rows)).
+**Designed, not run**: the refresh policy as the service applies it (partitions by year), a side-car file, and an Excel pivot over the model. None of them has a
+table, a measure or a result file in this repository yet. The questions about the data that I could not settle are in
 [docs/open-questions.md](docs/open-questions.md).
 
 ## Data sources and licence

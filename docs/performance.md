@@ -234,9 +234,125 @@ Traces (one cold run each, [naive](../evidence/perf/naive/traces/), [rewrite](..
 The only difference the traces show is the length of the logical plan (the plain form's is about twice as long); the traced totals are the same within the noise of a cold start. **Designed, not run**:
 how the plain form's iterator over the bridge grows with the number of bridge rows; I did not time a bridge larger than 108 rows.
 
+## Scale: the aggregation, the refresh policy and the as-at measure on 100 million rows
+
+The scale model (`model_scale/UKGroupFinanceScale.pbip`, labelled `SCALE REPLICA, test rig, not data` in every table description and measure
+folder) reads the replica of [scale.md](scale.md): `Fact Outturn (scale)` is DirectQuery on `scale.v_model_fact_outturn` (100,100,208 rows),
+`Fact Outturn Month Agg (scale)` is an Import table of `scale.v_model_fact_outturn_month_agg` (128,005 rows, month x department x account x release)
+mapped to it with user-defined aggregations, and the nine dimensions are the real `dw.v_model_*` views in Dual mode. The Spending Review group,
+the plan and the allocation are not in it. Everything below is **tested** on the machine of the other timings (Desktop 2.159, the same database server), with the result
+file named; the timings rank queries against each other and are not absolute.
+
+**Why this grain.** The four group-by keys are the dimensions a page of the real report cuts outturn by: the month (so the financial year), the department of the current
+structure, the economic category (so the statement line) and the release (a view as at a point in time). Organisation, sub-segment, control budget and scenario are left out,
+which makes a query by one of them a deliberate miss. The 658,554 real rows become 128,005 aggregated rows at this grain, and the 152 copies collapse into them.
+The column types of the aggregation equal those of the detail columns (`decimal`, `int64`), the rule of [desktop_capabilities.md](spikes/desktop_capabilities.md#rules-for-model-authors).
+
+### One hit and two deliberate misses (traces and Extended Events)
+
+`tools/trace_query.ps1 -Cold` per query, and an Extended Events session of its own around each (`tools/xe_capture.ps1`, created, started and dropped by the run) that records
+the statements SQL Server completed for `UKGroupFinance`. Result: [`evidence/aggregations/aggregation_cases.json`](../evidence/aggregations/aggregation_cases.json) (the rewrite events and the DirectQuery SQL),
+the captures `evidence/aggregations/xe_*.csv`, the compact traces in `evidence/aggregations/traces/`.
+
+| Case (query file) | Rewrite event | Storage-engine queries | DirectQuery events | Statements that reached SQL Server | Rows | Total ms (cold, traced) |
+|---|---|---:|---:|---:|---:|---:|
+| Hit: outturn by year x department (`103`) | `matchFound`, mapped to the aggregation table | 1 | 0 | **0** | 537 | 40 |
+| Hit: outturn by year x release (`102`) | `matchFound` | 1 | 0 | **0** | 31 | 10 |
+| Hit: as at release by release x year, rewrite (`tests/perf_scale/rewrite`) | `matchFound` | 4 | 0 | 0 | 151 | 19 |
+| Hit: the same, plain form | `matchFound` | 4 | 0 | 0 | 151 | 15 |
+| Miss: outturn by year x control budget (`105`) | `attemptFailed`, "no column mapping" for `Control Budget[Control Budget]` | 0 | 1 | **1** (1,416 ms in SQL Server, 27 rows) | 27 | 1,427 |
+| Miss: outturn by year x revision number (`106`) | `attemptFailed`, "no column mapping" for `Fact Outturn (scale)[Revision Number]` | 0 | 1 | **1** (1,036 ms, 31 rows) | 31 | 1,049 |
+| Miss: the hidden forced-DirectQuery measure by year x department | `attemptFailed` | 0 | 1 | **1** | 537 | 1,671 |
+
+The Extended Events client of the one statement of a miss is `Framework Microsoft SqlClient Data Provider`; the schema probes in the refresh capture come from `Mashup Engine`. The three
+`attemptFailed` rewrites are what a missing mapping looks like; I did not trace a type mismatch in this model (the spike did, [desktop_capabilities.md](spikes/desktop_capabilities.md)). The hit and the miss return the same
+numbers: test 106 summed over its revision numbers equals test 101 per year, test 105 summed over control budgets equals it too, and test 107 returns the aggregation and the forced-DirectQuery measure side by side with
+a difference of 0 in all 537 cells (**tested**: `pipeline/tests/test_scale_model.py`, `evidence/scale/dax_results/`).
+
+### The totals tie
+
+`evidence/scale/dax_tests.csv`: 8 of 8 scale DAX tests pass against SQL written over the replica and `dw` (`ukfr dax-compare --dax-dir tests/dax_scale ...`), largest absolute difference 0. The scale measure by financial year against the
+real model's `Outturn`, taken from the expected values of tests 720 and 721 that the real model passes (**tested**: `pipeline/tests/test_scale_model.py`, which also compares every cell of tests 102 and 103 with 152 times the real cell):
+
+| Financial year | Real model Outturn | Scale model Outturn (scale) | 152 x real | Difference |
+|---|---:|---:|---:|---:|
+| 2018-19 | 749,955,441.0000 | 113,993,227,032.0000 | 113,993,227,032.0000 | 0.0000 |
+| 2019-20 | 968,856,707.0000 | 147,266,219,464.0000 | 147,266,219,464.0000 | 0.0000 |
+| 2020-21 | 1,139,607,242.0000 | 173,220,300,784.0000 | 173,220,300,784.0000 | 0.0000 |
+| 2021-22 | 1,236,285,677.0000 | 187,915,422,904.0000 | 187,915,422,904.0000 | 0.0000 |
+| 2022-23 | 1,006,364,326.5456 | 152,967,377,634.9312 | 152,967,377,634.9312 | 0.0000 |
+| 2023-24 | 1,160,485,035.6297 | 176,393,725,415.7144 | 176,393,725,415.7144 | 0.0000 |
+| 2024-25 | 1,227,863,150.0000 | 186,635,198,800.0000 | 186,635,198,800.0000 | 0.0000 |
+| 2025-26 | 1,293,643,283.2744 | 196,633,779,057.7088 | 196,633,779,057.7088 | 0.0000 |
+| 2026-27 | 315,592,703.9863 | 47,970,091,005.9176 | 47,970,091,005.9176 | 0.0000 |
+| Total | 9,098,653,566.4360 | 1,382,995,342,098.2720 | 1,382,995,342,098.2720 | 0.0000 |
+
+The row counts of test 101 add up to 100,100,208, the row count in `audit.scale_build`.
+
+### Timings on the scale copy
+
+Same commands and harness as above: `powershell.exe -NoProfile -File tools/run_dax.ps1 -QueryDir tests/perf_scale/<set> -OutDir evidence/perf/scale/<pass>/<set> -WindowTitle "UKGroupFinanceScale*" -Benchmark -Cold 5 -Warm 5`,
+then `python tools/summarise_benchmarks.py --dir <folder>`. First pass: plain, rewrite, aggregation, DirectQuery. Second pass, the reverse order (DirectQuery, aggregation, rewrite, plain), after the first. Milliseconds, medians over five runs with
+the minimum and maximum in brackets ([first pass](../evidence/perf/scale/first_pass/), [second pass](../evidence/perf/scale/second_pass/), a `summary.csv` per set).
+
+A plain query served by the aggregation against the same query forced to DirectQuery (the hidden measure `Outturn (scale, forced DirectQuery)` adds a filter every row passes on `Revision Number`, a column the aggregation does not hold):
+
+| Query | Pass | Cold, aggregation | Cold, DirectQuery | Warm, aggregation | Warm, DirectQuery |
+|---|---|---|---|---|---|
+| `outturn_by_year` (9 cells) | first | 7 (3-7) | 952 (929-981) | 4 (3-7) | 931 (927-944) |
+| `outturn_by_year` | second | 7 (6-7) | 963 (943-1,034) | 3 (0-5) | 934 (927-1,011) |
+| `outturn_by_year_department` (537 cells) | first | 10 (10-12) | 1,480 (1,447-1,635) | 7 (7-12) | 1,461 (1,430-1,559) |
+| `outturn_by_year_department` | second | 10 (8-10) | 1,453 (1,443-1,478) | 7 (0-10) | 1,460 (1,450-1,473) |
+
+The aggregation answers in a few milliseconds and the forced DirectQuery query in about a second, in both orders and both cache states, with no overlap of the ranges. The warm DirectQuery runs are not faster than
+the cold ones, so I saw no benefit of a warm cache for DirectQuery; the time is in SQL Server (the Extended Events durations of 1,036 and 1,416 ms for the two misses agree). That is one table with
+exact repeats of 658,554 rows: compression flatters the scan, so a table of 100 million different rows would be slower, and I do not claim a figure for one.
+
+Slow measure 1, `Outturn as at Release`, plain form against the rewrite, on the scale measures (`Outturn as at Release (scale, naive)` and `(scale)`):
+
+| Query | Pass | Cold, plain | Cold, rewrite | Warm, plain | Warm, rewrite |
+|---|---|---|---|---|---|
+| `as_at_release_by_year` (151 cells) | first | 10 (10-13) | 9 (7-10) | 7 (4-11) | 8 (7-9) |
+| `as_at_release_by_year` | second | 10 (8-17) | 8 (8-11) | 7 (6-7) | 7 (7-10) |
+| `as_at_release_by_department` (1,931 cells) | first | 30 (27-38) | 30 (23-39) | 30 (27-35) | 24 (18-34) |
+| `as_at_release_by_department` | second | 28 (23-30) | 25 (23-25) | 23 (19-32) | 29 (23-30) |
+| `as_at_release_year_department` (9,065 cells) | first | 143 (132-143) | 137 (126-141) | 141 (127-143) | 130 (127-142) |
+| `as_at_release_year_department` | second | 127 (122-133) | 130 (129-130) | 127 (120-133) | 124 (120-134) |
+
+**The rewrite is not faster here, as on the real model.** The ranges overlap in every row, and the sign of the difference changes between the passes (cold 143 against 137 in the first pass of the stress shape, 127 against 130 in the second). The traces show why this says nothing about DirectQuery:
+both forms are rewritten to the aggregation table (`matchFound`, four storage-engine queries, no DirectQuery event, nothing at SQL Server), so the 100 million rows are never scanned and what is timed is formula-engine work over 128,005
+aggregated rows. The timings are of the same size as the 5 to 157 ms of the real model's Import table for the same measure. Whether the plain form would be slower than the rewrite if its filter on `Release` were applied to the DirectQuery table is **designed, not run**.
+
+Slow measures 2 and 3 cannot run on the scale fact and I did not force them. The rank of the year-to-date variance % reads `Fact Plan`, `Spending Review Group`, the plan-basis rules and the calculation groups, none of which is in the scale model (the replica holds the outturn
+fact only, and the plan is published by Spending Review group, not by the department keys of the outturn). The weighted allocation reads `Allocation Bridge (derived)`, a 108-row table of the workforce files. Neither reads `Fact Outturn`'s rows in a way a bigger fact would change.
+
+### Size (VertiPaq)
+
+`powershell.exe -NoProfile -File tools/run_dax.ps1 -WindowTitle "UKGroupFinanceScale*" -Vpax <scratch file>.vpax`, then `uv run tools/vpax_summary.py <file>.vpax --out-dir evidence/perf/scale/vpax` (the raw file is not committed): [tables.csv](../evidence/perf/scale/vpax/tables.csv), [columns.csv](../evidence/perf/scale/vpax/columns.csv).
+The aggregation table is 128,005 rows and 3,179,600 bytes; the DirectQuery table holds no data in the model (6,200 bytes of metadata). The largest tables are the copies of the real dimensions (`Account`, `Organisation (as reported)`, about 10.7 MB each), as in the real model.
+
+### The refresh policy
+
+`Fact Outturn Month Agg (scale)` has `refreshPolicy` (basic, a rolling window of 10 years, the last year refreshed) and its partition and `sourceExpression` filter `[period_start_date] >= RangeStart and [period_start_date] < RangeEnd`. A release restates only its own financial year
+(sql test 303), so the year is the unit that changes; the window keeps all nine years of the data and one more. **Desktop stores the policy and never applies it**: refreshes here are TMSL with `applyRefreshPolicy: false` and I never called `RequestRefresh`, so no partition per year exists, the
+polling expression never ran, and what the refresh did is run the one partition query with the parameters' default values (`RangeStart` 1 April 2018, `RangeEnd` 1 April 2027, which cover every period). What it does in the service (partitions by year, incremental refresh of the last one) is **designed, not run**.
+
+**Folding is tested.** The refresh of the whole scale model took 9.1 s (`tools/run_dax.ps1 -Refresh`), of which the one query of the aggregation table was 2,696.7 ms and returned 128,005 rows. The Extended Events capture [`evidence/aggregations/xe_refresh_agg.csv`](../evidence/aggregations/xe_refresh_agg.csv) holds it:
+`select [_].[release_key], ... from [scale].[v_model_fact_outturn_month_agg] as [_] where [_].[period_start_date] >= convert(datetime2, '2018-04-01 00:00:00') and [_].[period_start_date] < convert(datetime2, '2027-04-01 00:00:00')`.
+The date predicate reached SQL Server, as the spike found for a small table. No statement of that refresh read the DirectQuery view.
+
+### Where this stops
+
+- No report page and no visual on the scale model (the one blank page exists so that Desktop opens the project). Nothing was timed through Performance Analyzer.
+- One machine, one run order each way, five runs per cell; the DirectQuery figure is for this exact-repeat table.
+- BPA on the scale model, TE2 and `te/bpa/rules.json`: [`evidence/scale/bpa_scale_model.txt`](../evidence/scale/bpa_scale_model.txt), 13 findings, none at severity 3. Two are the string `Financial Year` relationship keys that the real model has too; five are the label rules written for the synthetic tables
+  (the rule for a `(scale)` table asks for a description beginning `SYNTHETIC` and the folder `Synthetic`, while the task's label is `SCALE REPLICA, test rig, not data`; I left the rule file alone because CI compares its counts for the real model); one is the `Scenario` copy whose description no longer begins `AUTHORED`;
+  five are "unnecessary column" findings on columns that the aggregation mapping or a copied dimension holds (an aggregation column is used by the engine, not by a DAX expression).
+
 ## Not run
 
 - Slow measure 3 at scale: the bridge has 108 rows; I did not time a larger bridge, so how the plain form grows is not tested.
+- Slow measures 2 and 3 on the scale fact: they read tables that the scale model does not have (above), so they were not run there.
 - No query was timed under the calculation groups' items on the restatement measures other than in the correctness tests
   (`tests/dax/769_restatement_under_time_and_unit.dax`, which is not a benchmark).
 - No report page timing: no Performance Analyzer capture of a visual; the queries stand in for visuals. The rank queries carry the plan
