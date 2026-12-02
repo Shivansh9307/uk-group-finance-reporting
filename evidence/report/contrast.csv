@@ -21,4 +21,8 @@ mark,dataColors[7],#555555,#FFFFFF,7.46,3.0,pass
 mark,good,#00508A,#FFFFFF,8.35,3.0,pass
 mark,bad,#D55E00,#FFFFFF,3.87,3.0,pass
 mark,null,#7B8494,#FFFFFF,3.77,3.0,pass
+series,forecast accuracy: Department,#0072B2,#FFFFFF,5.19,3.0,pass
+series,forecast accuracy: FTE x cost,#8E5EA2,#FFFFFF,4.91,3.0,pass
+series,forecast accuracy: Run rate,#D55E00,#FFFFFF,3.87,3.0,pass
+series,forecast accuracy: Seasonal,#009E73,#FFFFFF,3.42,3.0,pass
 pair,good against bad,#00508A,#D55E00,2.16,2.0,pass

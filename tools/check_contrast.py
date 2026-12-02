@@ -15,6 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 THEME = ROOT / "model" / "UKGroupFinance.Report" / "StaticResources" / "RegisteredResources" / "ukfr-finance.json"
 
+PAGES = ROOT / "model" / "UKGroupFinance.Report" / "definition" / "pages"
+
 # inline colours that pbir writes on text boxes and that the theme cannot reach (found in the report files)
 TEXTBOX_GREY = "#666666"
 
@@ -55,7 +57,26 @@ def pairs(theme: dict) -> list[tuple[str, str, str, str, float]]:
         out.append(("mark", f"dataColors[{i}]", c, white, 3.0))
     for name in ("good", "bad", "null"):
         out.append(("mark", name, theme[name], white, 3.0))
+    out.extend(series_pairs(white))
     return out
+
+
+def series_pairs(white: str) -> list[tuple[str, str, str, str, float]]:
+    """The per-method colours set on the forecast accuracy charts (one pair for each method and colour, de-duplicated)."""
+    found: dict[tuple[str, str], None] = {}
+    for f in sorted(PAGES.glob("*/page.json")):
+        if json.loads(f.read_text(encoding="utf-8")).get("displayName") != "Forecast accuracy":
+            continue
+        for vf in sorted(f.parent.glob("visuals/*/visual.json")):
+            objects = json.loads(vf.read_text(encoding="utf-8")).get("visual", {}).get("objects", {})
+            for dp in objects.get("dataPoint", []):
+                try:
+                    colour = dp["properties"]["fill"]["solid"]["color"]["expr"]["Literal"]["Value"].strip("'")
+                    method = dp["selector"]["data"][0]["scopeId"]["Comparison"]["Right"]["Literal"]["Value"].strip("'")
+                except (KeyError, IndexError):
+                    continue
+                found[(method, colour)] = None
+    return [("series", f"forecast accuracy: {m}", c, white, 3.0) for m, c in sorted(found)]
 
 
 def main() -> int:

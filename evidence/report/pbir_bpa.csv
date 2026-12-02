@@ -230,9 +230,13 @@ PBIR_TOO_MANY_VISUALS,warning,Forecast accuracy.Page,Page 'Forecast accuracy' ha
 PBIR_VISUAL_LEVEL_FILTERS,warning,Forecast accuracy.Page/fc_bad.Visual,Visual 'fc_bad' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Forecast accuracy.Page/fc_bad.Visual,"Visual 'fc_bad' (cardVisual) is width 240px, height 76px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Forecast accuracy.Page/fc_chart_all.Visual,Visual 'fc_chart_all' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_HARDCODED_COLOR,info,Forecast accuracy.Page/fc_chart_all.Visual,Visual 'fc_chart_all' (clusteredColumnChart) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
 PBIR_VISUAL_LEVEL_FILTERS,warning,Forecast accuracy.Page/fc_chart_bias.Visual,Visual 'fc_chart_bias' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_HARDCODED_COLOR,info,Forecast accuracy.Page/fc_chart_bias.Visual,Visual 'fc_chart_bias' (clusteredColumnChart) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
 PBIR_VISUAL_LEVEL_FILTERS,warning,Forecast accuracy.Page/fc_chart_excl.Visual,Visual 'fc_chart_excl' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_HARDCODED_COLOR,info,Forecast accuracy.Page/fc_chart_excl.Visual,Visual 'fc_chart_excl' (clusteredColumnChart) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
 PBIR_VISUAL_LEVEL_FILTERS,warning,Forecast accuracy.Page/fc_chart_pay.Visual,Visual 'fc_chart_pay' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_HARDCODED_COLOR,info,Forecast accuracy.Page/fc_chart_pay.Visual,Visual 'fc_chart_pay' (clusteredColumnChart) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
 PBIR_VISUAL_LEVEL_FILTERS,warning,Forecast accuracy.Page/fc_cov.Visual,Visual 'fc_cov' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Forecast accuracy.Page/fc_cov.Visual,"Visual 'fc_cov' (cardVisual) is width 240px, height 76px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Forecast accuracy.Page/fc_cover.Visual,Visual 'fc_cover' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.

@@ -244,7 +244,21 @@ nhs_finish() {
   q visuals position "$P/el_note.Visual" --x 784 --y 612 --width 472 --height 84
 }
 
+forecast_colours() {
+  # Desktop drew the method series of the forecast accuracy page in its own pastel palette. One colour per method, the
+  # theme's own data colours (all pass 3:1 against white in evidence/report/contrast.csv)
+  local P="$R/Forecast accuracy.Page" v m c
+  for v in fc_chart_all fc_chart_excl fc_chart_bias fc_chart_pay; do
+    for mc in "Department=#0072B2" "Run rate=#D55E00" "Seasonal=#009E73" "FTE x cost=#8E5EA2"; do
+      m="${mc%%=*}"; c="${mc#*=}"
+      if [ "$v" != fc_chart_pay ] && [ "$m" = "FTE x cost" ]; then continue; fi
+      q set "$P/$v.Visual.dataPoint.series(Forecast Method.Method=$m).fill" --value "$c"
+    done
+  done
+}
+
 case "${1:-}" in
+  forecast_colours) forecast_colours ;;
   theme) theme ;;
   nav) nav ;;
   exec_labels) exec_labels ;;
