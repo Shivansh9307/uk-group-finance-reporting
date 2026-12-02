@@ -1,9 +1,10 @@
 """Every relative link and image in the README and the docs resolves to a file in the repository.
 
-Scope: `README.md`, `docs/*.md` and `docs/adr/*.md`. A relative target must exist, with the case of every path part as git
-stores it (a Windows checkout ignores case, a Linux runner does not). An anchor that points at a Markdown file is checked
-against the headings of that file, with GitHub's rule for turning a heading into an anchor. An external link (`https://`)
-is listed and never fetched. Run the module to print the counts: `python -I pipeline/tests/test_readme_links.py`.
+Scope: `README.md`, `docs/*.md` and `docs/adr/*.md`. A relative target must exist, with the case of every path part as
+git stores it (a Windows checkout ignores case, a Linux runner does not). An anchor that points at a Markdown file is
+checked against the headings of that file, with GitHub's rule for turning a heading into an anchor. An external link
+(`https://`) is listed and never fetched. Run the module to print the counts:
+`python -I pipeline/tests/test_readme_links.py`.
 """
 
 from __future__ import annotations
@@ -14,8 +15,6 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote
-
-import pytest
 
 FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 INLINE_CODE = re.compile(r"(`+)(.+?)\1")

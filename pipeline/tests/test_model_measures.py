@@ -711,7 +711,8 @@ def test_the_weight_and_the_year_counts_are_blank_unless_one_financial_year_is_i
 
 
 def test_the_gap_to_the_pool_is_blank_unless_every_participating_department_is_in_context(measures):
-    # ISCROSSFILTERED does not see a security role, so the measure compares the allocation in context with the stored total
+    # ISCROSSFILTERED does not see a security role, so the measure compares the allocation in context with the
+    # stored total
     e = re.sub(r"\s+", " ", {m.name: m.expression for m in measures}["Allocation Gap to Pool"])
     assert "MAX ( 'Allocation Bridge (derived)'[Allocated Total (stored)] )" in e
     assert "Allocated = AllAllocated" in e and "Allocated - Pool" in e and "ISCROSSFILTERED" not in e

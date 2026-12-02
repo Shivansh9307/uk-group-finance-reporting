@@ -1,9 +1,9 @@
 """The forecast accuracy tests of the model cannot pass vacuously.
 
 The with and without versions of a score differ only where a flagged return is in the cells, so a test that compares
-them proves the flag works only if the two expected figures differ in the years that hold the two named flagged returns (FCDO R0
-of FY2020-21 and the Department of Health R1 of FY2018-19). These checks read the committed expected values and the
-committed test results, and need no database and no Desktop.
+them proves the flag works only if the two expected figures differ in the years that hold the two named flagged returns
+(FCDO R0 of FY2020-21 and the Department of Health R1 of FY2018-19). These checks read the committed expected values
+and the committed test results, and need no database and no Desktop.
 """
 
 from __future__ import annotations
