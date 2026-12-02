@@ -2,10 +2,9 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
   "name": "953e52b5d0b1b08c",
   "displayName": "Group detail",
-  "width": 1280,
-  "height": 720,
   "displayOption": "FitToPage",
-  "type": "Drillthrough",
+  "height": 720,
+  "width": 1280,
   "filterConfig": {
     "filters": [
       {
@@ -36,7 +35,6 @@
           }
         },
         "type": "Categorical",
-        "howCreated": "User",
         "filter": {
           "Version": 2,
           "From": [
@@ -75,7 +73,8 @@
               }
             }
           ]
-        }
+        },
+        "howCreated": "User"
       },
       {
         "name": "9736710ac2a291cf197b",
@@ -90,7 +89,6 @@
           }
         },
         "type": "Categorical",
-        "howCreated": "User",
         "filter": {
           "Version": 2,
           "From": [
@@ -129,7 +127,8 @@
               }
             }
           ]
-        }
+        },
+        "howCreated": "User"
       }
     ]
   },
@@ -153,7 +152,9 @@
           }
         }
       }
-    ]
+    ],
+    "acceptsFilterContext": "None"
   },
-  "visibility": "HiddenInViewMode"
+  "visibility": "HiddenInViewMode",
+  "type": "Drillthrough"
 }
