@@ -43,10 +43,10 @@ has no committed figure it says "write down" and I record what you saw, without 
 |---|---|---|---|---|
 | 18 | Variance | With nothing selected, look at the **Department detail** and **Group detail** buttons (bottom right) | Both are greyed out | |
 | 19 | Variance | Click the **Business and Trade** bar in the chart "DEL variance %" (label -23.8%) | The other charts cross-highlight; the **Group detail** button becomes active | |
-| 20 | Variance | Ctrl+click **Group detail** | `Group detail: outturn and phased plan` opens filtered to Business and Trade: "Phased plan" and "Variance to phased plan" are not the all-groups 645,984.2m and -8,496.9m (write down both) | |
+| 20 | Variance | Ctrl+click **Group detail** | `Group detail: outturn and phased plan` opens for **2024-25**, the year carried from the Variance page, filtered to Business and Trade: the cards show numbers (not "--"), the month chart and table are drawn, and the badge reads `Supplementary Estimate 2024-25, Departmental DEL budgets at Estimates group`. My DAX check gives a phased plan of about 681.0m for the group; write down the three cards (not in the figures file) | |
 | 21 | Group detail | Ctrl+click **Back** | Returns to the Variance page | |
 | 22 | Variance | With the bar still selected, look at **Department detail** | Write down whether it is active. I expect it to stay greyed (the page has no department field), which would be correct, not a fault | |
-| 23 | Variance | Click an empty part of the chart to clear the selection, then right-click the **Business and Trade** bar > Drill through | **Group detail** is offered (and Department detail is not); click it: it opens as in step 20 | |
+| 23 | Variance | Click an empty part of the chart to clear the selection, then right-click the **Business and Trade** bar > Drill through | **Group detail** is offered (and Department detail is not); click it: it opens as in step 20 (numbers, chart, table and badge all drawn) | |
 | 24 | Group detail | Ctrl+click **Back** | Returns to the Variance page | |
 
 ## D. Hover tooltips
@@ -58,6 +58,10 @@ has no committed figure it says "write down" and I record what you saw, without 
 | 27 | Variance | Hover the **Business and Trade** bar | A tooltip headed Business and Trade, 2024-25, with plan, outturn, variance and a variance % of -23.8%, the label on the bar | |
 | 28 | Variance | Hover the **Cabinet Office** bar | The tooltip changes to Cabinet Office; its variance % is -15.0% | |
 | 29 | Executive summary | Hover a card, a bar of "Ten largest departments", and the empty page | No tooltip page opens from them | |
+
+## Repeat after the fix (steps 18 to 24)
+
+The first run failed steps 20 and 23: Group detail opened empty because the drill-through carried the Variance page's year (2024-25) and the page filtered 2025-26 as well. I removed the page's year filter and the badge's, so the page follows the carried year. Steps 18 to 24 are repeated by hand after the change; the first run's results are in `evidence/report/click_test.csv`.
 
 ## E. After the last step
 

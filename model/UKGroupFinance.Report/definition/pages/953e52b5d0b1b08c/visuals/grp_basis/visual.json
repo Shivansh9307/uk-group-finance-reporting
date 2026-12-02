@@ -124,7 +124,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Outturn on the plan's basis for 2025-26 to period 12 in millions of pounds'"
+                  "Value": "'Outturn on the plan's basis for the selected year to period 12 in millions of pounds'"
                 }
               }
             }

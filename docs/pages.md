@@ -29,7 +29,7 @@ its values written in the file.
   in an image. **Tested**: the same pytest file checks that the thirteen files exist and have the same size. The two drill-through pages
   are captured without a selection, so they show all departments and all groups; reached from a department or a group they open
   filtered to it. The two tooltip pages are not in the screenshot folder (they are 400 x 300, not the page canvas); I looked at their captures.
-- **Interactions: what I checked and what I did not.** I cannot click in this setup (no input is sent to Desktop), so no click below is claimed.
+- **Interactions: what I checked and what I did not.** The first version of this table was written without any click (no input can be sent to Desktop from the tools I use). I then clicked through the report by hand in Power BI Desktop with the script in [click-test.md](click-test.md); the 29 steps and what I saw are in [evidence/report/click_test.csv](../evidence/report/click_test.csv) (**tested**, by hand, `method` column): 25 pass, 2 fail (Group detail, below), 2 not supplied (two figures I was to write down). The "Not verified" wording in the rows below is what I wrote before that run; the last column says what the click changed.
 
   | Interaction | Checked how | Result |
   |---|---|---|
@@ -39,7 +39,18 @@ its values written in the file.
   | Back buttons | the `Back` action is on both drill pages, read from the files | **Not verified** by a click |
   | Tooltip pages (executive line, variance bars) | the pages render with the figures of tests 789 and 793 (plan 602.11bn, outturn 594.45bn, variance -7.66bn, -1.3% for all groups at once, the same total as the waterfall's plan bar and outturn bar); each visual's `visualTooltip` names the page's id | **Tested** (pages and bindings). **Not verified**: the hover itself, and that Desktop filters the page to the point hovered (the group card is empty with every group in view, as it should be) |
   | Decomposition tree | none is left in the report (see the Variance page) | Replaced |
-- `pbir validate --all`: valid, 283 visuals, 204 advisory warnings (below). `pbir bpa run`: passed, 0 errors, 193 warnings and 125 information findings, 30 rules, 449
+- **What the click test found** (by hand, [click_test.csv](../evidence/report/click_test.csv); the rows above stay as I wrote them before it):
+
+  | Interaction | Steps | Result |
+  |---|---|---|
+  | The eleven page buttons, the greyed button of the current page, no drill-through page in the row | 1 to 12 | **Tested**: pass |
+  | Department detail by right-click drill-through from the Executive summary, Back | 13 to 17 | **Tested**: pass (the figure to write down in step 16 was not supplied) |
+  | Greyed buttons on the Variance page with nothing selected; Group detail button active after a bar is selected | 18, 19 | **Tested**: pass (step 22, whether Department detail stays greyed, was not supplied) |
+  | Group detail by the Variance page's button and by right-click drill-through | 20, 23 | **Failed**: the page opened empty for every group (cards "--", chart and table blank, badge "No plan is published for this selection"). Back worked (21, 24) |
+  | Hover tooltips on the Executive summary line and the Variance bars | 25 to 29 | **Tested**: pass (the real-terms figure of step 26 was not supplied) |
+
+  The cause of the Group detail failure, **tested** with a DAX query on the open model (Business and Trade, plan measures DEL, period 12): the drill-through carries the Variance page's year filter (2024-25) and Group detail also fixed its own year (2025-26, on the page and on the plan badge), so the two years were ANDed and no year was left. Phased plan for the group was 681,012.6 thousand with 2024-25 alone and 994,957.7 thousand with 2025-26 alone, and blank, with the badge text "No plan is published for this selection", with both. The fix is on the page, not in the model: I removed the fixed year filter of the page and of the badge with `pbir rm` and reworded the subtitle and alt texts, so the page follows the year it is opened with (2024-25 from the Variance page). The repeat click of steps 18 to 24 is **not yet done**; until it is, step 20 and step 23 stay failed in the file. The screenshot of the page (07) was taken before the change and shows 2025-26; reached from the Variance page the page now shows 2024-25, and opened without a year it shows every year added together, which is why no button leads to it except from the Variance page.
+- `pbir validate --all`: valid, 283 visuals, 203 advisory warnings (below). `pbir bpa run`: passed, 0 errors, 192 warnings and 125 information findings, 30 rules, 449
   objects, listed in [evidence/report/pbir_bpa.csv](../evidence/report/pbir_bpa.csv).
 - CI (`report-checks`) runs Fab Inspector with the rules in `tests/report/report-rules.json` on the real report and keeps a negative
   control that must fail (`tests/report/report-rules-negative.json`), gating on the JSON output.
@@ -119,7 +130,7 @@ below its grain is BLANK by the model's grain guard, never a coarse plan repeate
 
 ![Group detail](../screenshots/07_group_detail.png)
 
-- **Drill-through** on `Spending Review Group[Spending Review Group]`, Back button. **Fixed**: 2025-26, GBP millions.
+- **Drill-through** on `Spending Review Group[Spending Review Group]`, Back button. **Fixed**: GBP millions; the year is not fixed on the page, it is the one carried from the page you drill from (2024-25 from Variance). The screenshot below was taken before that change and shows 2025-26.
 - Monthly outturn on the plan's basis against the phased plan (`Plan (phased)`, labelled derived in the title, the subtitle and the measure), the year to date at period 12 and the
   variance to it (`Variance to Phased Plan`), a table by month, and the plan badge. DEL only (the report filter): with every group in view the year is 637,487.3m against a phased plan of 645,984.2m, -8,496.9m or -1.3%, where the same page with AME had a derived plan of 1,302,730.2m and a month-one variance of -39,498.0m. Tests 794 and 788.
 - This page is the one place the model compares a monthly outturn with a plan, and the plan it uses is mine.
@@ -234,13 +245,13 @@ below its grain is BLANK by the model's grain guard, never a coarse plan repeate
 
 ## What the validators say
 
-On the 15 pages and 283 visuals, `pbir validate UKGroupFinance.Report --all` (run from `model/`) is valid with 204 advisory warnings and no error: 85 visual-level filters (a card must fix its own year, scenario item or period; a page filter cannot differ between cards on one page), 80 visuals under the recommended size (the cards are 192 x 92 pixels, on purpose, so that six sit in a row; the tooltip cards are 188 x 100), 14 visuals with more than four fields, 13 text boxes under the height floor for their text, 11 pages with more than fifteen visuals and one for the number of pages. The eleven pages with a header have crossed fifteen visuals because of the eleven page buttons on each; CI counts data visuals only and keeps the limit at thirty.
-`pbir bpa run UKGroupFinance.Report -o json` passes: 0 errors, 193 warnings, 125 information findings, 30 rules, 449 objects. There is no missing-alt-text finding: every visual, the buttons and the tooltip cards included, carries alt text. The committed list [evidence/report/pbir_bpa.csv](../evidence/report/pbir_bpa.csv) has the 318 findings. I ignored none, and each kind that remains is there for a reason:
+On the 15 pages and 283 visuals, `pbir validate UKGroupFinance.Report --all` (run from `model/`) is valid with 203 advisory warnings and no error: 84 visual-level filters (a card must fix its own year, scenario item or period; a page filter cannot differ between cards on one page), 80 visuals under the recommended size (the cards are 192 x 92 pixels, on purpose, so that six sit in a row; the tooltip cards are 188 x 100), 14 visuals with more than four fields, 13 text boxes under the height floor for their text, 11 pages with more than fifteen visuals and one for the number of pages. The eleven pages with a header have crossed fifteen visuals because of the eleven page buttons on each; CI counts data visuals only and keeps the limit at thirty.
+`pbir bpa run UKGroupFinance.Report -o json` passes: 0 errors, 192 warnings, 125 information findings, 30 rules, 449 objects. There is no missing-alt-text finding: every visual, the buttons and the tooltip cards included, carries alt text. The committed list [evidence/report/pbir_bpa.csv](../evidence/report/pbir_bpa.csv) has the 317 findings. I ignored none, and each kind that remains is there for a reason:
 
 | Finding | Count | Why it stays |
 |---|---|---|
 | `PBIR_HARDCODED_COLOR` (information) | 125 | the page buttons carry hex values for their fill, text and outline, and four charts on the forecast accuracy page carry one hex colour for each method (the theme's own data colours). The tool can only turn a hex into a theme reference when the colour is in the data palette, and the neutral colours must not be (an eighth series would draw in white). The values are the theme's own neutrals |
-| `PBIR_VISUAL_LEVEL_FILTERS` | 85 | each card fixes its own year, scenario item or period |
+| `PBIR_VISUAL_LEVEL_FILTERS` | 84 | each card fixes its own year, scenario item or period |
 | `PBIR_VISUAL_UNDERSIZED` | 80 | cards of 192 x 92 and 188 x 100 are chosen to fit six in a row and four on a tooltip |
 | `PBIR_TOO_MANY_FIELDS` | 14 | the statement matrices and the control tables |
 | `PBIR_TOO_MANY_VISUALS` | 11 | the page buttons count as visuals |
@@ -251,7 +262,7 @@ On the 15 pages and 283 visuals, `pbir validate UKGroupFinance.Report --all` (ru
 
 ## Things I could not do or check
 
-- I did not click anything (see the table of interactions above): navigation, drill-through, Back and hover are not verified; the targets and bindings are.
+- Clicks: the click test above covers navigation, Department detail, Back and both tooltips (**tested** by hand). Group detail failed the first run and its repeat is pending (see above). The drill-through to Group detail is the only interaction not yet shown to work.
 - The tooltip pages show their figures only when a point is hovered, and their group and year cards are empty in a capture with no point selected.
 - The page buttons in a capture: Desktop draws the button of the page itself as disabled; I took that as evidence that it resolves the page, not as a test of the click.
 - The data controls page needs the full-scope database (three of its tables read audit tables that exist only after a full build).

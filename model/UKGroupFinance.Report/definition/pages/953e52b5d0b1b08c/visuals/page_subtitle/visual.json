@@ -1,6 +1,6 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
-  "name": "bc1e1ce35c5534b2",
+  "name": "7b596b4488d8d4d3",
   "position": {
     "x": 24,
     "y": 52,
@@ -18,7 +18,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "GBP millions, 2025-26; DEL; the monthly plan is derived, not published; opens by drill-through",
+                    "value": "GBP millions, for the year you came from on the Variance page; DEL; the monthly plan is derived, not published; opens by drill-through",
                     "textStyle": {
                       "fontSize": "14pt",
                       "color": "#666666"
@@ -77,7 +77,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Page basis: GBP millions, 2025-26; DEL; the monthly plan is derived, not published; opens by drill-through'"
+                  "Value": "'Page basis: GBP millions, for the year you came from on the Variance page; DEL; the monthly plan is derived, not published; opens by drill-through'"
                 }
               }
             }
