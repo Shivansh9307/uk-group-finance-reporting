@@ -216,3 +216,45 @@ def test_ukfr_expected_is_deterministic_and_writes_the_scope(db, repo_root, tmp_
         assert (a / n).read_bytes() == (b / n).read_bytes(), n
     assert modeltests.read_scope(a) == scope
     shutil.rmtree(a)
+
+
+def test_dax_compare_of_another_folder_refuses_to_run_without_its_own_evidence_file(tmp_path, monkeypatch, capsys):
+    """--dax-dir alone would write the other tests' rows over evidence/model/dax_tests.csv: it must stop first."""
+    root, exp, res = _mini_project(tmp_path, "1", "1")
+    other = root / "tests" / "dax_other"
+    other.mkdir()
+    (other / "900_mini.dax").write_text('EVALUATE ROW("name", "a", "total", 1)', encoding="utf-8")
+    other_exp = root / "tests" / "expected_other"  # holds the .sql sources and the CSVs, as tests/expected_scale does
+    other_exp.mkdir()
+    (other_exp / "900_mini.sql").write_text("SELECT 'a' AS name, 1 AS total", encoding="utf-8")
+    for name in ("900_mini.csv", "_meta.csv"):
+        (other_exp / name).write_text((exp / name).read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setenv("UKFR_REPO_ROOT", str(root))
+    default_evidence = root / modeltests.EVIDENCE_CSV
+    for given in (
+        ["--dax-dir", str(other)],
+        ["--dax-dir", str(other), "--expected-dir", str(other_exp), "--results-dir", str(res)],
+        ["--dax-dir", str(other), "--evidence", str(tmp_path / "other_ev.csv")],
+    ):
+        assert cli.main(["dax-compare", *given]) == 1, given
+        err = capsys.readouterr().err
+        assert "--dax-dir names another folder of tests" in err, err
+        assert not default_evidence.exists(), "nothing may be written before the refusal"
+        assert not (tmp_path / "other_ev.csv").exists()
+    own = tmp_path / "other_ev.csv"
+    args = ["dax-compare", "--dax-dir", str(other), "--expected-dir", str(other_exp), "--results-dir", str(res)]
+    assert cli.main([*args, "--evidence", str(own)]) == 0
+    assert own.is_file() and not default_evidence.exists()
+    capsys.readouterr()
+    # the default folder is not "another folder": the real model's call needs no extra flag
+    default_dax = ["--dax-dir", str(root / "tests" / "dax")]
+    assert cli.main(["dax-compare", *default_dax, "--expected-dir", str(exp), "--results-dir", str(res)]) == 0
+    assert default_evidence.is_file()
+
+
+def test_expected_takes_the_two_folders_together_or_not_at_all(tmp_path, monkeypatch, capsys):
+    """Either folder alone is refused before the database is opened (the test has no database)."""
+    monkeypatch.setenv("UKFR_REPO_ROOT", str(tmp_path))
+    for flag in ("--sql-dir", "--expected-dir", "--dax-dir"):
+        assert cli.main(["expected", flag, str(tmp_path)]) == 1, flag
+        assert "give both or neither" in capsys.readouterr().err

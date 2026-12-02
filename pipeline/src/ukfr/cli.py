@@ -241,6 +241,12 @@ def _expected(args) -> int:
     from .db import Db, DbSettings
 
     root = find_repo_root()
+    if (args.dax_dir is None) != (args.sql_dir is None):
+        print(
+            "expected: --dax-dir and --sql-dir (or --expected-dir) name one pair of folders; give both or neither",
+            file=sys.stderr,
+        )
+        return 1
     skipped: list[tuple[str, str]] = []
     try:
         with Db(DbSettings.from_env()) as db:
@@ -271,9 +277,28 @@ def _dax_compare(args) -> int:
     from . import modeltests
 
     root = find_repo_root()
+    other_tests = args.dax_dir is not None and args.dax_dir.resolve() != (root / modeltests.DAX_DIR).resolve()
+    if other_tests:
+        # another folder of tests must name where its expected values, results and evidence are: the defaults are the
+        # real model's, and the evidence file would be overwritten with the other tests' rows
+        missing = [
+            flag
+            for flag, value in (
+                ("--expected-dir", args.expected_dir),
+                ("--results-dir", args.results_dir),
+                ("--evidence", args.evidence),
+            )
+            if value is None
+        ]
+        if missing:
+            print(
+                f"dax-compare: --dax-dir names another folder of tests, so {', '.join(missing)} must be given too",
+                file=sys.stderr,
+            )
+            return 1
     expected_dir = args.expected_dir or root / modeltests.EXPECTED_DIR
     try:
-        problems = modeltests.check_pairs(root, args.dax_dir, expected_dir if args.dax_dir else None)
+        problems = modeltests.check_pairs(root, args.dax_dir, expected_dir if other_tests else None)
         outcomes = modeltests.compare_all(root, expected_dir, args.results_dir, args.dax_dir)
     except modeltests.ModelTestError as exc:
         print(f"dax-compare: {exc}", file=sys.stderr)
@@ -420,7 +445,14 @@ def main(argv: list[str] | None = None) -> int:
         "used for the committed-scope set, which has to be reproducible on a runner with no data/raw",
     )
     e.add_argument("--dax-dir", type=Path, help="another folder of .dax tests (default tests/dax); the scale model's")
-    e.add_argument("--sql-dir", type=Path, help="the folder of their expected .sql files (default tests/expected)")
+    e.add_argument(
+        "--sql-dir",
+        "--expected-dir",
+        dest="sql_dir",
+        type=Path,
+        help="the folder of their expected .sql files, where the CSVs go too (default tests/expected); "
+        "needs --dax-dir, and --dax-dir needs it",
+    )
     e.set_defaults(func=_expected)
     d = sub.add_parser(
         "dax-compare", help="compare tests/results with tests/expected; write evidence/model/dax_tests.csv"
@@ -428,7 +460,11 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--expected-dir", type=Path, help="default tests/expected")
     d.add_argument("--results-dir", type=Path, help="default tests/results")
     d.add_argument("--evidence", type=Path, help="default evidence/model/dax_tests.csv")
-    d.add_argument("--dax-dir", type=Path, help="another folder of .dax tests (default tests/dax); the scale model's")
+    d.add_argument(
+        "--dax-dir",
+        type=Path,
+        help="another folder of .dax tests (default tests/dax); needs --expected-dir, --results-dir and --evidence",
+    )
     d.set_defaults(func=_dax_compare)
     r = sub.add_parser("rls-expected", help="run tests/rls/expected/*.sql for every role case; write the expected CSVs")
     r.add_argument("--filter", help="only the cases whose name contains this text")
