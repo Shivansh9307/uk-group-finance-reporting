@@ -1,0 +1,7 @@
+// The same query forced to DirectQuery by a filter on a column the aggregation does not hold. By financial year (9 cells).
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Fiscal Year'[Financial Year],
+    "outturn", [Outturn (scale, forced DirectQuery)]
+)
+ORDER BY 'Fiscal Year'[Financial Year]

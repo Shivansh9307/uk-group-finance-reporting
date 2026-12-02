@@ -1,0 +1,8 @@
+// Slow measure 1 on the scale model, release by department of the current structure.
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Release'[Release Label],
+    'Department (current structure)'[Department Number],
+    "as_at", [Outturn as at Release (scale, naive)]
+)
+ORDER BY 'Release'[Release Label], 'Department (current structure)'[Department Number]

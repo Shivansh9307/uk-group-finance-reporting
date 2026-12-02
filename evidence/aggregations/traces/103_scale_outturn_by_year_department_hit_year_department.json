@@ -1,0 +1,61 @@
+{
+  "query_file": "103_scale_outturn_by_year_department.dax",
+  "query_sha256": "9ad63b9bb9fccf742c83799f6d58d02f7195cb99186eb70cfbc4a664d601ed6b",
+  "cold_cache": true,
+  "rows_returned": 537,
+  "error": null,
+  "total_ms": 40,
+  "total_cpu_ms": 0,
+  "storage_engine_ms": 0,
+  "formula_engine_ms_derived": 40,
+  "storage_engine_queries": 1,
+  "storage_engine_cache_hits": 0,
+  "storage_engine_queries_by_kind": {
+    "VertiPaqScan": 1,
+    "VertiPaqScanInternal": 1
+  },
+  "distinct_storage_engine_query_texts": 2,
+  "most_repeated_storage_engine_query": {
+    "times": 1,
+    "text": "SET DC_KIND=\"DENSE\";\r\nSELECT\r\n[Fiscal Year (10)].[Financial Year (61)] AS [Fiscal Year (10)$Financial Year (61)], [Department  current structure  (34)].[Department Number (131)] AS [Department  current structure  (34)$Department Number (131)],\r\nSUM([Fact Outturn Month Agg  scale  (40)].[Amount Delta (153)]) AS [$Measure0], COUNT()\r\nFROM [Fact Outturn Month Agg  scale  (40)]\r\n\tLEFT OUTER JOIN [Fiscal Period (13)] ON [Fact Outturn Month Agg  scale  (40)].[Period Key (149)]=[Fiscal Period (13)].[Period Key (63)]\r\n\tLEFT OUTER JOIN [Fiscal Year (10)] ON [Fiscal Period (13)].[Financial Year (64)]=[Fiscal Year (10)].[Financial Year (61)]\r\n\tLEFT OUTER JOIN [Department  current structure  (34)] ON [Fact Outturn Month Agg  scale  (40)].[Current Department Key (150)]=[Department  current structure  (34)].[Department Key (129)];\r\n"
+  },
+  "longest_storage_engine_queries": [
+    {
+      "kind": "VertiPaqScan",
+      "duration_ms": 0,
+      "cached": false,
+      "text": "SET DC_KIND=\"AUTO\";\r\nSELECT\r\n[Fiscal Year (10)].[Financial Year (61)] AS [Fiscal Year (10)$Financial Year (61)], [Department  current structure  (34)].[Department Number (131)] AS [Department  current structure  (34)$Department Number (131)],\r\nSUM([Fact Outturn Month Agg  scale  (40)].[Amount Delta (153)]) AS [$Measure0]\r\nFROM [Fact Outturn Month Agg  scale  (40)]\r\n\tLEFT OUTER JOIN [Fiscal Period (13)] ON [Fact Outturn Month Agg  scale  (40)].[Period Key (149)]=[Fiscal Period (13)].[Period Key (63)]\r\n\tLEFT OUTER JOIN [Fiscal Year (10)] ON [Fiscal Period (13)].[Financial Year (64)]=[Fiscal Year (10)].[Financial Year (61)]\r\n\tLEFT OUTER JOIN [Department  current structure  (34)] ON [Fact Outturn Month Agg  scale  (40)].[Current Department Key (150)]=[Department  current structure  (34)].[Department Key (129)];\r\n\r\n\r\n[Estimated size (volume, marshalling bytes): 990, 15840]\r\n"
+    },
+    {
+      "kind": "VertiPaqScanInternal",
+      "duration_ms": 0,
+      "cached": false,
+      "text": "SET DC_KIND=\"DENSE\";\r\nSELECT\r\n[Fiscal Year (10)].[Financial Year (61)] AS [Fiscal Year (10)$Financial Year (61)], [Department  current structure  (34)].[Department Number (131)] AS [Department  current structure  (34)$Department Number (131)],\r\nSUM([Fact Outturn Month Agg  scale  (40)].[Amount Delta (153)]) AS [$Measure0], COUNT()\r\nFROM [Fact Outturn Month Agg  scale  (40)]\r\n\tLEFT OUTER JOIN [Fiscal Period (13)] ON [Fact Outturn Month Agg  scale  (40)].[Period Key (149)]=[Fiscal Period (13)].[Period Key (63)]\r\n\tLEFT OUTER JOIN [Fiscal Year (10)] ON [Fiscal Period (13)].[Financial Year (64)]=[Fiscal Year (10)].[Financial Year (61)]\r\n\tLEFT OUTER JOIN [Department  current structure  (34)] ON [Fact Outturn Month Agg  scale  (40)].[Current Department Key (150)]=[Department  current structure  (34)].[Department Key (129)];\r\n"
+    }
+  ],
+  "direct_query_events": 0,
+  "aggregation_rewrites": 1,
+  "logical_plan_lines": 9,
+  "physical_plan_lines": 8,
+  "logical_plan_head": [
+    "Order: RelLogOp DependOnCols()() 0-2 RequiredCols(0, 1, 2)('Fiscal Year'[Financial Year], 'Department (current structure)'[Department Number], ''[outturn])",
+    "\tGroupSemiJoin: RelLogOp DependOnCols()() 0-2 RequiredCols(0, 1, 2)('Fiscal Year'[Financial Year], 'Department (current structure)'[Department Number], ''[outturn])",
+    "\t\tScan_Vertipaq: RelLogOp DependOnCols()() 0-0 RequiredCols(0)('Fiscal Year'[Financial Year])",
+    "\t\tScan_Vertipaq: RelLogOp DependOnCols()() 1-1 RequiredCols(1)('Department (current structure)'[Department Number])",
+    "\t\tSum_Vertipaq: ScaLogOp MeasureRef=[Outturn (scale)] DependOnCols(0, 1)('Fiscal Year'[Financial Year], 'Department (current structure)'[Department Number]) Currency DominantValue=BLANK",
+    "\t\t\tScan_Vertipaq: RelLogOp DependOnCols(0, 1)('Fiscal Year'[Financial Year], 'Department (current structure)'[Department Number]) 2-98 RequiredCols(0, 1, 95)('Fiscal Year'[Financial Year], 'Department (current structure)'[Department Number], 'Fact Outturn (scale)'[Amount Delta])",
+    "\t\t\t'Fact Outturn (scale)'[Amount Delta]: ScaLogOp DependOnCols(95)('Fact Outturn (scale)'[Amount Delta]) Currency DominantValue=NONE",
+    "\t'Fiscal Year'[Financial Year]: ScaLogOp DependOnCols(0)('Fiscal Year'[Financial Year]) String DominantValue=NONE",
+    "\t'Department (current structure)'[Department Number]: ScaLogOp DependOnCols(1)('Department (current structure)'[Department Number]) String DominantValue=NONE"
+  ],
+  "physical_plan_head": [
+    "PartitionIntoGroups: IterPhyOp LogOp=Order IterCols(0, 1, 2)('Fiscal Year'[Financial Year], 'Department (current structure)'[Department Number], ''[outturn]) #Groups=1 #Rows=537",
+    "\tAggregationSpool<Order>: SpoolPhyOp #Records=1",
+    "\t\tGroupSemijoin: IterPhyOp LogOp=GroupSemiJoin IterCols(0, 1, 2)('Fiscal Year'[Financial Year], 'Department (current structure)'[Department Number], ''[outturn])",
+    "\t\t\tSpool_Iterator<SpoolIterator>: IterPhyOp LogOp=Sum_Vertipaq IterCols(0, 1)('Fiscal Year'[Financial Year], 'Department (current structure)'[Department Number]) #Records=537 #KeyCols=105 #ValueCols=1",
+    "\t\t\t\tProjectionSpool<ProjectFusion<Copy>>: SpoolPhyOp #Records=537",
+    "\t\t\t\t\tCache: IterPhyOp #FieldCols=2 #ValueCols=1",
+    "\t\tColValue<'Fiscal Year'[Financial Year]>: LookupPhyOp LogOp='Fiscal Year'[Financial Year] LookupCols(0)('Fiscal Year'[Financial Year]) String",
+    "\t\tColValue<'Department (current structure)'[Department Number]>: LookupPhyOp LogOp='Department (current structure)'[Department Number] LookupCols(1)('Department (current structure)'[Department Number]) String"
+  ]
+}

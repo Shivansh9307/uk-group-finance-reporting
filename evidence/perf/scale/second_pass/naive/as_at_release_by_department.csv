@@ -1,0 +1,22 @@
+﻿Sequence,Cache,TotalDuration_ms,FormulaEngineDuration_ms,StorageEngineDuration_ms,StorageEngineQueryCount,StorageEngineCpu_ms,TotalCpu_ms,VertipaqCacheMatches,RowCount,Error
+1,Cold,30,24,6,4,0,31,0,1931,
+2,Cold,28,25,3,4,0,16,0,1931,
+3,Cold,29,26,3,4,0,16,0,1931,
+4,Cold,25,25,0,4,0,16,0,1931,
+5,Cold,23,22,1,4,0,0,0,1931,
+6,Warm,31,0,0,0,0,0,0,1931,
+7,Warm,23,23,0,4,0,16,4,1931,
+8,Warm,32,0,0,0,0,0,0,1931,
+9,Warm,19,19,0,4,0,16,4,1931,
+10,Warm,23,22,1,4,0,16,4,1931,
+
+# Summary
+Cache,Statistic,TotalDuration_ms,FormulaEngineDuration_ms,StorageEngineDuration_ms,StorageEngineQueryCount,VertipaqCacheMatches,RowCount
+Cold,Average,27.0,24.4,2.6,4.0,0.0,1931.0
+Cold,StdDev,2.9,1.5,2.3,0.0,0.0,0.0
+Cold,Min,23.0,22.0,0.0,4.0,0.0,1931.0
+Cold,Max,30.0,26.0,6.0,4.0,0.0,1931.0
+Warm,Average,25.6,12.8,0.2,2.4,2.4,1931.0
+Warm,StdDev,5.6,11.8,0.4,2.2,2.2,0.0
+Warm,Min,19.0,0.0,0.0,0.0,0.0,1931.0
+Warm,Max,32.0,23.0,1.0,4.0,4.0,1931.0

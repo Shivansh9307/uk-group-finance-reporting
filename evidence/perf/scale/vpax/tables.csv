@@ -1,0 +1,12 @@
+table,rows,table_size_bytes,columns_size_bytes
+Account,128,10689534,10686750
+Organisation (as reported),409,10684356,10684356
+Control Budget,6,6395712,6395712
+Sub-Segment,3766,5683888,5683888
+Department (current structure),63,5350378,5350378
+Fact Outturn Month Agg (scale),128005,3179600,3179280
+Release,31,2171342,2171342
+Scenario,5,1084444,1084444
+Fiscal Period,143,58178,58170
+Fiscal Year,12,18216,18216
+Fact Outturn (scale),,6200,6136

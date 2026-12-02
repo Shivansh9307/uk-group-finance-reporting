@@ -1,0 +1,8 @@
+// Served by the aggregation table (a hit). By financial year and department of the current structure (537 cells).
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Fiscal Year'[Financial Year],
+    'Department (current structure)'[Department Number],
+    "outturn", [Outturn (scale)]
+)
+ORDER BY 'Fiscal Year'[Financial Year], 'Department (current structure)'[Department Number]

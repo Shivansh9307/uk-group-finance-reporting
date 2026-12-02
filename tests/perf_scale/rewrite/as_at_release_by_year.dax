@@ -1,0 +1,8 @@
+// Slow measure 1 on the scale model, release by financial year (the matrix of tests/perf/as_at_release_by_year.dax).
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Release'[Release Label],
+    'Fiscal Year'[Financial Year],
+    "as_at", [Outturn as at Release (scale)]
+)
+ORDER BY 'Release'[Release Label], 'Fiscal Year'[Financial Year]

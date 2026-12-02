@@ -1,0 +1,20 @@
+
+Tabular Editor 2.29.0 (build 2.29.9750.30716)
+--------------------------------
+Loading model...
+Running Best Practice Analyzer...
+=================================
+Column 'Fiscal Year'[Financial Year] violates rule "[Formatting] Relationship columns should be of integer data type"
+Column 'Fiscal Period'[Financial Year] violates rule "[Formatting] Relationship columns should be of integer data type"
+Table (Dual) 'Scenario' violates rule "Authored table says so in its description"
+Column 'Fact Outturn (scale)'[Revision Number] violates rule "Derived table has its visible columns in the Derived folder"
+Column 'Fact Outturn (scale)'[Replica Id] violates rule "Derived table has its visible columns in the Derived folder"
+Column 'Fact Outturn (scale)'[Is Replica] violates rule "Derived table has its visible columns in the Derived folder"
+Table (DirectQuery) 'Fact Outturn (scale)' violates rule "Derived table says so in its name and description"
+Table (Import) 'Fact Outturn Month Agg (scale)' violates rule "Derived table says so in its name and description"
+Column 'Account'[Statement Line Key] violates rule "[Maintenance] Remove unnecessary columns"
+Column 'Department (current structure)'[Reported Department Numbers] violates rule "[Maintenance] Remove unnecessary columns"
+Column 'Fact Outturn Month Agg (scale)'[Period Start Date] violates rule "[Maintenance] Remove unnecessary columns"
+Column 'Fact Outturn Month Agg (scale)'[Amount Delta] violates rule "[Maintenance] Remove unnecessary columns"
+Column 'Fact Outturn Month Agg (scale)'[Row Count] violates rule "[Maintenance] Remove unnecessary columns"
+=================================

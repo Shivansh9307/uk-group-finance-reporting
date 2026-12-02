@@ -1,0 +1,7 @@
+// Served by the aggregation table (a hit). By financial year (9 cells).
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Fiscal Year'[Financial Year],
+    "outturn", [Outturn (scale)]
+)
+ORDER BY 'Fiscal Year'[Financial Year]

@@ -1,0 +1,42 @@
+{
+  "query_file": "106_scale_outturn_by_year_revision_miss.dax",
+  "query_sha256": "0a84272c89cd2c3d2e72254477d4ab390acca3c6aeb2580554a47eee0fab606d",
+  "cold_cache": true,
+  "rows_returned": 31,
+  "error": null,
+  "total_ms": 1049,
+  "total_cpu_ms": 0,
+  "storage_engine_ms": 0,
+  "formula_engine_ms_derived": 1049,
+  "storage_engine_queries": 0,
+  "storage_engine_cache_hits": 0,
+  "storage_engine_queries_by_kind": {},
+  "distinct_storage_engine_query_texts": 0,
+  "most_repeated_storage_engine_query": null,
+  "longest_storage_engine_queries": [],
+  "direct_query_events": 1,
+  "aggregation_rewrites": 1,
+  "logical_plan_lines": 9,
+  "physical_plan_lines": 8,
+  "logical_plan_head": [
+    "Order: RelLogOp DependOnCols()() 0-2 RequiredCols(0, 1, 2)('Fiscal Year'[Financial Year], 'Fact Outturn (scale)'[Revision Number], ''[outturn])",
+    "\tGroupSemiJoin: RelLogOp DependOnCols()() 0-2 RequiredCols(0, 1, 2)('Fiscal Year'[Financial Year], 'Fact Outturn (scale)'[Revision Number], ''[outturn])",
+    "\t\tScan_Vertipaq: RelLogOp DependOnCols()() 0-0 RequiredCols(0)('Fiscal Year'[Financial Year])",
+    "\t\tScan_Vertipaq: RelLogOp DependOnCols()() 1-1 RequiredCols(1)('Fact Outturn (scale)'[Revision Number])",
+    "\t\tSum_Vertipaq: ScaLogOp MeasureRef=[Outturn (scale)] DependOnCols(0, 1)('Fiscal Year'[Financial Year], 'Fact Outturn (scale)'[Revision Number]) Currency DominantValue=BLANK",
+    "\t\t\tScan_Vertipaq: RelLogOp DependOnCols(0, 1)('Fiscal Year'[Financial Year], 'Fact Outturn (scale)'[Revision Number]) 2-98 RequiredCols(0, 1, 95)('Fiscal Year'[Financial Year], 'Fact Outturn (scale)'[Revision Number], 'Fact Outturn (scale)'[Amount Delta])",
+    "\t\t\t'Fact Outturn (scale)'[Amount Delta]: ScaLogOp DependOnCols(95)('Fact Outturn (scale)'[Amount Delta]) Currency DominantValue=NONE",
+    "\t'Fiscal Year'[Financial Year]: ScaLogOp DependOnCols(0)('Fiscal Year'[Financial Year]) String DominantValue=NONE",
+    "\t'Fact Outturn (scale)'[Revision Number]: ScaLogOp DependOnCols(1)('Fact Outturn (scale)'[Revision Number]) Integer DominantValue=NONE"
+  ],
+  "physical_plan_head": [
+    "PartitionIntoGroups: IterPhyOp LogOp=Order IterCols(0, 1, 2)('Fiscal Year'[Financial Year], 'Fact Outturn (scale)'[Revision Number], ''[outturn]) #Groups=1 #Rows=31",
+    "\tAggregationSpool<Order>: SpoolPhyOp #Records=1",
+    "\t\tGroupSemijoin: IterPhyOp LogOp=GroupSemiJoin IterCols(0, 1, 2)('Fiscal Year'[Financial Year], 'Fact Outturn (scale)'[Revision Number], ''[outturn])",
+    "\t\t\tSpool_Iterator<SpoolIterator>: IterPhyOp LogOp=Sum_Vertipaq IterCols(0, 1)('Fiscal Year'[Financial Year], 'Fact Outturn (scale)'[Revision Number]) #Records=31 #KeyCols=105 #ValueCols=1",
+    "\t\t\t\tProjectionSpool<ProjectFusion<Copy>>: SpoolPhyOp #Records=31",
+    "\t\t\t\t\tDirectQueryResult : IterPhyOp #FieldCols=2 #ValueCols=1 Fields('Fiscal Year'[Financial Year], 'Fact Outturn (scale)'[Revision Number])",
+    "\t\tColValue<'Fiscal Year'[Financial Year]>: LookupPhyOp LogOp='Fiscal Year'[Financial Year] LookupCols(0)('Fiscal Year'[Financial Year]) String",
+    "\t\tColValue<'Fact Outturn (scale)'[Revision Number]>: LookupPhyOp LogOp='Fact Outturn (scale)'[Revision Number] LookupCols(1)('Fact Outturn (scale)'[Revision Number]) Integer"
+  ]
+}

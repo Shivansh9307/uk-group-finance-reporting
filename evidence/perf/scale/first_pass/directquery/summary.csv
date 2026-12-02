@@ -1,0 +1,5 @@
+query,cache,runs,total_ms_median,total_ms_min,total_ms_max,runs_with_events,formula_engine_ms_median,storage_engine_ms_median,storage_engine_queries_median,rows,errors
+outturn_by_year,cold,5,952,929,981,4,10,945,1,9,0
+outturn_by_year,warm,5,931,927,944,2,6.5,927,1,9,0
+outturn_by_year_department,cold,5,1480,1447,1635,5,14,1464,1,537,0
+outturn_by_year_department,warm,5,1461,1430,1559,3,12,1446,1,537,0

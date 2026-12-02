@@ -1,0 +1,95 @@
+table,column,data_type,column_type,encoding,cardinality,dictionary_bytes,data_bytes,hierarchies_bytes,total_bytes,is_hidden
+Account,Economic Category,String,Data,HASH,128,1066672,248,1040,1067960,False
+Account,Economic Category Code,String,Data,HASH,128,1066672,248,1040,1067960,False
+Account,Economic Category Name,String,Data,HASH,128,1066672,248,1040,1067960,False
+Account,PESA Economic Group,String,Data,HASH,31,1065896,216,256,1066368,False
+Account,PESA Economic Group Code,String,Data,HASH,31,1065896,216,256,1066368,False
+Account,First Release,String,Data,HASH,8,1065712,136,80,1065928,False
+Account,Economic Budget,String,Data,HASH,5,1065688,184,48,1065920,False
+Account,Last Release,String,Data,HASH,6,1065696,136,64,1065896,False
+Account,Income Or Expenditure,String,Data,HASH,3,1065672,168,32,1065872,False
+Account,Flow Basis,String,Data,HASH,2,1065664,136,32,1065832,False
+Account,Source Codes,String,Data,HASH,,19382,248,,19630,True
+Account,Account Key,Int64,Data,VALUE,,144,264,,408,True
+Account,Statement Line Key,Int64,Data,VALUE,,144,232,,376,True
+Control Budget,Control Budget Detail,String,Data,HASH,6,1065696,136,64,1065896,False
+Control Budget,Control Budget Detail Code,String,Data,HASH,6,1065696,136,64,1065896,False
+Control Budget,Control Budget,String,Data,HASH,4,1065680,136,48,1065864,False
+Control Budget,Published Labels,String,Data,HASH,4,1065680,136,48,1065864,False
+Control Budget,Last Release,String,Data,HASH,2,1065664,136,32,1065832,False
+Control Budget,First Release,String,Data,HASH,1,1065656,136,16,1065808,False
+Control Budget,Control Budget Key,Int64,Data,VALUE,,144,136,,280,True
+Department (current structure),Department,String,Data,HASH,63,1066152,184,512,1066848,False
+Department (current structure),Department Number,String,Data,HASH,63,1066152,184,512,1066848,False
+Department (current structure),Valid From Release,String,Data,HASH,6,1065696,160,64,1065920,False
+Department (current structure),Department Type,String,Data,HASH,2,1065664,136,32,1065832,False
+Department (current structure),Valid To Release,String,Data,HASH,1,1065656,136,16,1065808,False
+Department (current structure),Reported Department Numbers,String,Data,HASH,,18330,184,,18514,True
+Department (current structure),Department Key,Int64,Data,VALUE,,144,192,,336,True
+Fact Outturn (scale),Account Key,Int64,Data,HASH,,336,136,,472,True
+Fact Outturn (scale),Amount Delta,Decimal,Data,HASH,,336,136,,472,True
+Fact Outturn (scale),Control Budget Key,Int64,Data,HASH,,336,136,,472,True
+Fact Outturn (scale),Current Department Key,Int64,Data,HASH,,336,136,,472,True
+Fact Outturn (scale),Is Replica,Boolean,Data,HASH,,336,136,,472,False
+Fact Outturn (scale),Organisation Key,Int64,Data,HASH,,336,136,,472,True
+Fact Outturn (scale),Period Key,Int64,Data,HASH,,336,136,,472,True
+Fact Outturn (scale),Release Key,Int64,Data,HASH,,336,136,,472,True
+Fact Outturn (scale),Replica Id,Int64,Data,HASH,,336,136,,472,False
+Fact Outturn (scale),Revision Number,Int64,Data,HASH,,336,136,,472,False
+Fact Outturn (scale),Scenario Key,Int64,Data,HASH,,336,136,,472,True
+Fact Outturn (scale),Segment Key,Int64,Data,HASH,,336,136,,472,True
+Fact Outturn Month Agg (scale),Amount Delta,Decimal,Data,HASH,50608,2506452,243600,,2750052,True
+Fact Outturn Month Agg (scale),Period Start Date,DateTime,Data,HASH,99,5120,110384,,115504,True
+Fact Outturn Month Agg (scale),Period Key,Int64,Data,HASH,100,2720,110384,,113104,True
+Fact Outturn Month Agg (scale),Release Key,Int64,Data,HASH,31,1420,81872,,83292,True
+Fact Outturn Month Agg (scale),Account Key,Int64,Data,HASH,127,2828,71784,,74612,True
+Fact Outturn Month Agg (scale),Current Department Key,Int64,Data,HASH,63,1548,26296,,27844,True
+Fact Outturn Month Agg (scale),Row Count,Int64,Data,HASH,180,5088,9512,,14600,True
+Fiscal Period,Period,String,Data,HASH,13,17404,200,112,17716,False
+Fiscal Period,Month,String,Data,HASH,13,17398,200,112,17710,False
+Fiscal Period,Financial Year,String,Data,HASH,,17336,200,,17536,True
+Fiscal Period,Fiscal Quarter,Int64,Data,HASH,4,1312,184,48,1544,False
+Fiscal Period,Is Period 0,Boolean,Data,HASH,2,1304,152,32,1488,False
+Fiscal Period,Month Start Date,DateTime,Data,VALUE,132,144,360,536,1040,False
+Fiscal Period,Period Key,Int64,Data,VALUE,,144,320,,464,True
+Fiscal Period,Period Number,Int64,Data,VALUE,13,144,200,56,400,False
+Fiscal Year,Financial Year,String,Data,HASH,12,17360,136,112,17608,False
+Fiscal Year,Year Start,Int64,Data,VALUE,12,144,136,56,336,True
+Organisation (as reported),Organisation,String,Data,HASH,333,1068312,600,2672,1071584,False
+Organisation (as reported),Organisation Code,String,Data,HASH,300,1068048,600,2416,1071064,False
+Organisation (as reported),Durable Key,String,Data,HASH,278,1067872,600,2240,1070712,False
+Organisation (as reported),Department (as reported),String,Data,HASH,71,1066216,496,576,1067288,False
+Organisation (as reported),Department Number (as reported),String,Data,HASH,64,1066160,456,528,1067144,False
+Organisation (as reported),Valid From Release,String,Data,HASH,29,1065880,264,240,1066384,False
+Organisation (as reported),Valid To Release,String,Data,HASH,24,1065840,264,208,1066312,False
+Organisation (as reported),Version Reason,String,Data,HASH,7,1065704,208,64,1065976,False
+Organisation (as reported),Durable Key Rule,String,Data,HASH,6,1065696,136,64,1065896,False
+Organisation (as reported),Successor Durable Key,String,Data,HASH,1,1065656,136,32,1065824,False
+Organisation (as reported),Version Number,Int64,Data,HASH,5,1316,208,48,1572,False
+Organisation (as reported),Is Latest Version,Boolean,Data,HASH,2,1304,160,32,1496,False
+Organisation (as reported),Is Current Version,Boolean,Data,HASH,2,1304,136,32,1472,False
+Organisation (as reported),Organisation Key,Int64,Data,VALUE,,144,600,,744,True
+Organisation (as reported),Releases Reported,Int64,Data,VALUE,30,144,344,128,616,False
+Release,Source Version Label,String,Data,HASH,26,1065856,152,224,1066232,False
+Release,Release Financial Year,String,Data,HASH,9,1065720,144,80,1065944,False
+Release,Release,String,Data,HASH,31,17878,152,256,18286,False
+Release,Release Label,String,Data,HASH,31,17816,152,256,18224,False
+Release,First Published,DateTime,Data,VALUE,31,144,184,128,456,False
+Release,Release Sequence,Int64,Data,VALUE,31,144,152,128,424,False
+Release,Highest Period Reported,Int64,Data,VALUE,4,144,144,24,312,False
+Release,Release Number In Year,Int64,Data,VALUE,4,144,136,24,304,False
+Release,Is Latest Release,Boolean,Data,VALUE,2,144,136,16,296,False
+Release,Is Year-End Release,Boolean,Data,VALUE,2,144,136,16,296,False
+Release,Release Key,Int64,Data,VALUE,,144,152,,296,True
+Scenario,Scenario Description,String,Data,HASH,5,1065688,136,48,1065872,False
+Scenario,Scenario,String,Data,HASH,5,17236,136,48,17420,False
+Scenario,Scenario Sort Order,Int64,Data,VALUE,5,144,136,24,304,True
+Scenario,Is Derived,Boolean,Data,VALUE,2,144,136,16,296,False
+Scenario,Scenario Key,Int64,Data,VALUE,,144,136,,280,True
+Sub-Segment,Sub-Segment Name,String,Data,HASH,3766,1145912,6160,30144,1182216,False
+Sub-Segment,Sub-Segment Code,String,Data,HASH,3766,1145656,6160,30144,1181960,False
+Sub-Segment,Sub-Segment,String,Data,HASH,3389,1142600,6160,27120,1175880,False
+Sub-Segment,First Release,String,Data,HASH,31,1065896,1192,256,1067344,False
+Sub-Segment,Last Release,String,Data,HASH,30,1065888,448,256,1066592,False
+Sub-Segment,Segment Key,Int64,Data,VALUE,,144,6160,,6304,True
+Sub-Segment,Releases Reported,Int64,Data,HASH,32,1424,1624,272,3320,False

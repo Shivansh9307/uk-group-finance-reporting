@@ -1,0 +1,344 @@
+{
+  "cases": [
+    {
+      "case": "hit_year_release",
+      "query_file": "102_scale_outturn_by_year_release.dax",
+      "cold_cache": true,
+      "rows_returned": 31,
+      "total_ms": 10,
+      "storage_engine_queries": 1,
+      "direct_query_events": 0,
+      "rewrite_events": [
+        {
+          "table": "Fact Outturn (scale)",
+          "matchingResult": "matchFound",
+          "mapping": {
+            "table": "Fact Outturn Month Agg (scale)"
+          },
+          "dataRequest": [
+            {
+              "aggregation": "Sum",
+              "table": "Fact Outturn (scale)",
+              "column": "Amount Delta",
+              "mapping": {
+                "table": "Fact Outturn Month Agg (scale)",
+                "column": "Amount Delta"
+              }
+            },
+            {
+              "table": "Fiscal Year",
+              "column": "Financial Year",
+              "mapping": {
+                "table": "Fiscal Year",
+                "column": "Financial Year"
+              }
+            },
+            {
+              "table": "Release",
+              "column": "Release Label",
+              "mapping": {
+                "table": "Release",
+                "column": "Release Label"
+              }
+            }
+          ]
+        }
+      ],
+      "direct_query_sql": [],
+      "statements_that_reached_sql_server": 0,
+      "statements": []
+    },
+    {
+      "case": "hit_year_department",
+      "query_file": "103_scale_outturn_by_year_department.dax",
+      "cold_cache": true,
+      "rows_returned": 537,
+      "total_ms": 40,
+      "storage_engine_queries": 1,
+      "direct_query_events": 0,
+      "rewrite_events": [
+        {
+          "table": "Fact Outturn (scale)",
+          "matchingResult": "matchFound",
+          "mapping": {
+            "table": "Fact Outturn Month Agg (scale)"
+          },
+          "dataRequest": [
+            {
+              "aggregation": "Sum",
+              "table": "Fact Outturn (scale)",
+              "column": "Amount Delta",
+              "mapping": {
+                "table": "Fact Outturn Month Agg (scale)",
+                "column": "Amount Delta"
+              }
+            },
+            {
+              "table": "Fiscal Year",
+              "column": "Financial Year",
+              "mapping": {
+                "table": "Fiscal Year",
+                "column": "Financial Year"
+              }
+            },
+            {
+              "table": "Department (current structure)",
+              "column": "Department Number",
+              "mapping": {
+                "table": "Department (current structure)",
+                "column": "Department Number"
+              }
+            }
+          ]
+        }
+      ],
+      "direct_query_sql": [],
+      "statements_that_reached_sql_server": 0,
+      "statements": []
+    },
+    {
+      "case": "miss_year_control_budget",
+      "query_file": "105_scale_outturn_by_year_control_budget_miss.dax",
+      "cold_cache": true,
+      "rows_returned": 27,
+      "total_ms": 1427,
+      "storage_engine_queries": 0,
+      "direct_query_events": 1,
+      "rewrite_events": [
+        {
+          "table": "Fact Outturn (scale)",
+          "matchingResult": "attemptFailed",
+          "failureReasons": [
+            {
+              "alternateSource": "Fact Outturn Month Agg (scale)",
+              "reason": "no column mapping",
+              "column": "Control Budget[Control Budget]"
+            }
+          ],
+          "dataRequest": [
+            {
+              "aggregation": "Sum",
+              "table": "Fact Outturn (scale)",
+              "column": "Amount Delta"
+            },
+            {
+              "table": "Fiscal Year",
+              "column": "Financial Year"
+            },
+            {
+              "table": "Control Budget",
+              "column": "Control Budget"
+            }
+          ]
+        }
+      ],
+      "direct_query_sql": [
+        "SELECT TOP (1000001) * FROM ( SELECT [t0].[financial_year] AS [c1],[t5].[control_budget] AS [c46],SUM([t9].[amount_delta]) AS [a0] FROM ( ( (( select [$Table].[release_key] as [release_key], [$Table].[organisation_key] as [organisation_key], [$Table].[current_department_key] as [current_department_key], [$Table].[segment_key] as [segment_key], [$Table].[account_key] as [account_key], [$Table].[control_budget_key] as [control_budget_key], [$Table].[period_key] as [period_key], [$Table].[scenario_key] as [scenario_key], [$Table].[amount_delta] as [amount_delta], [$Table].[revision_no] as [revision_no], [$Table].[replica_id] as [replica_id], [$Table].[is_replica] as [is_replica] from [scale].[v_model_fact_outturn] as [$Table] ) AS [t9] LEFT OUTER JOIN ( select [$Table].[period_key] as [period_key], [$Table].[financial_year] as [financial_year], [$Table].[period] as [period], [$Table].[period_label] as [period_label], [$Table].[month_name] as [month_name], [$Table].[month_start_date] as [month_start_date], [$Table].[fiscal_quarter] as [fiscal_quarter], [$Table].[is_period0] as [is_period0] from [dw].[v_model_fiscal_period] as [$Table] ) AS [t1] on ( [t9].[period_key] = [t1].[period_key] ) ) LEFT OUTER JOIN ( select [$Table].[financial_year] as [financial_year], [$Table].[fiscal_year_start] as [fiscal_year_start] from [dw].[v_model_fiscal_year] as [$Table] ) AS [t0] on ( [t1].[financial_year] = [t0].[financial_year] ) ) LEFT OUTER JOIN ( select [$Table].[control_budget_key] as [control_budget_key], [$Table].[control_budget_detail_code] as [control_budget_detail_code], [$Table].[control_budget_detail] as [control_budget_detail], [$Table].[control_budget] as [control_budget], [$Table].[published_labels] as [published_labels], [$Table].[first_release] as [first_release], [$Table].[last_release] as [last_release] from [dw].[v_model_control_budget] as [$Table] ) AS [t5] on ( [t9].[control_budget_key] = [t5].[control_budget_key] ) ) GROUP BY [t0].[financial_year],[t5].[control_budget] ) AS [MainTable] WHERE ( NOT( ( [a0] IS NULL ) ) )"
+      ],
+      "statements_that_reached_sql_server": 1,
+      "statements": [
+        {
+          "client": "Framework Microsoft SqlClient Data Provider",
+          "duration_ms": 1416.1,
+          "row_count": 27
+        }
+      ]
+    },
+    {
+      "case": "miss_year_revision",
+      "query_file": "106_scale_outturn_by_year_revision_miss.dax",
+      "cold_cache": true,
+      "rows_returned": 31,
+      "total_ms": 1049,
+      "storage_engine_queries": 0,
+      "direct_query_events": 1,
+      "rewrite_events": [
+        {
+          "table": "Fact Outturn (scale)",
+          "matchingResult": "attemptFailed",
+          "failureReasons": [
+            {
+              "alternateSource": "Fact Outturn Month Agg (scale)",
+              "reason": "no column mapping",
+              "column": "Fact Outturn (scale)[Revision Number]"
+            }
+          ],
+          "dataRequest": [
+            {
+              "aggregation": "Sum",
+              "table": "Fact Outturn (scale)",
+              "column": "Amount Delta"
+            },
+            {
+              "table": "Fiscal Year",
+              "column": "Financial Year"
+            },
+            {
+              "table": "Fact Outturn (scale)",
+              "column": "Revision Number"
+            }
+          ]
+        }
+      ],
+      "direct_query_sql": [
+        "SELECT TOP (1000001) * FROM ( SELECT [t0].[financial_year] AS [c1],[t9].[revision_no] AS [c94],SUM([t9].[amount_delta]) AS [a0] FROM ( (( select [$Table].[release_key] as [release_key], [$Table].[organisation_key] as [organisation_key], [$Table].[current_department_key] as [current_department_key], [$Table].[segment_key] as [segment_key], [$Table].[account_key] as [account_key], [$Table].[control_budget_key] as [control_budget_key], [$Table].[period_key] as [period_key], [$Table].[scenario_key] as [scenario_key], [$Table].[amount_delta] as [amount_delta], [$Table].[revision_no] as [revision_no], [$Table].[replica_id] as [replica_id], [$Table].[is_replica] as [is_replica] from [scale].[v_model_fact_outturn] as [$Table] ) AS [t9] LEFT OUTER JOIN ( select [$Table].[period_key] as [period_key], [$Table].[financial_year] as [financial_year], [$Table].[period] as [period], [$Table].[period_label] as [period_label], [$Table].[month_name] as [month_name], [$Table].[month_start_date] as [month_start_date], [$Table].[fiscal_quarter] as [fiscal_quarter], [$Table].[is_period0] as [is_period0] from [dw].[v_model_fiscal_period] as [$Table] ) AS [t1] on ( [t9].[period_key] = [t1].[period_key] ) ) LEFT OUTER JOIN ( select [$Table].[financial_year] as [financial_year], [$Table].[fiscal_year_start] as [fiscal_year_start] from [dw].[v_model_fiscal_year] as [$Table] ) AS [t0] on ( [t1].[financial_year] = [t0].[financial_year] ) ) GROUP BY [t0].[financial_year],[t9].[revision_no] ) AS [MainTable] WHERE ( NOT( ( [a0] IS NULL ) ) )"
+      ],
+      "statements_that_reached_sql_server": 1,
+      "statements": [
+        {
+          "client": "Framework Microsoft SqlClient Data Provider",
+          "duration_ms": 1036.3,
+          "row_count": 31
+        }
+      ]
+    },
+    {
+      "case": "hit_as_at_naive",
+      "query_file": "as_at_release_by_year.dax",
+      "cold_cache": true,
+      "rows_returned": 151,
+      "total_ms": 15,
+      "storage_engine_queries": 4,
+      "direct_query_events": 0,
+      "rewrite_events": [
+        {
+          "table": "Fact Outturn (scale)",
+          "matchingResult": "matchFound",
+          "mapping": {
+            "table": "Fact Outturn Month Agg (scale)"
+          },
+          "dataRequest": [
+            {
+              "aggregation": "Sum",
+              "table": "Fact Outturn (scale)",
+              "column": "Amount Delta",
+              "mapping": {
+                "table": "Fact Outturn Month Agg (scale)",
+                "column": "Amount Delta"
+              }
+            },
+            {
+              "table": "Fiscal Year",
+              "column": "Financial Year",
+              "mapping": {
+                "table": "Fiscal Year",
+                "column": "Financial Year"
+              }
+            },
+            {
+              "table": "Release",
+              "column": "Release Sequence",
+              "mapping": {
+                "table": "Release",
+                "column": "Release Sequence"
+              }
+            }
+          ]
+        }
+      ],
+      "direct_query_sql": [],
+      "statements_that_reached_sql_server": 0,
+      "statements": []
+    },
+    {
+      "case": "hit_as_at_rewrite",
+      "query_file": "as_at_release_by_year.dax",
+      "cold_cache": true,
+      "rows_returned": 151,
+      "total_ms": 19,
+      "storage_engine_queries": 4,
+      "direct_query_events": 0,
+      "rewrite_events": [
+        {
+          "table": "Fact Outturn (scale)",
+          "matchingResult": "matchFound",
+          "mapping": {
+            "table": "Fact Outturn Month Agg (scale)"
+          },
+          "dataRequest": [
+            {
+              "aggregation": "Sum",
+              "table": "Fact Outturn (scale)",
+              "column": "Amount Delta",
+              "mapping": {
+                "table": "Fact Outturn Month Agg (scale)",
+                "column": "Amount Delta"
+              }
+            },
+            {
+              "table": "Fiscal Year",
+              "column": "Financial Year",
+              "mapping": {
+                "table": "Fiscal Year",
+                "column": "Financial Year"
+              }
+            },
+            {
+              "table": "Release",
+              "column": "Release Sequence",
+              "mapping": {
+                "table": "Release",
+                "column": "Release Sequence"
+              }
+            }
+          ]
+        }
+      ],
+      "direct_query_sql": [],
+      "statements_that_reached_sql_server": 0,
+      "statements": []
+    },
+    {
+      "case": "miss_forced_directquery",
+      "query_file": "outturn_by_year_department.dax",
+      "cold_cache": true,
+      "rows_returned": 537,
+      "total_ms": 1671,
+      "storage_engine_queries": 0,
+      "direct_query_events": 1,
+      "rewrite_events": [
+        {
+          "table": "Fact Outturn (scale)",
+          "matchingResult": "attemptFailed",
+          "failureReasons": [
+            {
+              "alternateSource": "Fact Outturn Month Agg (scale)",
+              "reason": "no column mapping",
+              "column": "Fact Outturn (scale)[Revision Number]"
+            }
+          ],
+          "dataRequest": [
+            {
+              "aggregation": "Sum",
+              "table": "Fact Outturn (scale)",
+              "column": "Amount Delta"
+            },
+            {
+              "table": "Fiscal Year",
+              "column": "Financial Year"
+            },
+            {
+              "table": "Department (current structure)",
+              "column": "Department Number"
+            },
+            {
+              "table": "Fact Outturn (scale)",
+              "column": "Revision Number"
+            }
+          ]
+        }
+      ],
+      "direct_query_sql": [
+        "SELECT TOP (1000001) * FROM ( SELECT [t0].[financial_year] AS [c1],[t8].[department_number] AS [c79],SUM([t9].[amount_delta]) AS [a0] FROM ( ( (( select [$Table].[release_key] as [release_key], [$Table].[organisation_key] as [organisation_key], [$Table].[current_department_key] as [current_department_key], [$Table].[segment_key] as [segment_key], [$Table].[account_key] as [account_key], [$Table].[control_budget_key] as [control_budget_key], [$Table].[period_key] as [period_key], [$Table].[scenario_key] as [scenario_key], [$Table].[amount_delta] as [amount_delta], [$Table].[revision_no] as [revision_no], [$Table].[replica_id] as [replica_id], [$Table].[is_replica] as [is_replica] from [scale].[v_model_fact_outturn] as [$Table] ) AS [t9] LEFT OUTER JOIN ( select [$Table].[period_key] as [period_key], [$Table].[financial_year] as [financial_year], [$Table].[period] as [period], [$Table].[period_label] as [period_label], [$Table].[month_name] as [month_name], [$Table].[month_start_date] as [month_start_date], [$Table].[fiscal_quarter] as [fiscal_quarter], [$Table].[is_period0] as [is_period0] from [dw].[v_model_fiscal_period] as [$Table] ) AS [t1] on ( [t9].[period_key] = [t1].[period_key] ) ) LEFT OUTER JOIN ( select [$Table].[financial_year] as [financial_year], [$Table].[fiscal_year_start] as [fiscal_year_start] from [dw].[v_model_fiscal_year] as [$Table] ) AS [t0] on ( [t1].[financial_year] = [t0].[financial_year] ) ) LEFT OUTER JOIN ( select [$Table].[department_key] as [department_key], [$Table].[department_number] as [department_number], [$Table].[department_name] as [department_name], [$Table].[member_type] as [member_type], [$Table].[valid_from_release] as [valid_from_release], [$Table].[valid_to_release] as [valid_to_release], [$Table].[reported_department_numbers] as [reported_department_numbers] from [dw].[v_model_department] as [$Table] ) AS [t8] on ( [t9].[current_department_key] = [t8].[department_key] ) ) WHERE ( ([t9].[revision_no] >= 0) OR ( [t9].[revision_no] IS NULL ) ) GROUP BY [t0].[financial_year],[t8].[department_number] ) AS [MainTable] WHERE ( NOT( ( [a0] IS NULL ) ) )"
+      ],
+      "statements_that_reached_sql_server": 1,
+      "statements": [
+        {
+          "client": "Framework Microsoft SqlClient Data Provider",
+          "duration_ms": 1630.3,
+          "row_count": 537
+        }
+      ]
+    }
+  ]
+}

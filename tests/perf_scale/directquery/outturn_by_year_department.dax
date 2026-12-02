@@ -1,0 +1,8 @@
+// The same query forced to DirectQuery by a filter on a column the aggregation does not hold. By financial year and department of the current structure (537 cells).
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Fiscal Year'[Financial Year],
+    'Department (current structure)'[Department Number],
+    "outturn", [Outturn (scale, forced DirectQuery)]
+)
+ORDER BY 'Fiscal Year'[Financial Year], 'Department (current structure)'[Department Number]

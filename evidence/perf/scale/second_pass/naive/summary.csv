@@ -1,0 +1,7 @@
+query,cache,runs,total_ms_median,total_ms_min,total_ms_max,runs_with_events,formula_engine_ms_median,storage_engine_ms_median,storage_engine_queries_median,rows,errors
+as_at_release_by_department,cold,5,28,23,30,5,25,3,4,1931,0
+as_at_release_by_department,warm,5,23,19,32,3,22,0,4,1931,0
+as_at_release_by_year,cold,5,10,8,17,5,7,3,4,151,0
+as_at_release_by_year,warm,5,7,6,7,4,6.5,0,4,151,0
+as_at_release_year_department,cold,5,127,122,133,4,121,6.5,4,9065,0
+as_at_release_year_department,warm,5,127,120,133,4,124.5,0,4,9065,0

@@ -1,0 +1,9 @@
+// Slow measure 1 on the scale model, stress shape: release by financial year and department.
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Release'[Release Label],
+    'Fiscal Year'[Financial Year],
+    'Department (current structure)'[Department Number],
+    "as_at", [Outturn as at Release (scale, naive)]
+)
+ORDER BY 'Release'[Release Label], 'Fiscal Year'[Financial Year], 'Department (current structure)'[Department Number]
