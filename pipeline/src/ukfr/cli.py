@@ -1,5 +1,5 @@
-"""Command line: fetch, build, scale, build-summary, control, inventory, real-totals, negative-control, expected,
-dax-compare, rls-expected, rls-compare, model-docs, ledger, profile, zip-head."""
+"""Command line: fetch, build, scale, as-sidecar, build-summary, control, inventory, real-totals, negative-control,
+expected, dax-compare, rls-expected, rls-compare, model-docs, ledger, profile, zip-head."""
 
 from __future__ import annotations
 
@@ -153,6 +153,57 @@ def _scale(args) -> int:
         )
     except (scalemod.ScaleError, ValueError, RuntimeError) as exc:
         print(f"scale build failed: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _as_sidecar(args) -> int:
+    import subprocess
+
+    from . import as_sidecar as asc
+    from .db import DbSettings
+
+    root = find_repo_root()
+    settings = DbSettings.from_env()
+    try:
+        if args.as_cmd == "create":
+            asc.create_sidecar(
+                settings,
+                root,
+                source=args.source,
+                target=args.database,
+                cutoff=args.cutoff,
+                recreate=args.recreate,
+                grant_read_to=args.grant_read_to,
+            )
+        elif args.as_cmd == "close-month":
+            result = asc.close_month(settings, source=args.source, target=args.database, period_key=args.period)
+            sys.stdout.flush()
+            if args.as_database:
+                script = root / "tools" / "as_partitions.ps1"
+                cmd = [
+                    "powershell.exe", "-NoProfile", "-File", str(script), "-Action", "AddMonth",
+                    "-Server", args.as_server, "-Database", args.as_database, "-Period", str(result.period_key),
+                    "-ExpectedRows", str(result.rows_moved),
+                ]  # fmt: skip
+                if subprocess.run(cmd, check=False).returncode != 0:
+                    print("the rows are in the side-car but the Analysis Services step failed", file=sys.stderr)
+                    return 1
+        elif args.as_cmd == "tie":
+            as_rows = asc.read_dax_csv(args.dax_csv)
+            rows = asc.tie_rows(
+                as_rows,
+                asc.sql_by_year(settings, args.database),
+                year_column=args.year_column,
+                amount_column=args.amount_column,
+                count_column=args.count_column,
+            )
+            asc.write_tie(rows, args.out)
+            bad = [r for r in rows if r["ties"] != "yes"]
+            print(f"as-sidecar tie: {len(rows) - len(bad)} of {len(rows)} fiscal years tie; wrote {args.out}")
+            return 1 if bad or not rows else 0
+    except (asc.AsSidecarError, ValueError, RuntimeError) as exc:
+        print(f"as-sidecar {args.as_cmd} failed: {exc}", file=sys.stderr)
         return 1
     return 0
 
@@ -411,6 +462,32 @@ def main(argv: list[str] | None = None) -> int:
     sb.add_argument("--out-dir", type=Path, help="where scale_build.csv goes (default evidence/scale)")
     sb.add_argument("--yes", action="store_true", help="allow the default database name")
     sb.set_defaults(func=_scale)
+    asp = sub.add_parser("as-sidecar", help="the Analysis Services partition side-car (outside the normal builds)")
+    as_sub = asp.add_subparsers(dest="as_cmd", required=True)
+    for name, text in (
+        ("create", "build the side-car database from the source database"),
+        ("close-month", "copy one fiscal month into the side-car (and add its partition)"),
+        ("tie", "compare Analysis Services outturn per financial year with SQL"),
+    ):
+        sp = as_sub.add_parser(name, help=text)
+        sp.add_argument("--database", default="UKGroupFinance_t33", help="the side-car database")
+        sp.set_defaults(func=_as_sidecar)
+        if name != "tie":
+            sp.add_argument("--source", default="UKGroupFinance", help="the database the rows are read from")
+        if name == "create":
+            sp.add_argument("--cutoff", type=int, required=True, help="last period key (yyyypp) loaded at the start")
+            sp.add_argument("--recreate", action="store_true", help="drop the side-car database first")
+            sp.add_argument("--grant-read-to", metavar="ACCOUNT", help="Windows account that gets db_datareader")
+        if name == "close-month":
+            sp.add_argument("--period", type=int, required=True, help="period key (yyyypp) of the month to close")
+            sp.add_argument("--as-database", help="also add and process the partition in this AS database")
+            sp.add_argument("--as-server", default="localhost", help="the Analysis Services server")
+        if name == "tie":
+            sp.add_argument("--dax-csv", type=Path, required=True, help="result of the DAX query (tools/as_query.ps1)")
+            sp.add_argument("--out", type=Path, required=True, help="where the tie CSV goes")
+            sp.add_argument("--year-column", default="Fiscal Period[Financial Year]")
+            sp.add_argument("--amount-column", default="[Outturn]")
+            sp.add_argument("--count-column", default="[Outturn Rows]")
     c = sub.add_parser("control", help="independent recomputation of source-file controls")
     c.add_argument("what", choices=["inyear", "bud", "pss", "forecast", "tac"])
     c.add_argument("--out", type=Path, help="output CSV (default data/audit/<what>_independent_control.csv)")
