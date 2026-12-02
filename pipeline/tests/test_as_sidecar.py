@@ -4,7 +4,7 @@ Analysis Services partitions, not Power BI incremental refresh. CI has no Analys
 (deploy, partitions, DAX) is recorded evidence in `evidence/as/`, and the tests below read those files: they prove
 the files agree with each other and with the model files, not that Analysis Services ran. What the tests do run is
 the SQL side, against a scratch side-car database that they build from the database the pipeline tests already read
-and drop at the end (the real one, `UKGroupFinance_t33`, is never touched).
+and drop at the end (the real one, `UKGroupFinance_as`, is never touched).
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ def test_database_names_and_period_keys_are_checked_before_they_reach_a_statemen
     for bad in ("x; DROP DATABASE y", "a b", "", "x]y", "a" * 101):
         with pytest.raises(asc.AsSidecarError):
             asc.check_name(bad)
-    assert asc.check_name("UKGroupFinance_t33") == "UKGroupFinance_t33"
+    assert asc.check_name("UKGroupFinance_as") == "UKGroupFinance_as"
     for bad in (201813, 199901, 0, 210001 + 100):
         with pytest.raises(asc.AsSidecarError):
             asc.check_period_key(bad)
@@ -328,32 +328,233 @@ def test_the_three_deployments_succeeded_with_the_stated_options(repo_root):
         assert "Deployment succeeded." in text and "# process: Processed" in text and "99 partitions" in text
 
 
-def test_the_flag_that_replaces_partitions_is_recorded_as_tested(repo_root):
-    text = (repo_root / EVIDENCE / "deploy_partition_flag_test.txt").read_text(encoding="utf-8")
-    assert (
-        "UKGroupFinance_test: 100 partitions, 658554 rows" in text
-        and "UKGroupFinance_test: 99 partitions, 652668 rows" in text
-    )
+def _checks(repo_root):
+    """The log of tools/as_deploy_checks.ps1 as a list of (command, exit code, output lines), in order."""
+    steps, current = [], None
+    for line in (repo_root / EVIDENCE / "deploy_checks.txt").read_text(encoding="utf-8").splitlines():
+        if line.startswith("> "):
+            current = [line[2:], None, []]
+            steps.append(current)
+        elif current is not None and line.startswith("  exit code "):
+            current[1] = int(line.split()[-1])
+        elif current is not None and line.startswith("  "):
+            current[2].append(line.strip())
+    return steps
 
 
-def test_nothing_i_wrote_for_the_side_car_has_a_personal_path_a_machine_name_or_an_account_name(repo_root):
-    paths = [
+def test_a_failed_month_removes_its_partition_and_a_redeploy_with_p_removes_a_closed_month(repo_root):
+    """tools/as_deploy_checks.ps1 on the test database: each command, its exit code and its output, as run"""
+    steps = _checks(repo_root)
+    lists = [s for s in steps if "-Action List" in s[0]]
+    sizes = [next(x for x in s[2] if x.startswith("UKGroupFinance_test:")) for s in lists]
+    assert sizes == [
+        "UKGroupFinance_test: 99 partitions, 652668 rows",  # start
+        "UKGroupFinance_test: 99 partitions, 652668 rows",  # after the failed AddMonth: nothing left behind
+        "UKGroupFinance_test: 100 partitions, 658554 rows",  # after the AddMonth that worked
+        "UKGroupFinance_test: 100 partitions, 658554 rows",  # redeploy without -P keeps the closed month
+        "UKGroupFinance_test: 99 partitions, 652668 rows",  # redeploy with -P drops it
+    ]
+    failed = next(s for s in steps if "-ExpectedRows 1" in s[0])
+    assert failed[1] != 0 and "Removed partition P202603 again after the failure." in failed[2]
+    assert any("holds 5886 rows, expected 1" in x for x in failed[2])
+    worked = next(s for s in steps if "AddMonth" in s[0] and "-ExpectedRows 5886" in s[0])
+    assert worked[1] == 0
+    for s in (s for s in steps if "deploy_as.ps1" in s[0]):
+        assert s[1] == 0 and "Deployment succeeded." in s[2], s[0]
+    assert "-KeepPartitions" in [s for s in steps if "deploy_as.ps1" in s[0]][0][0]
+    assert "-KeepPartitions" not in [s for s in steps if "deploy_as.ps1" in s[0]][1][0]
+
+
+def test_the_generator_run_that_reproduces_the_committed_partitions_is_recorded(repo_root):
+    text = (repo_root / EVIDENCE / "generate_202602.txt").read_text(encoding="utf-8")
+    assert "-Action Generate -MaxPeriod 202602" in text and "# exit code 0" in text
+    assert "Partitions of Fact Outturn: 99 (P201800 to P202602)" in text and "No file changed." in text
+
+
+def test_the_side_car_database_is_named_for_what_it_is_everywhere(repo_root):
+    assert asc.DEFAULT_DATABASE == "UKGroupFinance_as"
+    sources = (repo_root / MODEL / "dataSources.tmdl").read_text(encoding="utf-8")
+    assert "Initial Catalog=UKGroupFinance_as;" in sources
+    text = (repo_root / "tools" / "deploy_as.ps1").read_text(encoding="utf-8")
+    assert "$SqlDatabase = 'UKGroupFinance_as'" in text
+
+
+# ------------------------------------------------------ what happens when the engine step fails after the SQL commit
+def test_the_recovery_command_is_the_add_month_step_with_the_rows_that_were_moved():
+    command = asc.add_month_command("localhost", "UKGroupFinance_prod", 202603, 5886)
+    assert command[:4] == ["powershell.exe", "-NoProfile", "-File", "tools\\as_partitions.ps1"]
+    assert command[command.index("-Period") + 1] == "202603" and command[command.index("-ExpectedRows") + 1] == "5886"
+    text = asc.recovery_text(command, 202603)
+    assert " ".join(command) in text and "will not run again" in text and "month is not in the model" in text
+    with pytest.raises(asc.AsSidecarError):
+        asc.add_month_command("localhost", "x; DROP DATABASE y", 202603, 1)
+
+
+def _close_args(**over):
+    import argparse
+
+    base = {
+        "as_cmd": "close-month", "database": "side", "source": "src", "period": 202603,
+        "as_database": "UKGroupFinance_prod", "as_server": "localhost",
+    }  # fmt: skip
+    return argparse.Namespace(**{**base, **over})
+
+
+def test_when_the_engine_step_fails_after_the_commit_the_command_exits_1_and_prints_the_exact_recovery_command(
+    monkeypatch, capsys, repo_root
+):
+    import subprocess
+
+    from ukfr import cli
+
+    monkeypatch.setattr(asc, "close_month", lambda *a, **k: asc.MonthClose(202603, 5886, 5886, "1.0000", "1.0000"))
+    seen = {}
+
+    def fake_run(command, **kwargs):
+        seen["command"], seen["cwd"] = command, kwargs.get("cwd")
+        return subprocess.CompletedProcess(command, 1)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    assert cli._as_sidecar(_close_args()) == 1
+    err = capsys.readouterr().err
+    assert " ".join(seen["command"]) in err and "-ExpectedRows 5886" in err and "-Period 202603" in err
+    assert seen["cwd"] == repo_root
+
+
+def test_when_the_engine_step_works_the_command_exits_0_and_prints_no_recovery(monkeypatch, capsys):
+    import subprocess
+
+    from ukfr import cli
+
+    monkeypatch.setattr(asc, "close_month", lambda *a, **k: asc.MonthClose(202603, 5886, 5886, "1.0000", "1.0000"))
+    monkeypatch.setattr(subprocess, "run", lambda command, **k: subprocess.CompletedProcess(command, 0))
+    assert cli._as_sidecar(_close_args()) == 0
+    assert capsys.readouterr().err == ""
+
+
+def test_without_an_engine_database_the_command_does_not_call_the_engine_step(monkeypatch):
+    import subprocess
+
+    from ukfr import cli
+
+    monkeypatch.setattr(asc, "close_month", lambda *a, **k: asc.MonthClose(202603, 5886, 5886, "1.0000", "1.0000"))
+
+    def boom(*a, **k):
+        raise AssertionError("the engine step must not run")
+
+    monkeypatch.setattr(subprocess, "run", boom)
+    assert cli._as_sidecar(_close_args(as_database=None)) == 0
+
+
+def test_the_add_month_step_removes_the_partition_it_added_when_it_cannot_verify_it(repo_root):
+    """the engine side is shown live in deploy_checks.txt; this pins that the script keeps the removal in its catch"""
+    text = (repo_root / "tools" / "as_partitions.ps1").read_text(encoding="utf-8")
+    catch = text[text.index("catch {", text.index("'AddMonth' {")) :]
+    assert "if ($added)" in catch and "Partitions.Remove($x)" in catch and "Removed partition $name again" in catch
+    assert "throw $reason" in catch
+
+
+# ----------------------------------------------------------------------------------------------------- the SQL login
+def test_the_account_to_grant_is_checked_before_any_statement_is_built():
+    for bad in ("x'; DROP LOGIN y; --", "NT SERVICE\\a]b", "plainname", "a\\b\\c"):
+        with pytest.raises(asc.AsSidecarError, match="Windows account"):
+            asc.create_sidecar(None, Path("."), cutoff=202602, grant_read_to=bad)
+
+
+def test_the_login_and_its_server_level_survival_are_in_the_limits_and_the_cleanup_list(repo_root):
+    text = (repo_root / "docs" / "analysis-services.md").read_text(encoding="utf-8")
+    assert "CREATE LOGIN" in text and "DROP LOGIN [NT SERVICE\\MSSQLServerOLAPService]" in text
+    assert "survives" in text and "observed" in text
+
+
+# ------------------------------------------------------------------- personal names, and the words of the rules
+def _personal_patterns() -> re.Pattern:
+    """The account, profile and machine names of whoever runs the test, taken from the environment, so that no name is
+    written in a committed file; plus the shapes of a personal path."""
+    import os
+
+    generic = {"runner", "root", "user", "users", "administrator", "default", "public", "github", "docker", "ubuntu"}
+    names = {os.environ.get(k, "") for k in ("USERNAME", "USER", "LOGNAME", "COMPUTERNAME", "HOSTNAME")}
+    names.add(Path(os.environ.get("USERPROFILE") or Path.home()).name)
+    names = {n for n in names if len(n) >= 5 and n.lower() not in generic}
+    label = "t" + "33"  # the task label, written so that this file does not contain it
+    folder = "Us" + "ers"  # a personal path has a folder of this name before the account name
+    parts = [
+        r"[A-Za-z]:\\" + folder + r"\\",
+        "/" + folder + "/",
+        r"/home/\w",
+        r"DESKTOP-[A-Z0-9]{5,}",
+        rf"\b{label}\b",
+        rf"_{label}\b",
+    ]
+    parts += [r"\b" + re.escape(n) + r"\b" for n in sorted(names)]
+    return re.compile("|".join(parts), re.IGNORECASE)
+
+
+def _files_of_the_side_car(repo_root) -> list[Path]:
+    return [
         *(repo_root / EVIDENCE).glob("*"),
         *(repo_root / "model_as").rglob("*"),
         repo_root / "docs" / "analysis-services.md",
         repo_root / "te" / "scripts" / "as_monthly_partitions.csx",
         repo_root / "pipeline" / "src" / "ukfr" / "as_sidecar.py",
+        repo_root / "pipeline" / "tests" / "test_as_sidecar.py",
         repo_root / "tools" / "as_partitions.ps1",
         repo_root / "tools" / "as_query.ps1",
         repo_root / "tools" / "deploy_as.ps1",
+        repo_root / "tools" / "as_deploy_checks.ps1",
         *(repo_root / "sql" / "dw").glob("98[5-9]_*.sql"),
     ]
-    assert len(paths) > 30
-    pattern = re.compile(r"[A-Za-z]:\\Users\\|/Users/|DESKTOP-[A-Z0-9]{5,}|\bshivansh", re.IGNORECASE)
+
+
+def test_nothing_i_wrote_for_the_side_car_has_a_personal_path_a_machine_name_an_account_name_or_a_task_label(repo_root):
+    paths = _files_of_the_side_car(repo_root)
+    assert len([p for p in paths if p.is_file()]) > 30
+    pattern = _personal_patterns()
     for path in paths:
         if path.is_file():
             hit = pattern.search(path.read_text(encoding="utf-8", errors="replace"))
             assert hit is None, f"{path.relative_to(repo_root)}: {hit.group(0)}"
+
+
+def test_the_name_scan_finds_a_name_from_the_environment_and_a_personal_path(monkeypatch):
+    monkeypatch.setenv("USERNAME", "Examplename")
+    monkeypatch.setenv("COMPUTERNAME", "EXAMPLEBOX7")
+    pattern = _personal_patterns()
+    for text in (
+        "written by examplename",
+        "on EXAMPLEBOX7 today",
+        "C:" + chr(92) + "Us" + "ers" + chr(92) + "someone",
+        "see /" + "Us" + "ers/someone",
+        "UKGroupFinance_" + "t" + "33",
+    ):
+        assert pattern.search(text), text
+    assert pattern.search("the database UKGroupFinance_as and a CI runner") is None
+
+
+# ----------------------------------------------------------------------------- incremental refresh is only ever denied
+def _incremental_refresh_sentences(text: str) -> list[str]:
+    """The sentences (or table cells) that name incremental refresh, with comment markers and line wraps removed."""
+    flat = re.sub(r"(?m)^\s*(?:///?|--|#|\|)\s?", " ", text.replace("\r\n", "\n")).replace("\n", " ")
+    return [
+        s for s in re.split(r"(?<=[.!?;])\s+|\s\|\s", flat) if re.search(r"incremental\s+refresh", s, re.IGNORECASE)
+    ]
+
+
+def _asserts_it(sentence: str) -> bool:
+    """a sentence that names incremental refresh without a negation in the same sentence"""
+    return not re.search(r"\b(not|no|never|neither|nor)\b", sentence, re.IGNORECASE)
+
+
+def test_the_incremental_refresh_check_rejects_a_sentence_that_asserts_it_and_accepts_one_that_denies_it():
+    asserting = "The month is added by Power BI incremental refresh. It is not slow."
+    assert [s for s in _incremental_refresh_sentences(asserting) if _asserts_it(s)] == [
+        "The month is added by Power BI incremental refresh."
+    ]
+    denying = "// This is partitioning.\n// It is not Power BI incremental\n// refresh: there is no policy."
+    assert not [s for s in _incremental_refresh_sentences(denying) if _asserts_it(s)]
+    neighbour = "There is no policy. We use incremental refresh."
+    assert [s for s in _incremental_refresh_sentences(neighbour) if _asserts_it(s)] == ["We use incremental refresh."]
 
 
 def test_incremental_refresh_is_only_ever_named_to_say_this_is_not_it(repo_root):
@@ -362,11 +563,10 @@ def test_incremental_refresh_is_only_ever_named_to_say_this_is_not_it(repo_root)
         repo_root / "te" / "scripts" / "as_monthly_partitions.csx",
         repo_root / "pipeline" / "src" / "ukfr" / "as_sidecar.py",
         repo_root / "tools" / "as_partitions.ps1",
+        repo_root / "tools" / "as_deploy_checks.ps1",
         repo_root / "tools" / "deploy_as.ps1",
         *(repo_root / "model_as").rglob("*.tmdl"),
     ]
     for path in paths:
-        text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
-        for m in re.finditer(r"incremental\s+refresh", text, re.IGNORECASE):
-            window = text[max(0, m.start() - 160) : m.end() + 40].lower()
-            assert re.search(r"\bnot\b|\bno\b|never", window), f"{path.name}: 'incremental refresh' without a negation"
+        bad = [s for s in _incremental_refresh_sentences(path.read_text(encoding="utf-8")) if _asserts_it(s)]
+        assert not bad, f"{path.name}: a sentence names incremental refresh without a negation: {bad[0]!r}"
