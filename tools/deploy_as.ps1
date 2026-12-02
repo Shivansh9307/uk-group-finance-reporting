@@ -52,7 +52,7 @@
 .PARAMETER KeepPartitions
   Leave out -P, so that the partitions already in the target database stay as they are. Use it for a database in which
   months have been closed since the TMDL was generated: with -P the partition list of the TMDL replaces the database's
-  (tested on the test database, evidence\as\deploy_partition_flag_test.txt).
+  (tested on the test database, evidence\as\deploy_checks.txt).
 
 .EXAMPLE
   powershell.exe -NoProfile -File tools\deploy_as.ps1 -Action Deploy
