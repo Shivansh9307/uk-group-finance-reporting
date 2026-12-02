@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780" font-family="'Segoe UI', system-ui, -apple-system, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">How the project fits together</title>
+<desc id="d">Published sources are fetched and loaded by a Python pipeline into SQL Server schemas, read by an Import semantic model and a PBIR report. The scale replica, the Analysis Services side-car and an Excel PivotTable extend it, and tests and CI surround every stage.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F3A5F"/></marker></defs>
+<rect width="1200" height="780" fill="#F3F4F6"/>
+<rect x="12" y="12" width="1176" height="756" rx="10" fill="none" stroke="#D55E00" stroke-width="1.5" stroke-dasharray="8 6"/>
+<text x="26" y="36" font-size="15" font-weight="600" fill="#A34700">Tests and CI around every stage</text>
+<rect x="30" y="52" width="230" height="330" rx="10" fill="none" stroke="#5F6673" stroke-width="1.5"/>
+<text x="44" y="76" font-size="15" font-weight="600" fill="#4B5563">Published sources (OGL)</text>
+<rect x="46" y="92" width="198" height="96" rx="8" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="1.8"/>
+<text x="145.0" y="116.5" text-anchor="middle" font-size="14" font-weight="600" fill="#1F2937">HM Treasury OSCAR II</text>
+<text x="145.0" y="135.5" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">31 in-year releases,</text>
+<text x="145.0" y="154.5" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">annual, forecast, PESA,</text>
+<text x="145.0" y="173.5" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">Spending Review</text>
+<rect x="46" y="202" width="198" height="66" rx="8" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="1.8"/>
+<text x="145.0" y="230.5" text-anchor="middle" font-size="14" font-weight="600" fill="#1F2937">NHS trust accounts</text>
+<text x="145.0" y="249.5" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">workforce files</text>
+<rect x="46" y="282" width="198" height="80" rx="8" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="1.8"/>
+<text x="145.0" y="317.5" text-anchor="middle" font-size="14" font-weight="600" fill="#1F2937">HMT GDP deflators</text>
+<text x="145.0" y="336.5" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">ONS CPI</text>
+<rect x="296" y="130" width="170" height="170" rx="10" fill="none" stroke="#5F6673" stroke-width="1.5"/>
+<text x="310" y="154" font-size="15" font-weight="600" fill="#4B5563">pipeline/</text>
+<text x="381" y="186" text-anchor="middle" font-size="14" font-weight="600" fill="#1F2937">Python, uv</text>
+<text x="381" y="212" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">fetch, verify sha256</text>
+<text x="381" y="236" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">read, check, load</text>
+<text x="381" y="262" text-anchor="middle" font-size="14" font-weight="400" fill="#4B5563">no business logic</text>
+<rect x="506" y="52" width="270" height="330" rx="10" fill="none" stroke="#5F6673" stroke-width="1.5"/>
+<text x="520" y="76" font-size="15" font-weight="600" fill="#4B5563">SQL Server 2022: UKGroupFinance</text>
+<rect x="522" y="92" width="238" height="50" rx="8" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="1.8"/>
+<text x="641.0" y="122.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1F2937">raw, stg, quarantine</text>
+<rect x="522" y="160" width="238" height="64" rx="8" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="1.8"/>
+<text x="641.0" y="187.5" text-anchor="middle" font-size="14" font-weight="600" fill="#1F2937">dw</text>
+<text x="641.0" y="206.5" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">star schema, revision-delta fact</text>
+<rect x="522" y="240" width="238" height="44" rx="8" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="1.8"/>
+<text x="641.0" y="267.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1F2937">audit: control tables</text>
+<rect x="522" y="300" width="238" height="66" rx="8" fill="#F4ECF7" stroke="#8E5EA2" stroke-width="1.8"/>
+<text x="641.0" y="328.5" text-anchor="middle" font-size="14" font-weight="600" fill="#1F2937">authored, synthetic</text>
+<text x="641.0" y="347.5" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">labelled, never in a real total</text>
+<rect x="816" y="130" width="170" height="170" rx="8" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="1.8"/>
+<text x="901.0" y="200.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1F2937">Semantic model</text>
+<text x="901.0" y="220.0" text-anchor="middle" font-size="15" font-weight="400" fill="#1F2937">Import, TMDL, 1702</text>
+<text x="901.0" y="240.0" text-anchor="middle" font-size="15" font-weight="400" fill="#1F2937">calc groups, RLS</text>
+<rect x="1020" y="130" width="150" height="170" rx="8" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="1.8"/>
+<text x="1095.0" y="200.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1F2937">Report</text>
+<text x="1095.0" y="220.0" text-anchor="middle" font-size="15" font-weight="400" fill="#1F2937">PBIR, 15 pages</text>
+<text x="1095.0" y="240.0" text-anchor="middle" font-size="15" font-weight="400" fill="#1F2937">built with pbir</text>
+<polyline points="244,140 270,140 270,200 296,200" fill="none" stroke="#1F3A5F" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="244,235 270,235 270,225 296,225" fill="none" stroke="#1F3A5F" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="466,215 490,215 490,117 522,117" fill="none" stroke="#1F3A5F" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="641,142 641,160" fill="none" stroke="#1F3A5F" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="641,224 641,240" fill="none" stroke="#1F3A5F" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="522,333 513,333 513,192 522,192" fill="none" stroke="#1F3A5F" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="760,192 816,192" fill="none" stroke="#1F3A5F" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="760,262 790,262 790,250 816,250" fill="none" stroke="#1F3A5F" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="986,215 1020,215" fill="none" stroke="#1F3A5F" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="145,362 145,404 901,404 901,300" fill="none" stroke="#1F3A5F" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="160" y="396" text-anchor="start" font-size="13" font-weight="400" fill="#4B5563">Power Query reads the deflators</text>
+<rect x="506" y="424" width="664" height="150" rx="10" fill="none" stroke="#009E73" stroke-width="1.5"/>
+<text x="520" y="448" font-size="15" font-weight="600" fill="#00634A">Also built and tested</text>
+<rect x="522" y="462" width="196" height="92" rx="8" fill="#FFFFFF" stroke="#009E73" stroke-width="1.8"/>
+<text x="620.0" y="494.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1F2937">Scale replica</text>
+<text x="620.0" y="513.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">100M rows, composite</text>
+<text x="620.0" y="532.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">model</text>
+<rect x="734" y="462" width="196" height="92" rx="8" fill="#FFFFFF" stroke="#009E73" stroke-width="1.8"/>
+<text x="832.0" y="494.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1F2937">Analysis Services</text>
+<text x="832.0" y="513.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">side-car, monthly</text>
+<text x="832.0" y="532.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">partitions</text>
+<rect x="946" y="462" width="208" height="92" rx="8" fill="#FFFFFF" stroke="#009E73" stroke-width="1.8"/>
+<text x="1050.0" y="494.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1F2937">Excel PivotTable</text>
+<text x="1050.0" y="513.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">over the open model,</text>
+<text x="1050.0" y="532.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">every cell checked</text>
+<polyline points="600,382 600,462" fill="none" stroke="#009E73" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="700,382 700,408 832,408 832,462" fill="none" stroke="#009E73" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="960,300 960,440 1050,440 1050,462" fill="none" stroke="#009E73" stroke-width="2" marker-end="url(#a)"/>
+<rect x="30" y="596" width="1140" height="150" rx="10" fill="#FFFFFF" stroke="#D55E00" stroke-width="1.5"/>
+<text x="44" y="620" font-size="15" font-weight="600" fill="#A34700">Tests and CI</text>
+<rect x="46" y="634" width="200" height="92" rx="8" fill="#FFFFFF" stroke="#D55E00" stroke-width="1.8"/>
+<text x="146.0" y="666.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1F2937">sql/tests</text>
+<text x="146.0" y="685.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">assertions on</text>
+<text x="146.0" y="704.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">every load</text>
+<rect x="260" y="634" width="200" height="92" rx="8" fill="#FFFFFF" stroke="#D55E00" stroke-width="1.8"/>
+<text x="360.0" y="666.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1F2937">tests/dax</text>
+<text x="360.0" y="685.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">model against</text>
+<text x="360.0" y="704.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">independent SQL</text>
+<rect x="474" y="634" width="200" height="92" rx="8" fill="#FFFFFF" stroke="#D55E00" stroke-width="1.8"/>
+<text x="574.0" y="666.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1F2937">tests/rls</text>
+<text x="574.0" y="685.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">role cases</text>
+<text x="574.0" y="704.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">against SQL</text>
+<rect x="688" y="634" width="200" height="92" rx="8" fill="#FFFFFF" stroke="#D55E00" stroke-width="1.8"/>
+<text x="788.0" y="666.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1F2937">evidence ledger</text>
+<text x="788.0" y="685.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">hash of model</text>
+<text x="788.0" y="704.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">and evidence</text>
+<rect x="902" y="634" width="250" height="92" rx="8" fill="#FFFFFF" stroke="#D55E00" stroke-width="1.8"/>
+<text x="1027.0" y="666.0" text-anchor="middle" font-size="14" font-weight="600" fill="#1F2937">CI</text>
+<text x="1027.0" y="685.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">model-bpa, pipeline-sql,</text>
+<text x="1027.0" y="704.0" text-anchor="middle" font-size="14" font-weight="400" fill="#1F2937">report-checks, evidence-ledger</text>
+</svg>
