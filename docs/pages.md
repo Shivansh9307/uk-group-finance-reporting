@@ -44,7 +44,7 @@ its values written in the file.
   | Interaction | Steps | Result |
   |---|---|---|
   | The eleven page buttons, the greyed button of the current page, no drill-through page in the row | 1 to 12 | **Tested**: pass |
-  | Department detail by right-click drill-through from the Executive summary, Back | 13 to 17 | **Tested**: pass (step 16: Department of Health and Social Care year to date read as 229.22, unit as read, not stated) |
+  | Department detail by right-click drill-through from the Executive summary, Back | 13 to 17 | **Tested**: pass (step 16: Department of Health and Social Care year to date read as GBP 229.22bn) |
   | Greyed buttons on the Variance page with nothing selected; Group detail button active after a bar is selected | 18, 19 | **Tested**: pass (step 22: Department detail stayed greyed with a group selected, as expected) |
   | Group detail by the Variance page's button and by right-click drill-through | 20, 23 | **Failed**: the page opened empty for every group (cards "--", chart and table blank, badge "No plan is published for this selection"). Back worked (21, 24) |
   | Hover tooltips on the Executive summary line and the Variance bars | 25 to 29 | **Tested**: pass (step 26: 2021-22 read as 1236.29bn nominal and 1495.54bn in real terms) |
