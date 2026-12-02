@@ -26,7 +26,12 @@ def names_scale_in_model_text(text: str) -> bool:
 def test_only_the_scale_build_runs_the_scale_sql_files(repo_root):
     files = sqlrunner.discover(repo_root / "sql")
     scale = [f for f in files if f.scope == "scale"]
-    assert [f.rel for f in scale] == ["scale/960_fact_outturn.sql", "scale/965_load_replicas.sql"]
+    assert [f.rel for f in scale] == [
+        "scale/960_fact_outturn.sql",
+        "scale/965_load_replicas.sql",
+        "scale/980_v_model_fact_outturn.sql",
+        "scale/981_v_model_fact_outturn_month_agg.sql",
+    ]
     for build_scope in ("committed", "full"):
         for phase in ("pre", "post"):
             assert not [f for f in sqlrunner.select(files, phase, build_scope) if f.scope == "scale"]
@@ -36,9 +41,9 @@ def test_only_the_scale_build_runs_the_scale_sql_files(repo_root):
     assert all(f.scope == "scale" for f in files if f.layer == "scale")
 
 
-def test_the_scale_prefix_range_is_960_to_979(repo_root):
+def test_the_scale_prefix_range_is_960_to_984(repo_root):
     numbers = [f.number for f in sqlrunner.discover(repo_root / "sql") if f.layer == "scale"]
-    assert numbers and all(960 <= n <= 979 for n in numbers)
+    assert numbers and all(960 <= n <= 984 for n in numbers)
 
 
 def test_the_factor_is_the_smallest_that_reaches_the_target():

@@ -19,6 +19,8 @@ SYNTHETIC_ROW = re.compile(r"^\|\s*`synthetic/([a-z0-9_]+)\.csv`\s*\|(.*)\|\s*$"
 # The synthetic tables that exist, and the only two objects that read them (both views of the model's security tables).
 SYNTHETIC_TABLES = {"synthetic.user_department", "synthetic.whatif_parameter"}
 SYNTHETIC_READERS = {"dw.v_model_user_department", "dw.v_model_user_plan_group", "dw.v_model_whatif_setting"}
+# the two views of the scale model read the replica (sql/scale/980 and 981); nothing outside the scale schema does
+SCALE_READERS = {"scale.v_model_fact_outturn", "scale.v_model_fact_outturn_month_agg"}
 
 
 def _block(repo_root) -> str:
@@ -145,7 +147,7 @@ def test_the_synthetic_schemas_hold_exactly_the_registered_tables_and_no_fact_or
         "WHERE OBJECT_SCHEMA_NAME(d.referenced_id) IN ('synthetic', 'scale') "
         "AND d.referencing_id NOT IN (SELECT object_id FROM sys.check_constraints) ORDER BY 1"
     )
-    assert {r[0] for r in readers} == SYNTHETIC_READERS, readers
+    assert {r[0] for r in readers} - SCALE_READERS == SYNTHETIC_READERS, readers
     onward = db.query(
         "SELECT OBJECT_SCHEMA_NAME(d.referencing_id) + '.' + OBJECT_NAME(d.referencing_id) "
         "FROM sys.sql_expression_dependencies AS d WHERE d.referenced_id IN "
