@@ -1,0 +1,10 @@
+// Scale model, aggregation HIT: the outturn and the row count of the replica by financial year. Fiscal Year reaches the
+// aggregation table through Fiscal Period (month), so the query is answered from it and sends nothing to SQL Server
+// (evidence/aggregations). The values are the replica summed on dw.dim_period.
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Fiscal Year'[Financial Year],
+    "outturn", [Outturn (scale)],
+    "n_rows", [Outturn Rows (scale)]
+)
+ORDER BY 'Fiscal Year'[Financial Year]

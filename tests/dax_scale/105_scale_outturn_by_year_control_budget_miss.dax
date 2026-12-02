@@ -1,0 +1,9 @@
+// Scale model, deliberate aggregation MISS: Control Budget is not a group-by column of the aggregation table, so the
+// query goes to the DirectQuery table and a scan of the 100 million rows. The values are the replica summed on the same keys.
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Fiscal Year'[Financial Year],
+    'Control Budget'[Control Budget],
+    "outturn", [Outturn (scale)]
+)
+ORDER BY 'Fiscal Year'[Financial Year], 'Control Budget'[Control Budget]

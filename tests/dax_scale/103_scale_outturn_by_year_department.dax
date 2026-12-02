@@ -1,0 +1,9 @@
+// Scale model, aggregation HIT: the outturn of the replica by financial year and department of the current structure,
+// the grain of the real model's test 720.
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Fiscal Year'[Financial Year],
+    'Department (current structure)'[Department Number],
+    "outturn", [Outturn (scale)]
+)
+ORDER BY 'Fiscal Year'[Financial Year], 'Department (current structure)'[Department Number]

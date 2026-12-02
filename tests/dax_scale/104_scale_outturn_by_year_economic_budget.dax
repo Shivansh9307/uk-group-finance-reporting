@@ -1,0 +1,9 @@
+// Scale model, aggregation HIT: the outturn of the replica by financial year and the economic budget of the account
+// (Account is one of the four group-by dimensions of the aggregation table).
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Fiscal Year'[Financial Year],
+    'Account'[Economic Budget],
+    "outturn", [Outturn (scale)]
+)
+ORDER BY 'Fiscal Year'[Financial Year], 'Account'[Economic Budget]

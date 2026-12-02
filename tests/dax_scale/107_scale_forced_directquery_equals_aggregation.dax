@@ -1,0 +1,18 @@
+// Scale model: the same cells answered two ways. [Outturn (scale)] by year and department is a hit; the hidden
+// [Outturn (scale, forced DirectQuery)] adds a filter on Revision Number that every row passes, so it is a miss and
+// is read from SQL Server. Both must equal the replica summed in SQL, and the difference must be 0.
+EVALUATE
+SELECTCOLUMNS (
+    SUMMARIZECOLUMNS (
+        'Fiscal Year'[Financial Year],
+        'Department (current structure)'[Department Number],
+        "from_aggregation", [Outturn (scale)],
+        "from_directquery", [Outturn (scale, forced DirectQuery)]
+    ),
+    "financial_year", 'Fiscal Year'[Financial Year],
+    "department_number", 'Department (current structure)'[Department Number],
+    "from_aggregation", [from_aggregation],
+    "from_directquery", [from_directquery],
+    "difference", COALESCE ( [from_aggregation], 0 ) - COALESCE ( [from_directquery], 0 )
+)
+ORDER BY [financial_year], [department_number]

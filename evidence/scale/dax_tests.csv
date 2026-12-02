@@ -1,0 +1,9 @@
+test_id,test_name,expected_rows,result_rows,columns,status,max_abs_diff,build_scope
+101,scale_outturn_and_rows_by_year,9,9,3,pass,0,full
+102,scale_outturn_by_year_release,31,31,3,pass,0,full
+103,scale_outturn_by_year_department,537,537,3,pass,0,full
+104,scale_outturn_by_year_economic_budget,36,36,3,pass,0,full
+105,scale_outturn_by_year_control_budget_miss,27,27,3,pass,0,full
+106,scale_outturn_by_year_revision_miss,31,31,3,pass,0,full
+107,scale_forced_directquery_equals_aggregation,537,537,5,pass,0,full
+108,scale_as_at_release_naive_equals_rewrite,151,151,5,pass,0,full

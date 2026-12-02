@@ -1,0 +1,10 @@
+// Scale model, deliberate aggregation MISS: Revision Number is a column of the detail table that the aggregation table
+// does not hold. Summed over the revision numbers of a year, the cells equal the hit by year (test 101); the pytest
+// pipeline/tests/test_scale_model.py checks that.
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Fiscal Year'[Financial Year],
+    'Fact Outturn (scale)'[Revision Number],
+    "outturn", [Outturn (scale)]
+)
+ORDER BY 'Fiscal Year'[Financial Year], 'Fact Outturn (scale)'[Revision Number]

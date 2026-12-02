@@ -1,0 +1,9 @@
+// Scale model, aggregation HIT: the outturn of the replica by financial year and release, the grain of the real model's
+// test 721. Every cell is 152 times the real model's cell (pipeline/tests/test_scale_model.py compares the two files).
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Fiscal Year'[Financial Year],
+    'Release'[Release Label],
+    "outturn", [Outturn (scale)]
+)
+ORDER BY 'Fiscal Year'[Financial Year], 'Release'[Release Label]
