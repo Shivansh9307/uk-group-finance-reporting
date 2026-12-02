@@ -8,7 +8,7 @@ to `evidence/report/click_test.csv`; the Pass/fail column below is left blank un
 (`powershell.exe -NoProfile -File tools\run_dax.ps1 -Refresh`). Every visual is empty until that has run. In Desktop a button needs
 **Ctrl+click**. Start on the page **Executive summary**. Figures are the ones in
 [evidence/report/screenshot_figures.csv](../evidence/report/screenshot_figures.csv), so what you see should equal them; where a step
-has no committed figure it says "write down" and I record what you saw, without a verdict on the number.
+has no committed figure it says "write down" and I record what I saw, without a verdict on the number.
 
 ## A. Page buttons (from Executive summary, Ctrl+click each button in the row under the title)
 
@@ -68,14 +68,14 @@ After the manual step steps 14, 19, 20, 21, 23 and 24 passed by hand (step 30, t
 
 Steps 20 and 23 failed twice. First the page opened empty (the drill-through carried the Variance year, 2024-25, into a page that fixes 2025-26). Then it opened drawn but every amount was unscaled with a percent format. The cause: a drill-through also carries the filter of the visual it starts from, and the Variance page's bar chart has the filter `Comparison` = `Variance %`, which switches off the `Display Unit` scaling (DAX table in [pages.md](pages.md)). `pbir` cannot turn off "Keep all filters" on a page, so it is one manual step in Desktop, then the repeat. With it off Group detail always shows 2025-26 in millions of pounds, whatever year the Variance page shows (the cost of this design).
 
-**The manual step (the user does it once, in the open `t38` Desktop window):**
+**The manual step (done once, in Desktop):**
 1. Go to the page **Group detail** (it is hidden: right-click its tab > Unhide, or open it from the tab list).
 2. Click an empty part of the page so no visual is selected. In the Visualizations pane, on the Build visual tab, find the **Drill through** section (it lists `Spending Review Group` under "Drill through fields"). Set **Keep all filters** to **Off**. Change nothing else.
-3. File > **Save**. Accept any upgrade or format prompt that appears and say so. Then close Desktop and tell me; I review the diff, restore the `$schema` lines Desktop strips, check only that one setting changed, and reopen Desktop for the repeat.
+3. File > **Save**. Close Desktop. Then I review the diff Desktop wrote, restore the `$schema` lines it strips, check that only that one setting changed, and reopen Desktop for the repeat.
 
 **The repeat** (one session after I reopen): step 14 again, writing down the unit of the year-to-date card; steps 19, 20, 21, 23 and 24 as written above.
 
 ## E. After the last step
 
-Tell me for every step: pass, fail, or the number you saw. For a fail, say what appeared instead. Close Desktop without saving (a save
+Record for every step: pass, fail, or the number seen. For a fail, note what appeared instead. Close Desktop without saving (a save
 rewrites the report files). I do not fix a failed click in the same change unless it is a one-line binding.
