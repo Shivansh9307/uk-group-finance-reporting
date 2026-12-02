@@ -52,3 +52,6 @@ docs/model-reference.md text eol=lf
 tests/diagnostics/*.csv text eol=lf
 # Written by `ukfr scale build` (the full-factor run); pinned to LF.
 evidence/scale/*.csv text eol=lf
+# The Analysis Services side-car evidence (docs/analysis-services.md): written by tools/*.ps1 and `ukfr as-sidecar` with LF line ends.
+evidence/as/*.csv text eol=lf
+evidence/as/*.txt text eol=lf
