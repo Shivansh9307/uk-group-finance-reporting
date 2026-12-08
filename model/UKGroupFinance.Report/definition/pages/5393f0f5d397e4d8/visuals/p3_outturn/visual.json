@@ -1,5 +1,5 @@
 {
-  "name": "a_variance_pct",
+  "name": "p3_outturn",
   "visual": {
     "visualType": "cardVisual",
     "query": {
@@ -7,7 +7,7 @@
         "Data": {
           "projections": [
             {
-              "queryRef": "Fact Outturn.Comparison Amount",
+              "queryRef": "Fact Outturn.Outturn",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -15,10 +15,10 @@
                       "Entity": "Fact Outturn"
                     }
                   },
-                  "Property": "Comparison Amount"
+                  "Property": "Outturn"
                 }
               },
-              "nativeQueryRef": "Comparison Amount"
+              "nativeQueryRef": "Outturn"
             }
           ]
         }
@@ -33,7 +33,7 @@
                     "Entity": "Fact Outturn"
                   }
                 },
-                "Property": "Comparison Amount"
+                "Property": "Outturn"
               }
             },
             "direction": "Descending"
@@ -72,7 +72,21 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "20D"
+                  "Value": "28D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
                 }
               }
             }
@@ -98,7 +112,21 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Variance % (DEL)'"
+                  "Value": "'Outturn, all budgets, 2025-26'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -111,7 +139,28 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'All budgets; not comparable with the DEL plan'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -124,7 +173,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Variance as a percentage of the plan for 2025-26'"
+                  "Value": "'Outturn of all budgets for 2025-26 in billions of pounds; not on the plan's basis'"
                 }
               }
             }
@@ -135,9 +184,9 @@
   },
   "position": {
     "x": 856,
-    "y": 168,
-    "width": 192,
-    "height": 92,
+    "y": 184,
+    "width": 400,
+    "height": 128,
     "z": 0,
     "tabOrder": 0
   },
@@ -145,7 +194,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "ed5fc34918d21c4d3dce",
+        "name": "f4cbc5057d87878de24d",
         "field": {
           "Column": {
             "Expression": {
@@ -188,60 +237,6 @@
                       {
                         "Literal": {
                           "Value": "'2025-26'"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "name": "9cfb33c7a0eb13b8045a",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Scenario Comparison"
-              }
-            },
-            "Property": "Comparison"
-          }
-        },
-        "type": "Categorical",
-        "howCreated": "User",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "d",
-              "Entity": "Scenario Comparison",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "d"
-                          }
-                        },
-                        "Property": "Comparison"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'Variance %'"
                         }
                       }
                     ]

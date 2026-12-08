@@ -1,5 +1,5 @@
 {
-  "name": "a_plan",
+  "name": "p1_variance",
   "visual": {
     "visualType": "cardVisual",
     "query": {
@@ -7,18 +7,18 @@
         "Data": {
           "projections": [
             {
-              "queryRef": "Fact Plan.Plan",
+              "queryRef": "Fact Outturn.Comparison Amount",
               "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Fact Plan"
+                      "Entity": "Fact Outturn"
                     }
                   },
-                  "Property": "Plan"
+                  "Property": "Comparison Amount"
                 }
               },
-              "nativeQueryRef": "Plan"
+              "nativeQueryRef": "Comparison Amount"
             }
           ]
         }
@@ -30,10 +30,10 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Fact Plan"
+                    "Entity": "Fact Outturn"
                   }
                 },
-                "Property": "Plan"
+                "Property": "Comparison Amount"
               }
             },
             "direction": "Descending"
@@ -72,7 +72,21 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "20D"
+                  "Value": "28D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
                 }
               }
             }
@@ -98,7 +112,21 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Plan (DEL)'"
+                  "Value": "'Variance to plan, 2025-26 full year (DEL)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -111,7 +139,33 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact Plan"
+                    }
+                  },
+                  "Property": "Plan Source and Grain"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -124,7 +178,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Published plan for 2025-26, in billions of pounds'"
+                  "Value": "'Outturn on the plan's basis less the plan for 2025-26, DEL, in billions of pounds; below zero is under plan'"
                 }
               }
             }
@@ -134,10 +188,10 @@
     }
   },
   "position": {
-    "x": 440,
-    "y": 168,
-    "width": 192,
-    "height": 92,
+    "x": 24,
+    "y": 184,
+    "width": 400,
+    "height": 128,
     "z": 0,
     "tabOrder": 0
   },
@@ -145,7 +199,61 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "fa5359cff6e111322560",
+        "name": "bee8a6e4b3ad24417641",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Scenario Comparison"
+              }
+            },
+            "Property": "Comparison"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "User",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "Scenario Comparison",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "d"
+                          }
+                        },
+                        "Property": "Comparison"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Variance'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "2b454ad3d0198e6b9804",
         "field": {
           "Column": {
             "Expression": {

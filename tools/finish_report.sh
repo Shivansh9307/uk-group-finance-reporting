@@ -97,7 +97,7 @@ nav_build() {
     target="${entry%%|*}"; label="${entry##*|}"
     i=$((i + 1)); name=$(printf 'nav_%02d' "$i"); x=$(nav_x "$i")
     q add visual actionButton "$P" -n "$name" -x "$x" -y 96 -w 96 -h 32
-    q visuals action "$P/$name.Visual" --type PageNavigation --target "$target"
+    q visuals action "$P/$name.Visual" --type PageNavigation --target "$(page_id "$target")"
     q set "$P/$name.Visual.text.show" --value true
     q set "$P/$name.Visual.text.text" --value "$label"
     q set "$P/$name.Visual.text.fontSize" --value 10
@@ -258,17 +258,8 @@ tooltip_links() {
 }
 
 # -------------------------------------------------------------------------------------------------- page edits
-exec_labels() {
-  local P="$R/Executive summary.Page"
-  # the cards that show all budgets in 2025-26 prices sit beside DEL cards: say so in the title
-  q visuals title "$P/a_real.Visual" --text "Real terms, all budgets"
-  q visuals general "$P/a_real.Visual" --altText "Outturn of all budgets for 2025-26 in 2025-26 prices, in billions of pounds; not on the DEL basis of the cards beside it, and equal to the first card because the year is the price year"
-  q visuals title "$P/b_real.Visual" --text "Real terms, all budgets"
-  q visuals general "$P/b_real.Visual" --altText "Outturn of all budgets for 2026-27 to period 3 in 2025-26 prices, in billions of pounds; not on the DEL basis of the cards beside it"
-  # longer room for the category labels
-  q set "$P/chart_dept.Visual.categoryAxis.maxMarginFactor" --value 45
-  q set "$P/chart_budget.Visual.categoryAxis.maxMarginFactor" --value 40
-}
+# exec_labels was folded into build_report.sh exec_page when the page was redesigned (2026-12-08): the cards it
+# relabelled were removed and the margin of the departments chart is set where the chart is built.
 
 variance_finish() {
   local P="$R/Variance.Page" V="$R/Variance.Page/plan_check.Visual"
@@ -319,7 +310,6 @@ case "${1:-}" in
   theme_redesign) theme_redesign ;;
   nav) nav ;;
   header_grid) header_grid ;;
-  exec_labels) exec_labels ;;
   variance_finish) variance_finish ;;
   nhs_finish) nhs_finish ;;
   tooltips) tooltips ;;
@@ -330,6 +320,6 @@ case "${1:-}" in
   nav_copy) nav_copy "$2" ;;
   nav_mark) nav_mark "$2" ;;
   nav_style) nav_style "$2" "$3" "$4" ;;
-  *) echo "usage: finish_report.sh theme|nav|exec_labels|variance_finish|nhs_finish|tooltips|tooltip_links|nav_build|nav_copy|nav_mark|nav_style" >&2; exit 2 ;;
+  *) echo "usage: finish_report.sh theme|theme_redesign|nav|header_grid|variance_finish|nhs_finish|tooltips|tooltip_links|nav_build|nav_copy|nav_mark|nav_style" >&2; exit 2 ;;
 esac
 cat "$ERR" 2>/dev/null | head -20

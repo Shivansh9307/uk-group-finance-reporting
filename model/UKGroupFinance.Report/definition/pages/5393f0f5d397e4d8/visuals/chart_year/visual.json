@@ -84,6 +84,13 @@
                   "Value": "1D"
                 }
               }
+            },
+            "start": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
             }
           }
         }
@@ -104,7 +111,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Outturn by year, nominal and 2025-26 prices'"
+                  "Value": "'Outturn by year, nominal and in 2025-26 prices'"
                 }
               }
             }
@@ -130,7 +137,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Line chart of outturn by financial year from 2018-19 to 2025-26, nominal and in 2025-26 prices, in billions of pounds'"
+                  "Value": "'Line chart of outturn of all budgets by financial year from 2018-19 to 2025-26, nominal (dark grey) and in 2025-26 prices (light grey), in billions of pounds'"
                 }
               }
             }
@@ -161,9 +168,9 @@
   },
   "position": {
     "x": 24,
-    "y": 468,
-    "width": 440,
-    "height": 228,
+    "y": 392,
+    "width": 520,
+    "height": 288,
     "z": 0,
     "tabOrder": 0
   },
@@ -171,7 +178,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "b11540cd8c7cf2eb75f9",
+        "name": "f584b37f2afd2c47f890",
         "field": {
           "Column": {
             "Expression": {

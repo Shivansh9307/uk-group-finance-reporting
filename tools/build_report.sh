@@ -136,54 +136,148 @@ report_filters() {
   q filters set "$R/Fact Plan.Plan Measure.Filter" --values RDEL_EX_DEPN --values CDEL
 }
 
+# exec_page: the executive summary, redesigned after the design-rule audit of 2026-12-07 (docs/audits/). Three panels
+# instead of eleven cards (KPI-01): the full year against plan, the year to date against the phased plan, and total
+# spend. Each panel is a callout card (the one number to read) above three small tiles (its comparisons). Everything
+# sits on the 8 px grid (LAY-01). No status colour or status word: those wait for the status measures (VAR-04, VAR-06).
+#
+# Why tiles and not reference labels: a new card written through pbir carries one reference label (a second one under
+# another id is not drawn), and a card with several fields shares one set of filters. A filter Comparison = Variance %
+# turns the Display Unit scaling off for every measure in the visual, and the Rows role on Control Budget drew one empty
+# header. One card per tile gives each value its own filter, from the measures that exist (tested 2026-12-08).
+#
+# callout NAME TITLE X FIELD ALT: the callout card of a panel, 400 x 128 at y 184
+callout() {
+  card "$1" "$2" "$3" 184 400 128 "$4" "$5" 28
+  q visuals title "$P/$1.Visual" --fontSize 12 --bold
+  # TXT-01: one decimal place on the headline. Desktop applies it over the Display Unit format string (2 places on the
+  # detail pages); seen on the canvas 2026-12-08
+  q set "$P/$1.Visual.value.labelPrecision" --value 1
+  q set "$P/$1.Visual.value.horizontalAlignment" --value left
+}
+# subtitle VISUAL TEXT|measure: the line under a callout title, wrapped, from a measure or a fixed text
+subtitle() {
+  if [ "$2" = measure ]; then
+    q visuals cf "$P/$1.Visual" --measure "subTitle.text Fact Plan.Plan Source and Grain"
+    q visuals subtitle "$P/$1.Visual" --show --fontSize 10
+  else
+    q visuals subtitle "$P/$1.Visual" --show --text "$2" --fontSize 10
+  fi
+  q set "$P/$1.Visual.subTitle.titleWrap" --value true
+}
+# tile NAME X FIELD LABEL ALT: one comparison under a callout, 128 x 64 at y 312, its label above its value. A label
+# holds about 17 characters at 10 points (text wrap is not applied), hence the short labels
+tile() {
+  q add visual cardVisual "$P" -n "$1" -x "$2" -y 312 -w 128 -h 64 -d "Data:$3"
+  q visuals title "$P/$1.Visual" --no-show
+  q visuals general "$P/$1.Visual" --altText "$5"
+  q set "$P/$1.Visual.value.labelDisplayUnits" --value 1
+  q set "$P/$1.Visual.value.fontSize" --value 14
+  q set "$P/$1.Visual.value.labelPrecision" --value 1
+  q set "$P/$1.Visual.value.horizontalAlignment" --value left
+  q set "$P/$1.Visual.padding.paddingSelection" --value Custom
+  q set "$P/$1.Visual.padding.paddingUniform" --value 4
+  q set "$P/$1.Visual.label.show" --value true
+  q set "$P/$1.Visual.label.fontSize" --value 10
+  q set "$P/$1.Visual.label.position" --value aboveValue
+  q set "$P/$1.Visual.label.textWrap" --value true
+  q set "$P/$1.Visual.label.horizontalAlignment" --value left
+  q set "$P/$1.Visual.label.field($3).text" --value "$4"
+}
 exec_page() {
-  # the first page is the page the project started with ("Home"); it keeps its folder and takes the new name
+  # the first page is the page the project started with ("Home"); it keeps its folder (5393f0f5d397e4d8, which every page
+  # button targets) and takes the new name
   P="$R/Executive summary.Page"
   pbir ls "$R" 2>/dev/null | grep -q "Home.Page" && q set "$R/Home.Page.displayName" --value "Executive summary"
-  q rm "$P/*.Visual" -f
-  q rm "$P/*.Filter" -f
+  # a glob such as "$P/*.Visual" matches nothing on a page name with spaces, so every visual is removed by name; the page
+  # filters are replaced one by one by pf
+  local v
+  for v in $(pbir -q --output-format json ls "$P" 2>/dev/null | jq -r '.visuals[].id' | tr -d '\r'); do
+    q rm "$P/$v.Visual" -f
+  done
   header "UK Group Finance: executive summary" \
-    "GBP billions, nominal unless marked 2025-26 prices; departments on the current structure; plan is DEL"
+    "GBP billions, nominal unless marked 2025-26 prices; departments on the current structure" no
   pf "Display Unit" Unit "$BN"
 
-  text note_a 24 130 1232 38 "Latest full year, 2025-26. Plan and variance are DEL only; AME is reconciled on the Variance page"
-  card a_outturn "Outturn, all budgets" 24 168 192 92 "Fact Outturn.Outturn" "Outturn of 2025-26 for all budgets, in billions of pounds"
-  card a_basis "DEL on the plan's basis" 232 168 192 92 "$CMP" "Outturn of 2025-26 on the basis the plan is published on, in billions of pounds"
-  card a_plan "Plan (DEL)" 440 168 192 92 "Fact Plan.Plan" "Published plan for 2025-26, in billions of pounds"
-  card a_variance "Variance (DEL)" 648 168 192 92 "$CMP" "Outturn on the plan's basis less the plan for 2025-26, in billions of pounds; below zero is favourable"
-  card a_variance_pct "Variance % (DEL)" 856 168 192 92 "$CMP" "Variance as a percentage of the plan for 2025-26"
-  card a_real "In 2025-26 prices" 1064 168 192 92 "Fact Outturn.Outturn (real terms)" "Outturn of 2025-26 in 2025-26 prices, in billions of pounds"
-  for v in a_outturn a_basis a_plan a_variance a_variance_pct a_real; do vf "$v" "Fiscal Year" "Financial Year" 2025-26; done
-  vf a_basis "Scenario Comparison" Comparison Actual
-  vf a_variance "Scenario Comparison" Comparison Variance
-  vf a_variance_pct "Scenario Comparison" Comparison "Variance %"
-  badge a_badge 24 264 1232 60 "The plan source and the grain it is published at for 2025-26" 2025-26
+  # the message slot (MSG-02): a neutral note until the headline measure exists
+  text msg 24 136 1232 40 "Plan and variance are DEL only; AME is reconciled on the Variance page"
 
-  text note_b 24 326 800 38 "Year to date, 2026-27 to June 2026 (period 3), against the derived phased plan"
-  card b_basis "On the plan's basis" 24 364 192 92 "Fact Outturn.Outturn (plan basis)" "Outturn on the plan's basis for 2026-27 to period 3, in billions of pounds"
-  card b_phased "Phased plan (derived)" 232 364 192 92 "Fact Plan Phased (derived).Plan (phased)" "Derived phased plan for 2026-27 to period 3, in billions of pounds"
-  card b_variance "Variance to phased" 440 364 192 92 "Fact Plan Phased (derived).Variance to Phased Plan" "Outturn less the derived phased plan for 2026-27 to period 3, in billions of pounds"
-  card b_variance_pct "Variance %" 648 364 192 92 "Fact Plan Phased (derived).Variance to Phased Plan %" "Variance to the derived phased plan as a percentage"
-  card b_real "In 2025-26 prices" 856 364 192 92 "Fact Outturn.Outturn (real terms)" "Outturn for 2026-27 to period 3 in 2025-26 prices, in billions of pounds"
-  for v in b_basis b_phased b_variance b_variance_pct b_real; do
+  # panel 1: the latest full year against the published plan (DEL)
+  callout p1_variance "Variance to plan, 2025-26 full year (DEL)" 24 "$CMP" \
+    "Outturn on the plan's basis less the plan for 2025-26, DEL, in billions of pounds; below zero is under plan"
+  vf p1_variance "Scenario Comparison" Comparison Variance
+  subtitle p1_variance measure
+  tile p1_pct 24 "$CMP" "Variance %" "Variance as a percentage of the plan for 2025-26, DEL"
+  vf p1_pct "Scenario Comparison" Comparison "Variance %"
+  tile p1_basis 160 "Fact Outturn.Outturn (plan basis)" "Plan-basis DEL" \
+    "Outturn of 2025-26 on the basis the plan is published on, DEL, in billions of pounds"
+  tile p1_plan 296 "Fact Plan.Plan" "Plan (DEL)" "Published plan for 2025-26, DEL, in billions of pounds"
+  for v in p1_variance p1_pct p1_basis p1_plan; do vf "$v" "Fiscal Year" "Financial Year" 2025-26; done
+
+  # panel 2: the year to date against the derived phased plan (DEL). The plan source is a fixed text: the measure Plan
+  # Source and Grain describes the plan of the selection, and under a month filter it says the plan is blank at that grain
+  callout p2_variance "Variance to phased plan, 2026-27 to Jun 2026 (DEL)" 440 \
+    "Fact Plan Phased (derived).Variance to Phased Plan" \
+    "Outturn less the derived phased plan for 2026-27 to June 2026 (period 3), DEL, in billions of pounds; below zero is under plan"
+  subtitle p2_variance "Main Estimate 2026-27, Departmental DEL budgets at Estimates group; phased by me"
+  q set "$P/p2_variance.Visual.visualHeaderTooltip.text" --value "The phased plan is derived, not published: each month gets the share of the year's plan that the same month had of the previous year's outturn, or one twelfth where there is no positive prior-year outturn (sql/dw/555_plan_phasing_profile.sql)."
+  tile p2_pct 440 "Fact Plan Phased (derived).Variance to Phased Plan %" "Variance %" \
+    "Variance to the derived phased plan as a percentage, 2026-27 to period 3, DEL"
+  tile p2_basis 576 "Fact Outturn.Outturn (plan basis)" "Plan-basis DEL" \
+    "Outturn on the plan's basis for 2026-27 to period 3, DEL, in billions of pounds"
+  tile p2_phased 712 "Fact Plan Phased (derived).Plan (phased)" "Phased plan" \
+    "Derived phased plan for 2026-27 to period 3, DEL, in billions of pounds"
+  for v in p2_variance p2_pct p2_basis p2_phased; do
     vf "$v" "Fiscal Year" "Financial Year" 2026-27
     vf "$v" "Fiscal Period" "Period Number" 3
     vf "$v" "Time Intelligence" "Time Calculation" YTD
   done
-  badge b_badge 1064 364 192 92 "The plan source and the grain it is published at for 2026-27" 2026-27 8
 
-  visual lineChart chart_year "Outturn by year, nominal and 2025-26 prices" 24 468 440 228     "Line chart of outturn by financial year from 2018-19 to 2025-26, nominal and in 2025-26 prices, in billions of pounds"     "Category:Fiscal Year.Financial Year" "Y:Fact Outturn.Outturn" "Y:Fact Outturn.Outturn (real terms)"
+  # panel 3: total spend of all budgets and its split by control budget (each tile the same measure, its own filter)
+  callout p3_outturn "Outturn, all budgets, 2025-26" 856 "Fact Outturn.Outturn" \
+    "Outturn of all budgets for 2025-26 in billions of pounds; not on the plan's basis"
+  subtitle p3_outturn "All budgets; not comparable with the DEL plan"
+  tile p3_del 856 "Fact Outturn.Outturn" "DEL (all budgets)" \
+    "Outturn of 2025-26 in departmental expenditure limits, all of DEL, in billions of pounds"
+  vf p3_del "Control Budget" "Control Budget" DEL
+  tile p3_ame 992 "Fact Outturn.Outturn" "AME" "Outturn of 2025-26 in annually managed expenditure, in billions of pounds"
+  vf p3_ame "Control Budget" "Control Budget" AME
+  tile p3_nonbudget 1128 "Fact Outturn.Outturn" "Non-budget" "Outturn of 2025-26 outside the control budgets, in billions of pounds"
+  vf p3_nonbudget "Control Budget" "Control Budget" Non-budget
+  for v in p3_outturn p3_del p3_ame p3_nonbudget; do vf "$v" "Fiscal Year" "Financial Year" 2025-26; done
+
+  # the charts (y 392, h 288)
+  visual lineChart chart_year "Outturn by year, nominal and in 2025-26 prices" 24 392 520 288 \
+    "Line chart of outturn of all budgets by financial year from 2018-19 to 2025-26, nominal (dark grey) and in 2025-26 prices (light grey), in billions of pounds" \
+    "Category:Fiscal Year.Financial Year" "Y:Fact Outturn.Outturn" "Y:Fact Outturn.Outturn (real terms)"
   vf chart_year "Fiscal Year" "Financial Year" 2018-19 2019-20 2020-21 2021-22 2022-23 2023-24 2024-25 2025-26
   q visuals sort "$P/chart_year.Visual" -f "Fiscal Year.Financial Year" -d Ascending
   q set "$P/chart_year.Visual.valueAxis.labelDisplayUnits" --value 1
-  visual clusteredBarChart chart_dept "Ten largest departments, 2025-26 (current structure)" 480 468 504 228     "Bar chart of the ten departments of the current structure with the largest outturn in 2025-26, in billions of pounds"     "Category:Department (current structure).Department" "Y:Fact Outturn.Outturn (current structure)"
+  q set "$P/chart_year.Visual.valueAxis.start" --value 0
+  visual clusteredBarChart chart_dept "Ten largest departments, 2025-26 outturn (current structure)" 560 392 696 288 \
+    "Bar chart of the ten departments of the current structure with the largest outturn in 2025-26, in billions of pounds, largest first" \
+    "Category:Department (current structure).Department" "Y:Fact Outturn.Outturn (current structure)"
   vf chart_dept "Fiscal Year" "Financial Year" 2025-26
   q add filter "Department (current structure)" Department -v "$P/chart_dept.Visual" --type TopN --n 10 --by-table "Fact Outturn" --by-field "Outturn (current structure)"
-  q set "$P/chart_dept.Visual.valueAxis.labelDisplayUnits" --value 1
-  visual clusteredBarChart chart_budget "DEL, AME and non-budget, 2025-26" 1000 468 256 228     "Bar chart of 2025-26 outturn split into departmental expenditure limits, annually managed expenditure and non-budget, in billions of pounds"     "Category:Control Budget.Control Budget" "Y:Fact Outturn.Outturn"
-  vf chart_budget "Fiscal Year" "Financial Year" 2025-26
-  vf chart_budget "Control Budget" "Control Budget" DEL AME Non-budget
-  q set "$P/chart_budget.Visual.valueAxis.labelDisplayUnits" --value 1
+  q visuals labels "$P/chart_dept.Visual" --show
+  q set "$P/chart_dept.Visual.labels.labelDisplayUnits" --value 1
+  q set "$P/chart_dept.Visual.valueAxis.show" --value false
+  q set "$P/chart_dept.Visual.categoryAxis.maxMarginFactor" --value 45
+  # a click on a chart must not change the headline numbers, and the charts do not filter each other (the departments
+  # chart is fixed to 2025-26, so a click on another year would empty it). --disable-from fails on this page (pbir cannot
+  # find the text boxes whose internal name differs from their folder), so the pairs are named
+  q pages interactions "$P" --source chart_year,chart_dept --target p1_variance,p1_pct,p1_basis,p1_plan,p2_variance,p2_pct,p2_basis,p2_phased,p3_outturn,p3_del,p3_ame,p3_nonbudget --type NoFilter
+  q pages interactions "$P" --source chart_year --target chart_dept --type NoFilter
+  q pages interactions "$P" --source chart_dept --target chart_year --type NoFilter
+
+  # sources and definitions (TXT-05), at 10 points. A text box keeps the 14 points pbir writes into its text runs and the
+  # shape's own text was not drawn, so the footnote is the title of an empty shape (tested 2026-12-08)
+  local foot="Sources: HM Treasury OSCAR II in-year releases; GDP deflators, HM Treasury. The phased plan is derived. DEL: departmental expenditure limits; AME: annually managed expenditure."
+  q add visual shape "$P" -n footnote -x 24 -y 688 -w 1232 -h 24
+  q set "$P/footnote.Visual.fill.show" --value false
+  q set "$P/footnote.Visual.outline.show" --value false
+  q visuals title "$P/footnote.Visual" --show --text "$foot" --fontSize 10 --fontColor "#4B5563"
+  q visuals general "$P/footnote.Visual" --altText "$foot"
 }
 
 pnl_page() {

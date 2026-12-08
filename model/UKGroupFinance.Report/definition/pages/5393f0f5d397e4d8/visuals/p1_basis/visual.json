@@ -1,24 +1,24 @@
 {
-  "name": "b_badge",
+  "name": "p1_basis",
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "cardVisual",
     "query": {
       "queryState": {
-        "Values": {
+        "Data": {
           "projections": [
             {
-              "queryRef": "Fact Plan.Plan Source and Grain",
+              "queryRef": "Fact Outturn.Outturn (plan basis)",
               "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Fact Plan"
+                      "Entity": "Fact Outturn"
                     }
                   },
-                  "Property": "Plan Source and Grain"
+                  "Property": "Outturn (plan basis)"
                 }
               },
-              "nativeQueryRef": "Plan Source and Grain"
+              "nativeQueryRef": "Outturn (plan basis)"
             }
           ]
         }
@@ -30,10 +30,10 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Fact Plan"
+                    "Entity": "Fact Outturn"
                   }
                 },
-                "Property": "Plan Source and Grain"
+                "Property": "Outturn (plan basis)"
               }
             },
             "direction": "Descending"
@@ -43,10 +43,47 @@
       }
     },
     "objects": {
-      "values": [
+      "value": [
         {
           "properties": {
-            "wordWrap": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "label": [
+        {
+          "properties": {
+            "show": {
               "expr": {
                 "Literal": {
                   "Value": "true"
@@ -56,42 +93,77 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "10D"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'aboveValue'"
+                }
+              }
+            },
+            "textWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
                 }
               }
             }
+          },
+          "selector": {
+            "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Plan-basis DEL'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Fact Outturn.Outturn (plan basis)"
           }
         }
       ],
-      "columnHeaders": [
+      "padding": [
         {
           "properties": {
-            "fontSize": {
+            "paddingSelection": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "paddingUniform": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
                 }
               }
             }
+          },
+          "selector": {
+            "id": "default"
           }
         }
       ]
     },
     "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
-      "general": [
-        {
-          "properties": {
-            "altText": {
-              "expr": {
-                "Literal": {
-                  "Value": "'The plan source and the grain it is published at for 2026-27'"
-                }
-              }
-            }
-          }
-        }
-      ],
       "title": [
         {
           "properties": {
@@ -104,14 +176,27 @@
             }
           }
         }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Outturn of 2025-26 on the basis the plan is published on, DEL, in billions of pounds'"
+                }
+              }
+            }
+          }
+        }
       ]
     }
   },
   "position": {
-    "x": 1064,
-    "y": 364,
-    "width": 192,
-    "height": 92,
+    "x": 160,
+    "y": 312,
+    "width": 128,
+    "height": 64,
     "z": 0,
     "tabOrder": 0
   },
@@ -119,7 +204,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "8a274412905e3137da00",
+        "name": "b635828b76e15a3f44de",
         "field": {
           "Column": {
             "Expression": {
@@ -161,7 +246,7 @@
                     [
                       {
                         "Literal": {
-                          "Value": "'2026-27'"
+                          "Value": "'2025-26'"
                         }
                       }
                     ]

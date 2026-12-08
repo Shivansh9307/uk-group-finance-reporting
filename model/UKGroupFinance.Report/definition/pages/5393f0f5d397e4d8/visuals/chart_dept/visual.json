@@ -61,13 +61,33 @@
       }
     },
     "objects": {
-      "valueAxis": [
+      "labels": [
         {
           "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
                   "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -103,7 +123,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Ten largest departments, 2025-26 (current structure)'"
+                  "Value": "'Ten largest departments, 2025-26 outturn (current structure)'"
                 }
               }
             }
@@ -129,7 +149,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bar chart of the ten departments of the current structure with the largest outturn in 2025-26, in billions of pounds'"
+                  "Value": "'Bar chart of the ten departments of the current structure with the largest outturn in 2025-26, in billions of pounds, largest first'"
                 }
               }
             }
@@ -139,10 +159,10 @@
     }
   },
   "position": {
-    "x": 480,
-    "y": 468,
-    "width": 504,
-    "height": 228,
+    "x": 560,
+    "y": 392,
+    "width": 696,
+    "height": 288,
     "z": 0,
     "tabOrder": 0
   },
@@ -150,7 +170,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "e18bf78eab4045df0d43",
+        "name": "fd4503ae7ba6f606b2da",
         "field": {
           "Column": {
             "Expression": {
@@ -204,7 +224,7 @@
         }
       },
       {
-        "name": "2ae466fb0b2caeb01973",
+        "name": "2a14f45f4ebffdbb2f83",
         "field": {
           "Column": {
             "Expression": {

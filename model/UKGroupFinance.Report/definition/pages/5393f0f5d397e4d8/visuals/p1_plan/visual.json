@@ -1,42 +1,24 @@
 {
-  "name": "chart_budget",
+  "name": "p1_plan",
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "cardVisual",
     "query": {
       "queryState": {
-        "Category": {
+        "Data": {
           "projections": [
             {
-              "queryRef": "Control Budget.Control Budget",
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Control Budget"
-                    }
-                  },
-                  "Property": "Control Budget"
-                }
-              },
-              "nativeQueryRef": "Control Budget"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "queryRef": "Fact Outturn.Outturn",
+              "queryRef": "Fact Plan.Plan",
               "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Fact Outturn"
+                      "Entity": "Fact Plan"
                     }
                   },
-                  "Property": "Outturn"
+                  "Property": "Plan"
                 }
               },
-              "nativeQueryRef": "Outturn"
+              "nativeQueryRef": "Plan"
             }
           ]
         }
@@ -48,10 +30,10 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Fact Outturn"
+                    "Entity": "Fact Plan"
                   }
                 },
-                "Property": "Outturn"
+                "Property": "Plan"
               }
             },
             "direction": "Descending"
@@ -61,7 +43,7 @@
       }
     },
     "objects": {
-      "valueAxis": [
+      "value": [
         {
           "properties": {
             "labelDisplayUnits": {
@@ -70,27 +52,35 @@
                   "Value": "1D"
                 }
               }
-            }
-          }
-        }
-      ],
-      "categoryAxis": [
-        {
-          "properties": {
-            "maxMarginFactor": {
+            },
+            "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "40D"
+                  "Value": "14D"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
                 }
               }
             }
+          },
+          "selector": {
+            "id": "default"
           }
         }
-      ]
-    },
-    "drillFilterOtherVisuals": true,
-    "visualContainerObjects": {
-      "title": [
+      ],
+      "label": [
         {
           "properties": {
             "show": {
@@ -100,17 +90,81 @@
                 }
               }
             },
-            "text": {
+            "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "'DEL, AME and non-budget, 2025-26'"
+                  "Value": "10D"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'aboveValue'"
+                }
+              }
+            },
+            "textWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
                 }
               }
             }
+          },
+          "selector": {
+            "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Plan (DEL)'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Fact Plan.Plan"
           }
         }
       ],
-      "subTitle": [
+      "padding": [
+        {
+          "properties": {
+            "paddingSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "paddingUniform": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
         {
           "properties": {
             "show": {
@@ -129,7 +183,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bar chart of 2025-26 outturn split into departmental expenditure limits, annually managed expenditure and non-budget, in billions of pounds'"
+                  "Value": "'Published plan for 2025-26, DEL, in billions of pounds'"
                 }
               }
             }
@@ -139,10 +193,10 @@
     }
   },
   "position": {
-    "x": 1000,
-    "y": 468,
-    "width": 256,
-    "height": 228,
+    "x": 296,
+    "y": 312,
+    "width": 128,
+    "height": 64,
     "z": 0,
     "tabOrder": 0
   },
@@ -150,7 +204,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "80252049987e5bca0d16",
+        "name": "a6f430df7c6003f3fcb5",
         "field": {
           "Column": {
             "Expression": {
@@ -193,74 +247,6 @@
                       {
                         "Literal": {
                           "Value": "'2025-26'"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "name": "902199aea10f78075baa",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Control Budget"
-              }
-            },
-            "Property": "Control Budget"
-          }
-        },
-        "type": "Categorical",
-        "howCreated": "User",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "d",
-              "Entity": "Control Budget",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "d"
-                          }
-                        },
-                        "Property": "Control Budget"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'DEL'"
-                        }
-                      }
-                    ],
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'AME'"
-                        }
-                      }
-                    ],
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'Non-budget'"
                         }
                       }
                     ]

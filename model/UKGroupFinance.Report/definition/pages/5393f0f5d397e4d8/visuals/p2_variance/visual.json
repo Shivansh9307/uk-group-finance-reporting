@@ -1,5 +1,5 @@
 {
-  "name": "b_phased",
+  "name": "p2_variance",
   "visual": {
     "visualType": "cardVisual",
     "query": {
@@ -7,7 +7,7 @@
         "Data": {
           "projections": [
             {
-              "queryRef": "Fact Plan Phased (derived).Plan (phased)",
+              "queryRef": "Fact Plan Phased (derived).Variance to Phased Plan",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -15,10 +15,10 @@
                       "Entity": "Fact Plan Phased (derived)"
                     }
                   },
-                  "Property": "Plan (phased)"
+                  "Property": "Variance to Phased Plan"
                 }
               },
-              "nativeQueryRef": "Plan (phased)"
+              "nativeQueryRef": "Variance to Phased Plan"
             }
           ]
         }
@@ -33,7 +33,7 @@
                     "Entity": "Fact Plan Phased (derived)"
                   }
                 },
-                "Property": "Plan (phased)"
+                "Property": "Variance to Phased Plan"
               }
             },
             "direction": "Descending"
@@ -72,7 +72,21 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "20D"
+                  "Value": "28D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
                 }
               }
             }
@@ -98,7 +112,21 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Phased plan (derived)'"
+                  "Value": "'Variance to phased plan, 2026-27 to Jun 2026 (DEL)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -111,7 +139,28 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Main Estimate 2026-27, Departmental DEL budgets at Estimates group; phased by me'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -124,7 +173,20 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Derived phased plan for 2026-27 to period 3, in billions of pounds'"
+                  "Value": "'Outturn less the derived phased plan for 2026-27 to June 2026 (period 3), DEL, in billions of pounds; below zero is under plan'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'The phased plan is derived, not published: each month gets the share of the year's plan that the same month had of the previous year's outturn, or one twelfth where there is no positive prior-year outturn (sql/dw/555_plan_phasing_profile.sql).'"
                 }
               }
             }
@@ -134,10 +196,10 @@
     }
   },
   "position": {
-    "x": 232,
-    "y": 364,
-    "width": 192,
-    "height": 92,
+    "x": 440,
+    "y": 184,
+    "width": 400,
+    "height": 128,
     "z": 0,
     "tabOrder": 0
   },
@@ -145,7 +207,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "5383e3b4bd6b04cc3b90",
+        "name": "598078a475e9334a8ba6",
         "field": {
           "Column": {
             "Expression": {
@@ -199,7 +261,7 @@
         }
       },
       {
-        "name": "f5a61901105e09dc7bdc",
+        "name": "f578b366c457895c357b",
         "field": {
           "Column": {
             "Expression": {
@@ -253,7 +315,7 @@
         }
       },
       {
-        "name": "09626cb4b356e48abd9c",
+        "name": "46ad1a978c632b076748",
         "field": {
           "Column": {
             "Expression": {

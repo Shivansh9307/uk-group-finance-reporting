@@ -7,8 +7,8 @@ drill-through, and two small tooltip pages (`model/UKGroupFinance.Report/definit
 How it was made: every page was built with the `pbir` CLI, by the commands in [tools/build_report.sh](../tools/build_report.sh), and
 no report file was edited by hand. A second pass, [tools/finish_report.sh](../tools/finish_report.sh), made the later changes
 the same way: page buttons in place of the page navigator, readable labels, tooltip pages and the theme colours. One theme
-(`ukfr-finance`, an Okabe-Ito based palette with the light colours darkened until they pass a contrast check, Segoe UI, no shadows, square
-borders) carries the formatting; the exceptions are the card and table settings that `pbir` writes on the visual. Amounts show in
+(`ukfr-finance`: a white canvas, no borders or backgrounds behind visuals, no value-axis gridlines, dark and mid grey as the first two
+data colours and an Okabe-Ito based palette behind them, every colour checked for contrast, Segoe UI) carries the formatting; the exceptions are the card and table settings that `pbir` writes on the visual. Amounts show in
 billions or millions through the `Display Unit` calculation group, set by a fixed page filter, and never through a `,,` format
 string. Nothing on a page is a slicer selection, a bookmark or a synced slicer: every fixed state is a page or visual filter with
 its values written in the file.
@@ -63,7 +63,8 @@ its values written in the file.
 **The plan filter.** One report-level filter keeps the plan measures resource DEL excluding depreciation and capital DEL (`Fact Plan[Plan Measure]`; `tools/build_report.sh report_filters`), so every plan figure on a page is DEL, the voted limits. Departmental AME is a forecast and the in-year outturn of AME is a first look, so an AME variance is a different quantity; it is reconciled on the Variance page and left out of the headline. With every measure the first version of the report led with -8.5% in 2025-26; the DEL figure is -1.3% (`docs/reconciliation.md`, section 9).
 
 Each page has the same header: the title, a subtitle that states the basis (unit, nominal or real terms, structure, year), the latest
-release in the model (measure `Latest Release in View`) and a row of eleven page buttons (the page you are on is the grey, bold one). Each plan figure sits beside the plan badge, a table of the
+release in the model (measure `Latest Release in View`) and a row of eleven page buttons in three groups, group finance, NHS providers, and
+workforce and forecasts (the page you are on is the grey, bold one). The header sits on an 8 px grid (`tools/finish_report.sh header_grid`). Each plan figure sits beside the plan badge, a table of the
 measure `Plan Source and Grain`, which names the plan source and the grain it is published at for the year in view (test 785); a plan
 below its grain is BLANK by the model's grain guard, never a coarse plan repeated.
 
@@ -71,20 +72,39 @@ below its grain is BLANK by the model's grain guard, never a coarse plan repeate
 
 ![Executive summary](../screenshots/01_executive_summary.png)
 
-- **Fixed**: page filter `Display Unit` = GBP billions; each visual carries its own financial-year filter.
-- **Row 1**, financial year 2025-26 as the latest release states it: outturn of all budgets (`Outturn`), DEL outturn on the plan's basis,
-  the DEL plan, the variance and the variance % (`Comparison Amount` with the `Scenario Comparison` item Actual, Variance, Variance % fixed on
-  the visual) and outturn in 2025-26 prices (`Outturn (real terms)`): 637.49bn, 645.98bn, -8.50bn and -1.3%. Test 788.
-- **Row 2**, 2026-27 year to date to June 2026 (period 3), against the phased plan: `Outturn (plan basis)`, `Plan (phased)`, `Variance to
-  Phased Plan`, its percentage and `Outturn (real terms)`, with `Time Intelligence` = YTD, period 3. The plan and the phased plan are DEL (159.80bn against 156.63bn, +3.17bn, +2.0%; with AME it was -2.6%). The September 2026 release
-  reports to June 2026, not September, so the year to date stops at period 3 (test 786: periods 3 and 6 give the same outturn). The phased plan
-  is my allocation of the annual plan and is labelled derived on the page and in the measure.
-- **Charts**: outturn by year, nominal and in 2025-26 prices, 2018-19 to 2025-26 (test 789); the ten largest departments of the current
-  structure in 2025-26, a Top N filter (test 790); DEL, AME and non-budget (test 791). The charts show no data labels, so only the cards
-  are in the figures file.
+The screenshot above is the page before the redesign of 2026-12-08. The preview of the redesign is
+[screenshots/executive-summary-2026-12-08-after.png](../screenshots/executive-summary-2026-12-08-after.png) (before:
+`executive-summary-2026-12-08-before.png`); the README screenshot and the figures file are refreshed once the preview is reviewed. The
+redesign follows the design-rule audit in [docs/audits/](audits/).
+
+- **Fixed**: page filter `Display Unit` = GBP billions; each visual carries its own filters.
+- **Message line**: "Plan and variance are DEL only; AME is reconciled on the Variance page". A fixed note for now; a headline sentence
+  from a measure is **designed**, not built.
+- **Three panels**, each a callout card over three small cards (`tools/build_report.sh exec_page`):
+  - **Variance to plan, 2025-26 full year (DEL)**: the variance (`Comparison Amount`, item Variance), under it the variance %,
+    outturn on the plan's basis and the plan: -8.5bn, -1.3%, 637.5bn, 646.0bn (test 788). The subtitle is the measure `Plan Source and Grain`.
+  - **Variance to phased plan, 2026-27 to Jun 2026 (DEL)**: `Variance to Phased Plan`, its percentage, `Outturn (plan basis)` and
+    `Plan (phased)`, with `Time Intelligence` = YTD, period 3: 3.2bn, 2.0%, 159.8bn, 156.6bn (test 788). The September 2026 release reports to June
+    2026, so the year to date stops at period 3 (test 786). The phased plan is my allocation of the annual plan; the subtitle says so and the
+    visual header tooltip gives the method (`sql/dw/555_plan_phasing_profile.sql`). The subtitle is a fixed text here, because under a month
+    filter `Plan Source and Grain` reports that the plan is blank at that grain.
+  - **Outturn, all budgets, 2025-26**: `Outturn`, 1,293.6bn, and the same measure filtered to DEL, AME and non-budget: 671.2bn, 559.9bn,
+    62.6bn (tests 788 and 791). The DEL card here is all of DEL ("DEL (all budgets)"); the DEL in the first two panels is on the plan's
+    basis ("Plan-basis DEL").
+- **One decimal place on the summary.** The cards set a value precision of 1, and Desktop applies it over the format string of the
+  `Display Unit` item, which keeps two places on the other pages (**tested** on the canvas, 2026-12-08). The charts keep two.
+- **Charts**: outturn by year, nominal and in 2025-26 prices, 2018-19 to 2025-26, value axis from zero (test 789); the ten largest
+  departments of the current structure in 2025-26, a Top N filter, labelled bars and no value axis (test 790). A click on a chart filters
+  neither the cards nor the other chart (`pbir pages interactions`).
+- **Removed**: the two cards in 2025-26 prices (real terms belong to the line chart and its tooltip; the year-to-date real-terms figure
+  is an open item for the Forecast page, whose top row has no free place) and the DEL, AME and non-budget bar chart (now the third panel).
+- **Footnote**: the sources (HM Treasury OSCAR II in-year releases, GDP deflators) and what DEL and AME stand for, at 10 points.
 - Departments are not a drill-through button here: a right-click on a bar opens Department detail (**designed**; the Variance page has buttons).
-- **Cards in real terms.** The two cards in 2025-26 prices (outturn of all budgets) sit beside DEL cards, and no measure gives real terms on the plan's basis. I kept them and say what they are in the title: "Real terms, all budgets". In 2025-26 the first of them equals the nominal card beside it (the year is the price year). The alt text says the same.
 - **Tooltip.** Hovering the line chart opens the report-page tooltip `Tooltip outturn by year`: the year under the pointer, its outturn and its outturn in 2025-26 prices, GBP billions (test 789).
+- **Why small cards and not reference labels.** A new card written through `pbir` carries one reference label (a second one is not
+  drawn), and the fields of one card share its filters: the filter Comparison = Variance % switches off the `Display Unit` scaling for every
+  measure in the visual, and the card's Rows role on Control Budget drew one empty header. One card per value gives each its own filter,
+  from measures that exist, so the redesign needed no model change (**tested** on the canvas, 2026-12-08).
 
 ### 2. P&L statement
 
@@ -240,6 +260,7 @@ below its grain is BLANK by the model's grain guard, never a coarse plan repeate
 | Department variance and department phased plan | Spending Review group on the Variance and Group detail pages | the plan grain guard: no plan below the group |
 | One statement matrix | two matrices | 39 rows do not fit at a readable size |
 | Text boxes in a small font | 14 point text boxes | `pbir set` writes a text box's paragraphs as a string; only `pbir add title` and `add subtitle` write valid ones, at 24 and 14 points |
+| A 10 point footnote | the title of an empty shape, at 10 points | a text box keeps its 14 points and a shape's own text was not drawn (executive summary, 2026-12-08) |
 | One visual calculation on a table | dropped | matrix visual calculations do not render (`docs/spikes/pbir_coverage.md`) and no page needed one |
 | Image, map and Q and A visuals | none | out of scope; CI rejects them |
 | Tab order | not set | `pbir` cannot set a tab order |
@@ -248,14 +269,14 @@ below its grain is BLANK by the model's grain guard, never a coarse plan repeate
 
 ## What the validators say
 
-On the 15 pages and 283 visuals, `pbir validate UKGroupFinance.Report --all` (run from `model/`) is valid with 204 advisory warnings and no error: 85 visual-level filters (a card must fix its own year, scenario item or period; a page filter cannot differ between cards on one page), 80 visuals under the recommended size (the cards are 192 x 92 pixels, on purpose, so that six sit in a row; the tooltip cards are 188 x 100), 14 visuals with more than four fields, 13 text boxes under the height floor for their text, 11 pages with more than fifteen visuals and one for the number of pages. The eleven pages with a header have crossed fifteen visuals because of the eleven page buttons on each; CI counts data visuals only and keeps the limit at thirty.
-`pbir bpa run UKGroupFinance.Report -o json` passes: 0 errors, 193 warnings, 125 information findings, 30 rules, 449 objects. There is no missing-alt-text finding: every visual, the buttons and the tooltip cards included, carries alt text. The committed list [evidence/report/pbir_bpa.csv](../evidence/report/pbir_bpa.csv) has the 318 findings. I ignored none, and each kind that remains is there for a reason:
+On the 15 pages and 281 visuals, `pbir validate UKGroupFinance.Report --all` (run from `model/`) is valid with 201 advisory warnings and no error (2026-12-08, after the executive summary redesign): 83 visual-level filters (a card must fix its own year, scenario item or period; a page filter cannot differ between cards on one page), 79 visuals under the recommended size (cards of 192 x 92 pixels on the other pages, the 128 x 64 comparison cards of the executive summary and the 188 x 100 tooltip cards, all on purpose), 14 visuals with more than four fields, 13 text boxes under the height floor for their text, 11 pages with more than fifteen visuals and one for the number of pages. The eleven pages with a header have crossed fifteen visuals because of the eleven page buttons on each; CI counts data visuals only and keeps the limit at thirty.
+`pbir bpa run UKGroupFinance.Report -o json` passes: 0 errors, 190 warnings, 125 information findings, 30 rules, 444 objects. There is no missing-alt-text finding: every visual, the buttons and the tooltip cards included, carries alt text. The committed list [evidence/report/pbir_bpa.csv](../evidence/report/pbir_bpa.csv) has the 315 findings. I ignored none, and each kind that remains is there for a reason:
 
 | Finding | Count | Why it stays |
 |---|---|---|
 | `PBIR_HARDCODED_COLOR` (information) | 125 | the page buttons carry hex values for their fill, text and outline, and four charts on the forecast accuracy page carry one hex colour for each method (the theme's own data colours). The tool can only turn a hex into a theme reference when the colour is in the data palette, and the neutral colours must not be (an eighth series would draw in white). The values are the theme's own neutrals |
-| `PBIR_VISUAL_LEVEL_FILTERS` | 85 | each card fixes its own year, scenario item or period |
-| `PBIR_VISUAL_UNDERSIZED` | 80 | cards of 192 x 92 and 188 x 100 are chosen to fit six in a row and four on a tooltip |
+| `PBIR_VISUAL_LEVEL_FILTERS` | 83 | each card fixes its own year, scenario item or period |
+| `PBIR_VISUAL_UNDERSIZED` | 79 | cards of 192 x 92, 128 x 64 and 188 x 100 are chosen to fit six in a row, three under a callout and four on a tooltip |
 | `PBIR_TOO_MANY_FIELDS` | 14 | the statement matrices and the control tables |
 | `PBIR_TOO_MANY_VISUALS` | 11 | the page buttons count as visuals |
 | `PBIR_TOO_MANY_PAGES` | 1 | fifteen pages, two of them drill-through and two tooltips |

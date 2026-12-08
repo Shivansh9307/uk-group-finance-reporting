@@ -1,5 +1,5 @@
 {
-  "name": "b_basis",
+  "name": "p2_pct",
   "visual": {
     "visualType": "cardVisual",
     "query": {
@@ -7,18 +7,18 @@
         "Data": {
           "projections": [
             {
-              "queryRef": "Fact Outturn.Outturn (plan basis)",
+              "queryRef": "Fact Plan Phased (derived).Variance to Phased Plan %",
               "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Fact Outturn"
+                      "Entity": "Fact Plan Phased (derived)"
                     }
                   },
-                  "Property": "Outturn (plan basis)"
+                  "Property": "Variance to Phased Plan %"
                 }
               },
-              "nativeQueryRef": "Outturn (plan basis)"
+              "nativeQueryRef": "Variance to Phased Plan %"
             }
           ]
         }
@@ -30,10 +30,10 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Fact Outturn"
+                    "Entity": "Fact Plan Phased (derived)"
                   }
                 },
-                "Property": "Outturn (plan basis)"
+                "Property": "Variance to Phased Plan %"
               }
             },
             "direction": "Descending"
@@ -43,22 +43,6 @@
       }
     },
     "objects": {
-      "label": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "default"
-          }
-        }
-      ],
       "value": [
         {
           "properties": {
@@ -72,7 +56,102 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "20D"
+                  "Value": "14D"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "label": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'aboveValue'"
+                }
+              }
+            },
+            "textWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Variance %'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Fact Plan Phased (derived).Variance to Phased Plan %"
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "paddingSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "paddingUniform": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
                 }
               }
             }
@@ -91,26 +170,6 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'On the plan's basis'"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "subTitle": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
                   "Value": "false"
                 }
               }
@@ -124,7 +183,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Outturn on the plan's basis for 2026-27 to period 3, in billions of pounds'"
+                  "Value": "'Variance to the derived phased plan as a percentage, 2026-27 to period 3, DEL'"
                 }
               }
             }
@@ -134,10 +193,10 @@
     }
   },
   "position": {
-    "x": 24,
-    "y": 364,
-    "width": 192,
-    "height": 92,
+    "x": 440,
+    "y": 312,
+    "width": 128,
+    "height": 64,
     "z": 0,
     "tabOrder": 0
   },
@@ -145,7 +204,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "9b17dd74e8f24ea0449d",
+        "name": "389f2f167ba05f0d330b",
         "field": {
           "Column": {
             "Expression": {
@@ -199,7 +258,7 @@
         }
       },
       {
-        "name": "c0d773fc01554c99370c",
+        "name": "9883a42767cddf7b9bcc",
         "field": {
           "Column": {
             "Expression": {
@@ -253,7 +312,7 @@
         }
       },
       {
-        "name": "0f16494c87c4ee4ac597",
+        "name": "2bec43f64003ab11c71c",
         "field": {
           "Column": {
             "Expression": {

@@ -1,5 +1,5 @@
 {
-  "name": "a_basis",
+  "name": "p2_basis",
   "visual": {
     "visualType": "cardVisual",
     "query": {
@@ -7,7 +7,7 @@
         "Data": {
           "projections": [
             {
-              "queryRef": "Fact Outturn.Comparison Amount",
+              "queryRef": "Fact Outturn.Outturn (plan basis)",
               "field": {
                 "Measure": {
                   "Expression": {
@@ -15,10 +15,10 @@
                       "Entity": "Fact Outturn"
                     }
                   },
-                  "Property": "Comparison Amount"
+                  "Property": "Outturn (plan basis)"
                 }
               },
-              "nativeQueryRef": "Comparison Amount"
+              "nativeQueryRef": "Outturn (plan basis)"
             }
           ]
         }
@@ -33,7 +33,7 @@
                     "Entity": "Fact Outturn"
                   }
                 },
-                "Property": "Comparison Amount"
+                "Property": "Outturn (plan basis)"
               }
             },
             "direction": "Descending"
@@ -43,22 +43,6 @@
       }
     },
     "objects": {
-      "label": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "default"
-          }
-        }
-      ],
       "value": [
         {
           "properties": {
@@ -72,7 +56,102 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "20D"
+                  "Value": "14D"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "label": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'aboveValue'"
+                }
+              }
+            },
+            "textWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Plan-basis DEL'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Fact Outturn.Outturn (plan basis)"
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "paddingSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "paddingUniform": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
                 }
               }
             }
@@ -91,26 +170,6 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'DEL on the plan's basis'"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "subTitle": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
                   "Value": "false"
                 }
               }
@@ -124,7 +183,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Outturn of 2025-26 on the basis the plan is published on, in billions of pounds'"
+                  "Value": "'Outturn on the plan's basis for 2026-27 to period 3, DEL, in billions of pounds'"
                 }
               }
             }
@@ -134,10 +193,10 @@
     }
   },
   "position": {
-    "x": 232,
-    "y": 168,
-    "width": 192,
-    "height": 92,
+    "x": 576,
+    "y": 312,
+    "width": 128,
+    "height": 64,
     "z": 0,
     "tabOrder": 0
   },
@@ -145,7 +204,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "4a259e2a3bfeca0bdafa",
+        "name": "e066c1eb6867217eee23",
         "field": {
           "Column": {
             "Expression": {
@@ -187,7 +246,7 @@
                     [
                       {
                         "Literal": {
-                          "Value": "'2025-26'"
+                          "Value": "'2026-27'"
                         }
                       }
                     ]
@@ -199,15 +258,15 @@
         }
       },
       {
-        "name": "3c32ae9b1b8728ecf1aa",
+        "name": "198dc0759001e19f5c46",
         "field": {
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "Scenario Comparison"
+                "Entity": "Fiscal Period"
               }
             },
-            "Property": "Comparison"
+            "Property": "Period Number"
           }
         },
         "type": "Categorical",
@@ -217,7 +276,7 @@
           "From": [
             {
               "Name": "d",
-              "Entity": "Scenario Comparison",
+              "Entity": "Fiscal Period",
               "Type": 0
             }
           ],
@@ -233,7 +292,7 @@
                             "Source": "d"
                           }
                         },
-                        "Property": "Comparison"
+                        "Property": "Period Number"
                       }
                     }
                   ],
@@ -241,7 +300,61 @@
                     [
                       {
                         "Literal": {
-                          "Value": "'Actual'"
+                          "Value": "3L"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "de6527d3e4edf49083cd",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Time Intelligence"
+              }
+            },
+            "Property": "Time Calculation"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "User",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "Time Intelligence",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "d"
+                          }
+                        },
+                        "Property": "Time Calculation"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'YTD'"
                         }
                       }
                     ]
