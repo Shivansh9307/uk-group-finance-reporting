@@ -8,7 +8,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "8fa012f84c04f0cc392f",
+        "name": "efcf506893646f9b174c",
         "field": {
           "Column": {
             "Expression": {
@@ -64,6 +64,11 @@
     ]
   },
   "visualInteractions": [
+    {
+      "source": "chart_year",
+      "target": "latest_release",
+      "type": "NoFilter"
+    },
     {
       "source": "chart_year",
       "target": "p1_variance",
@@ -122,6 +127,11 @@
     {
       "source": "chart_year",
       "target": "p3_nonbudget",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_dept",
+      "target": "latest_release",
       "type": "NoFilter"
     },
     {
@@ -192,16 +202,6 @@
     {
       "source": "chart_dept",
       "target": "chart_year",
-      "type": "NoFilter"
-    },
-    {
-      "source": "chart_year",
-      "target": "latest_release",
-      "type": "NoFilter"
-    },
-    {
-      "source": "chart_dept",
-      "target": "latest_release",
       "type": "NoFilter"
     }
   ]

@@ -60,17 +60,40 @@
                 }
               }
             },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
             "horizontalAlignment": {
               "expr": {
                 "Literal": {
                   "Value": "'left'"
                 }
               }
-            },
-            "labelPrecision": {
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "paddingSelection": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "paddingUniform": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
                 }
               }
             }
@@ -137,29 +160,6 @@
             "metadata": "Fact Plan Phased (derived).Plan (phased)"
           }
         }
-      ],
-      "padding": [
-        {
-          "properties": {
-            "paddingSelection": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Custom'"
-                }
-              }
-            },
-            "paddingUniform": {
-              "expr": {
-                "Literal": {
-                  "Value": "4D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "default"
-          }
-        }
       ]
     },
     "drillFilterOtherVisuals": true,
@@ -204,7 +204,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "7971060ea899ae3889a4",
+        "name": "82ef9a8352f3a16512c0",
         "field": {
           "Column": {
             "Expression": {
@@ -258,7 +258,7 @@
         }
       },
       {
-        "name": "a32a54c426cf944e6b1d",
+        "name": "96347c0f77556aeb2865",
         "field": {
           "Column": {
             "Expression": {
@@ -312,7 +312,7 @@
         }
       },
       {
-        "name": "eb4f656abde065bbec0a",
+        "name": "5795781506f6d77be1d6",
         "field": {
           "Column": {
             "Expression": {

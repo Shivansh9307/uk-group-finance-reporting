@@ -48,7 +48,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sources: HM Treasury OSCAR II in-year releases; GDP deflators, HM Treasury. The phased plan is derived. DEL: departmental expenditure limits; AME: annually managed expenditure.'"
+                  "Value": "'Source: HM Treasury OSCAR II and GDP deflators. Years run April to March; phased plan derived. DEL: departmental expenditure limits; AME: annually managed expenditure.'"
                 }
               }
             },
@@ -79,7 +79,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sources: HM Treasury OSCAR II in-year releases; GDP deflators, HM Treasury. The phased plan is derived. DEL: departmental expenditure limits; AME: annually managed expenditure.'"
+                  "Value": "'Source: HM Treasury OSCAR II and GDP deflators. Years run April to March; phased plan derived. DEL: departmental expenditure limits; AME: annually managed expenditure.'"
                 }
               }
             }

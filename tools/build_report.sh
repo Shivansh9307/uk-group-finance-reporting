@@ -196,7 +196,7 @@ exec_page() {
     q rm "$P/$v.Visual" -f
   done
   header "UK Group Finance: executive summary" \
-    "GBP billions, nominal unless marked 2025-26 prices; departments on the current structure" no
+    "GBP billions, nominal unless marked 2025-26 prices; departments on the current structure; plan is DEL" no
   pf "Display Unit" Unit "$BN"
 
   # the message slot (MSG-02): a neutral note until the headline measure exists
@@ -216,7 +216,7 @@ exec_page() {
 
   # panel 2: the year to date against the derived phased plan (DEL). The plan source is a fixed text: the measure Plan
   # Source and Grain describes the plan of the selection, and under a month filter it says the plan is blank at that grain
-  callout p2_variance "Variance to phased plan, 2026-27 to Jun 2026 (DEL)" 440 \
+  callout p2_variance "Variance to phased plan, YTD to Jun 2026 (DEL)" 440 \
     "Fact Plan Phased (derived).Variance to Phased Plan" \
     "Outturn less the derived phased plan for 2026-27 to June 2026 (period 3), DEL, in billions of pounds; below zero is under plan"
   subtitle p2_variance "Main Estimate 2026-27, Departmental DEL budgets at Estimates group; phased by me"
@@ -275,7 +275,7 @@ exec_page() {
 
   # sources and definitions (TXT-05), at 10 points. A text box keeps the 14 points pbir writes into its text runs and the
   # shape's own text was not drawn, so the footnote is the title of an empty shape (tested 2026-12-08)
-  local foot="Sources: HM Treasury OSCAR II in-year releases; GDP deflators, HM Treasury. The phased plan is derived. DEL: departmental expenditure limits; AME: annually managed expenditure."
+  local foot="Source: HM Treasury OSCAR II and GDP deflators. Years run April to March; phased plan derived. DEL: departmental expenditure limits; AME: annually managed expenditure."
   q add visual shape "$P" -n footnote -x 24 -y 688 -w 1232 -h 24
   q set "$P/footnote.Visual.fill.show" --value false
   q set "$P/footnote.Visual.outline.show" --value false

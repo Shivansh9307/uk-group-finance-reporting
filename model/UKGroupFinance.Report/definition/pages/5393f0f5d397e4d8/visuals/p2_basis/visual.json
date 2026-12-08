@@ -60,17 +60,40 @@
                 }
               }
             },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
             "horizontalAlignment": {
               "expr": {
                 "Literal": {
                   "Value": "'left'"
                 }
               }
-            },
-            "labelPrecision": {
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "paddingSelection": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "paddingUniform": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
                 }
               }
             }
@@ -137,29 +160,6 @@
             "metadata": "Fact Outturn.Outturn (plan basis)"
           }
         }
-      ],
-      "padding": [
-        {
-          "properties": {
-            "paddingSelection": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Custom'"
-                }
-              }
-            },
-            "paddingUniform": {
-              "expr": {
-                "Literal": {
-                  "Value": "4D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "default"
-          }
-        }
       ]
     },
     "drillFilterOtherVisuals": true,
@@ -204,7 +204,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "e066c1eb6867217eee23",
+        "name": "fd6c3f82b7b62b3f9922",
         "field": {
           "Column": {
             "Expression": {
@@ -258,7 +258,7 @@
         }
       },
       {
-        "name": "198dc0759001e19f5c46",
+        "name": "cf4a1b8f82887af6d9f9",
         "field": {
           "Column": {
             "Expression": {
@@ -312,7 +312,7 @@
         }
       },
       {
-        "name": "de6527d3e4edf49083cd",
+        "name": "18cfeb1008d54f5f8475",
         "field": {
           "Column": {
             "Expression": {

@@ -60,17 +60,40 @@
                 }
               }
             },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
             "horizontalAlignment": {
               "expr": {
                 "Literal": {
                   "Value": "'left'"
                 }
               }
-            },
-            "labelPrecision": {
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "paddingSelection": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "paddingUniform": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
                 }
               }
             }
@@ -137,29 +160,6 @@
             "metadata": "Fact Outturn.Comparison Amount"
           }
         }
-      ],
-      "padding": [
-        {
-          "properties": {
-            "paddingSelection": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Custom'"
-                }
-              }
-            },
-            "paddingUniform": {
-              "expr": {
-                "Literal": {
-                  "Value": "4D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "default"
-          }
-        }
       ]
     },
     "drillFilterOtherVisuals": true,
@@ -204,7 +204,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "b183b7485e918188b1eb",
+        "name": "baff87b230053bb803cf",
         "field": {
           "Column": {
             "Expression": {
@@ -258,7 +258,7 @@
         }
       },
       {
-        "name": "7c540d2ed81684cd0514",
+        "name": "7065c0520e1cbb9c5dbe",
         "field": {
           "Column": {
             "Expression": {

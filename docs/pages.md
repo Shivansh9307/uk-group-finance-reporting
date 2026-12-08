@@ -83,7 +83,7 @@ redesign follows the design-rule audit in [docs/audits/](audits/).
 - **Three panels**, each a callout card over three small cards (`tools/build_report.sh exec_page`):
   - **Variance to plan, 2025-26 full year (DEL)**: the variance (`Comparison Amount`, item Variance), under it the variance %,
     outturn on the plan's basis and the plan: -8.5bn, -1.3%, 637.5bn, 646.0bn (test 788). The subtitle is the measure `Plan Source and Grain`.
-  - **Variance to phased plan, 2026-27 to Jun 2026 (DEL)**: `Variance to Phased Plan`, its percentage, `Outturn (plan basis)` and
+  - **Variance to phased plan, YTD to Jun 2026 (DEL)**: `Variance to Phased Plan`, its percentage, `Outturn (plan basis)` and
     `Plan (phased)`, with `Time Intelligence` = YTD, period 3: 3.2bn, 2.0%, 159.8bn, 156.6bn (test 788). The September 2026 release reports to June
     2026, so the year to date stops at period 3 (test 786). The phased plan is my allocation of the annual plan; the subtitle says so and the
     visual header tooltip gives the method (`sql/dw/555_plan_phasing_profile.sql`). The subtitle is a fixed text here, because under a month
@@ -99,7 +99,7 @@ redesign follows the design-rule audit in [docs/audits/](audits/).
   neither the cards, the release card in the header nor the other chart (`pbir pages interactions`).
 - **Removed**: the two cards in 2025-26 prices (real terms belong to the line chart and its tooltip; the year-to-date real-terms figure
   is an open item for the Forecast page, whose top row has no free place) and the DEL, AME and non-budget bar chart (now the third panel).
-- **Footnote**: the sources (HM Treasury OSCAR II in-year releases, GDP deflators) and what DEL and AME stand for, at 10 points.
+- **Footnote**: the sources (HM Treasury OSCAR II in-year releases, GDP deflators) and that financial years run April to March, and what DEL and AME stand for, at 10 points. The subtitle names the plan basis (DEL), the report-level plan filter.
 - Departments are not a drill-through button here: a right-click on a bar opens Department detail (**designed**; the Variance page has buttons).
 - **Tooltip.** Hovering the line chart opens the report-page tooltip `Tooltip outturn by year`: the year under the pointer, its outturn and its outturn in 2025-26 prices, GBP billions (test 789).
 - **Why small cards and not reference labels.** A new card written through `pbir` carries one reference label (a second one is not
