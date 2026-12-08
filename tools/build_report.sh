@@ -261,12 +261,15 @@ exec_page() {
   q add filter "Department (current structure)" Department -v "$P/chart_dept.Visual" --type TopN --n 10 --by-table "Fact Outturn" --by-field "Outturn (current structure)"
   q visuals labels "$P/chart_dept.Visual" --show
   q set "$P/chart_dept.Visual.labels.labelDisplayUnits" --value 1
+  # TXT-01: at most three significant digits in a chart, so whole billions on the bars
+  q set "$P/chart_dept.Visual.labels.labelPrecision" --value 0
   q set "$P/chart_dept.Visual.valueAxis.show" --value false
   q set "$P/chart_dept.Visual.categoryAxis.maxMarginFactor" --value 45
-  # a click on a chart must not change the headline numbers, and the charts do not filter each other (the departments
-  # chart is fixed to 2025-26, so a click on another year would empty it). --disable-from fails on this page (pbir cannot
-  # find the text boxes whose internal name differs from their folder), so the pairs are named
-  q pages interactions "$P" --source chart_year,chart_dept --target p1_variance,p1_pct,p1_basis,p1_plan,p2_variance,p2_pct,p2_basis,p2_phased,p3_outturn,p3_del,p3_ame,p3_nonbudget --type NoFilter
+  # a click on a chart must not change the headline numbers or the release in the header, and the charts do not filter
+  # each other (the departments chart is fixed to 2025-26, so a click on another year would empty it). --disable-from
+  # fails on this page (pbir cannot find the text boxes whose internal name differs from their folder), so the pairs are
+  # named
+  q pages interactions "$P" --source chart_year,chart_dept --target latest_release,p1_variance,p1_pct,p1_basis,p1_plan,p2_variance,p2_pct,p2_basis,p2_phased,p3_outturn,p3_del,p3_ame,p3_nonbudget --type NoFilter
   q pages interactions "$P" --source chart_year --target chart_dept --type NoFilter
   q pages interactions "$P" --source chart_dept --target chart_year --type NoFilter
 

@@ -193,6 +193,16 @@
       "source": "chart_dept",
       "target": "chart_year",
       "type": "NoFilter"
+    },
+    {
+      "source": "chart_year",
+      "target": "latest_release",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_dept",
+      "target": "latest_release",
+      "type": "NoFilter"
     }
   ]
 }

@@ -92,10 +92,11 @@ redesign follows the design-rule audit in [docs/audits/](audits/).
     62.6bn (tests 788 and 791). The DEL card here is all of DEL ("DEL (all budgets)"); the DEL in the first two panels is on the plan's
     basis ("Plan-basis DEL").
 - **One decimal place on the summary.** The cards set a value precision of 1, and Desktop applies it over the format string of the
-  `Display Unit` item, which keeps two places on the other pages (**tested** on the canvas, 2026-12-08). The charts keep two.
+  `Display Unit` item, which keeps two places on the other pages (**tested** on the canvas, 2026-12-08). The department bars are
+  labelled in whole billions the same way (labels precision 0: 324bn to 36bn); the line chart's axis keeps the format string.
 - **Charts**: outturn by year, nominal and in 2025-26 prices, 2018-19 to 2025-26, value axis from zero (test 789); the ten largest
   departments of the current structure in 2025-26, a Top N filter, labelled bars and no value axis (test 790). A click on a chart filters
-  neither the cards nor the other chart (`pbir pages interactions`).
+  neither the cards, the release card in the header nor the other chart (`pbir pages interactions`).
 - **Removed**: the two cards in 2025-26 prices (real terms belong to the line chart and its tooltip; the year-to-date real-terms figure
   is an open item for the Forecast page, whose top row has no free place) and the DEL, AME and non-budget bar chart (now the third panel).
 - **Footnote**: the sources (HM Treasury OSCAR II in-year releases, GDP deflators) and what DEL and AME stand for, at 10 points.
