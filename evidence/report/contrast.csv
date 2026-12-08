@@ -10,11 +10,11 @@ text,neutral,#5F6673,#F3F4F6,5.25,4.5,pass
 text,hyperlink,#0072B2,#FFFFFF,5.19,4.5,pass
 text,hyperlink,#0072B2,#F3F4F6,4.71,4.5,pass
 text,text box grey (written by pbir),#666666,#F3F4F6,5.22,4.5,pass
-mark,dataColors[0],#0072B2,#FFFFFF,5.19,3.0,pass
-mark,dataColors[1],#B37400,#FFFFFF,3.88,3.0,pass
-mark,dataColors[2],#8E5EA2,#FFFFFF,4.91,3.0,pass
-mark,dataColors[3],#009E73,#FFFFFF,3.42,3.0,pass
-mark,dataColors[4],#D55E00,#FFFFFF,3.87,3.0,pass
+mark,dataColors[0],#404040,#FFFFFF,10.37,3.0,pass
+mark,dataColors[1],#8C8C8C,#FFFFFF,3.36,3.0,pass
+mark,dataColors[2],#0072B2,#FFFFFF,5.19,3.0,pass
+mark,dataColors[3],#B37400,#FFFFFF,3.88,3.0,pass
+mark,dataColors[4],#009E73,#FFFFFF,3.42,3.0,pass
 mark,dataColors[5],#CC79A7,#FFFFFF,3.06,3.0,pass
 mark,dataColors[6],#8C7B00,#FFFFFF,4.24,3.0,pass
 mark,dataColors[7],#555555,#FFFFFF,7.46,3.0,pass

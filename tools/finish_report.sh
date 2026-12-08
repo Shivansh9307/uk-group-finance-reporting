@@ -30,6 +30,26 @@ theme() {
   q theme set-formatting "$R" "waterfallChart.*.sentimentColors.totalFill" --json '{"solid":{"color":"#8E5EA2"}}'
   # a button has no padding, so that its label fits a 32 point button
   for side in top bottom left right; do q theme set-formatting "$R" "actionButton.*.padding.$side" --value 0; done
+  theme_redesign
+}
+
+# theme_redesign: the changes from the design-rule audit of 2026-12-07 (docs/audits/), on every page.
+# LAY-02: a white canvas and no border or background behind any visual. The new card draws three frames: the container
+# border (the wildcard entry), its own `border` object and the `outline` round each callout (both cardVisual entries). The
+# `outline` one was found by turning it off on one card and comparing captures (2026-12-08).
+# CHT-04: no value-axis gridlines. Data labels and legends are set per visual, not here: on in the theme they would label
+# every point of the monthly lines and hide the series names of the multi-series charts on other pages.
+# COL-01, VAR-01: the first two data colours are the actual (#404040, 10.37:1 on white) and the prior year or second
+# series (#8C8C8C, 3.36:1); the colour-blind-safe hues stay behind them for the multi-series charts on other pages.
+theme_redesign() {
+  q theme set-colors "$R" --data-colors '["#404040","#8C8C8C","#0072B2","#B37400","#009E73","#CC79A7","#8C7B00","#555555"]'
+  q theme set-formatting "$R" "page.*.background.color" --json '{"solid":{"color":"#FFFFFF"}}'
+  q theme set-formatting "$R" "page.*.outspace.color" --json '{"solid":{"color":"#FFFFFF"}}'
+  q theme set-formatting "$R" "*.*.border.show" --value false
+  q theme set-formatting "$R" "*.*.background.show" --value false
+  q theme set-formatting "$R" "cardVisual.*.border.show" --value false
+  q theme set-formatting "$R" "cardVisual.*.outline.show" --value false
+  q theme set-formatting "$R" "*.*.valueAxis.gridlineShow" --value false
 }
 
 # ------------------------------------------------------------------------------------------------------------- nav
@@ -260,6 +280,7 @@ forecast_colours() {
 case "${1:-}" in
   forecast_colours) forecast_colours ;;
   theme) theme ;;
+  theme_redesign) theme_redesign ;;
   nav) nav ;;
   exec_labels) exec_labels ;;
   variance_finish) variance_finish ;;
