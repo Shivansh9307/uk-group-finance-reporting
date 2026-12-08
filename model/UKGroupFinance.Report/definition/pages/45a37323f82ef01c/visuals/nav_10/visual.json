@@ -1,5 +1,5 @@
 {
-  "name": "e580f85e97e6d4b1",
+  "name": "8ecc46e911b2943d",
   "visual": {
     "visualType": "actionButton",
     "query": {
@@ -48,17 +48,6 @@
                 }
               }
             },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1F2937'"
-                    }
-                  }
-                }
-              }
-            },
             "bold": {
               "expr": {
                 "Literal": {
@@ -86,6 +75,13 @@
         },
         {
           "properties": {
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
             "fillColor": {
               "solid": {
                 "color": {
@@ -171,19 +167,6 @@
           }
         }
       ],
-      "general": [
-        {
-          "properties": {
-            "altText": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Forecast accuracy: this page'"
-                }
-              }
-            }
-          }
-        }
-      ],
       "title": [
         {
           "properties": {
@@ -196,13 +179,26 @@
             }
           }
         }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Forecast accuracy: this page'"
+                }
+              }
+            }
+          }
+        }
       ]
     }
   },
   "position": {
-    "x": 1032,
-    "y": 93,
-    "width": 108,
+    "x": 1056,
+    "y": 96,
+    "width": 96,
     "height": 32,
     "z": 0,
     "tabOrder": 0

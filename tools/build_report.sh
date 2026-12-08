@@ -33,11 +33,12 @@ header() {
   q add subtitle "$P" "$2" --width 1020
   q visuals rename "$P/Title.Visual" --to page_title -f
   q visuals rename "$P/Subtitle.Visual" --to page_subtitle -f
-  q visuals position "$P/page_title.Visual" --x 24 --y 0 --width 780 --height 52
-  q visuals position "$P/page_subtitle.Visual" --x 24 --y 52 --width 1020 --height 38
+  # on the 8 px grid (LAY-01); tools/finish_report.sh header_grid moved the pages built before this to the same places
+  q visuals position "$P/page_title.Visual" --x 24 --y 0 --width 776 --height 48
+  q visuals position "$P/page_subtitle.Visual" --x 24 --y 48 --width 1016 --height 40
   q visuals general "$P/page_title.Visual" --altText "Page title: $1"
   q visuals general "$P/page_subtitle.Visual" --altText "Page basis: $2"
-  card latest_release "Latest release" 1064 8 192 76 "Fact Outturn.Latest Release in View" \
+  card latest_release "Latest release" 1064 8 192 80 "Fact Outturn.Latest Release in View" \
     "The month of the latest OSCAR in-year release loaded into the model" 16
   if [ "${3:-nav}" != "no" ]; then
     q add visual pageNavigator "$P" -n page_nav -x 24 -y 92 -w 1232 -h 36

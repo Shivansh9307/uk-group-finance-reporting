@@ -1,5 +1,5 @@
 {
-  "name": "2ca766b3f5229943",
+  "name": "c4b1018ac671ec46",
   "visual": {
     "visualType": "actionButton",
     "query": {
@@ -48,14 +48,10 @@
                 }
               }
             },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1F2937'"
-                    }
-                  }
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -79,6 +75,13 @@
         },
         {
           "properties": {
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
             "fillColor": {
               "solid": {
                 "color": {
@@ -164,19 +167,6 @@
           }
         }
       ],
-      "general": [
-        {
-          "properties": {
-            "altText": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Go to the page NHS cash flow'"
-                }
-              }
-            }
-          }
-        }
-      ],
       "title": [
         {
           "properties": {
@@ -189,13 +179,26 @@
             }
           }
         }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Go to the page NHS cash flow'"
+                }
+              }
+            }
+          }
+        }
       ]
     }
   },
   "position": {
     "x": 696,
-    "y": 93,
-    "width": 108,
+    "y": 96,
+    "width": 96,
     "height": 32,
     "z": 0,
     "tabOrder": 0

@@ -1,5 +1,5 @@
 {
-  "name": "ccc8741fea669b63",
+  "name": "adde10d41fe79532",
   "visual": {
     "visualType": "actionButton",
     "query": {
@@ -48,17 +48,6 @@
                 }
               }
             },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1F2937'"
-                    }
-                  }
-                }
-              }
-            },
             "bold": {
               "expr": {
                 "Literal": {
@@ -86,6 +75,13 @@
         },
         {
           "properties": {
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
             "fillColor": {
               "solid": {
                 "color": {
@@ -171,19 +167,6 @@
           }
         }
       ],
-      "general": [
-        {
-          "properties": {
-            "altText": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Go to the page Executive summary'"
-                }
-              }
-            }
-          }
-        }
-      ],
       "title": [
         {
           "properties": {
@@ -196,13 +179,26 @@
             }
           }
         }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Go to the page Executive summary'"
+                }
+              }
+            }
+          }
+        }
       ]
     }
   },
   "position": {
     "x": 24,
-    "y": 93,
-    "width": 108,
+    "y": 96,
+    "width": 96,
     "height": 32,
     "z": 0,
     "tabOrder": 0

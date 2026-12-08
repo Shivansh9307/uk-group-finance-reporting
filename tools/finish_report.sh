@@ -76,14 +76,27 @@ nav_style() {
   fi
 }
 
+# nav_x I: the left edge of button I (1 to 11). Three groups by subject (LAY-04, grouped after the 2026-12-07 audit):
+# group finance (Summary to Controls), NHS providers (three pages), workforce and forecasts (three pages). Buttons are
+# 96 wide, 8 apart within a group and 56 apart between groups, so every edge falls on the 8 px grid (LAY-01) and the row
+# runs from 24 to 1256. The header has no free row for group labels; the gaps carry the grouping.
+nav_x() {
+  local i="$1"
+  if [ "$i" -le 5 ]; then echo $((24 + (i - 1) * 104))
+  elif [ "$i" -le 8 ]; then echo $((592 + (i - 6) * 104))
+  else echo $((952 + (i - 9) * 104)); fi
+}
+
 # nav_build PAGE: the eleven buttons built from nothing, all plain (done once, on the executive summary)
 nav_build() {
   local page="$1" P="$R/$1.Page" i=0 entry target label name x
   pbir -q rm "$P/page_nav.Visual" -f >/dev/null 2>&1
+  for i in 1 2 3 4 5 6 7 8 9 10 11; do pbir -q rm "$P/$(printf 'nav_%02d' "$i").Visual" -f >/dev/null 2>&1; done
+  i=0
   for entry in "${NAV_PAGES[@]}"; do
     target="${entry%%|*}"; label="${entry##*|}"
-    i=$((i + 1)); name=$(printf 'nav_%02d' "$i"); x=$((24 + (i - 1) * 112))
-    q add visual actionButton "$P" -n "$name" -x "$x" -y 93 -w 108 -h 32
+    i=$((i + 1)); name=$(printf 'nav_%02d' "$i"); x=$(nav_x "$i")
+    q add visual actionButton "$P" -n "$name" -x "$x" -y 96 -w 96 -h 32
     q visuals action "$P/$name.Visual" --type PageNavigation --target "$target"
     q set "$P/$name.Visual.text.show" --value true
     q set "$P/$name.Visual.text.text" --value "$label"
@@ -116,6 +129,29 @@ nav_mark() {
   for entry in "${NAV_PAGES[@]}"; do
     i=$((i + 1))
     [ "${entry%%|*}" = "$1" ] && nav_style "$1" "$i" current
+  done
+}
+
+# header_grid: the header of every page with one on the 8 px grid (LAY-01, LAY-03): title 24,0 776x48, basis line
+# 24,48 1016x40, latest release card 1064,8 192x80, and on the drill-through pages the Back button 24,96 120x32 in the row
+# the page buttons take elsewhere. The title and basis text boxes have different names on each page, so they are found by
+# their position (y 0 and y 52 in the first build).
+header_grid() {
+  local entry page P v pos y t
+  for page in "${NAV_PAGES[@]%%|*}" "Department detail" "Group detail"; do
+    P="$R/$page.Page"
+    q visuals position "$P/latest_release.Visual" --x 1064 --y 8 --width 192 --height 80
+    # jq on Windows ends its lines with CR, which would stay on the names: strip it
+    for v in $(pbir -q --output-format json ls "$P" 2>/dev/null | jq -r '.visuals[] | select(.type=="textbox") | .id' | tr -d '\r'); do
+      pos=$(pbir -q visuals json "$P/$v.Visual" 2>/dev/null | jq -r '"\(.position.y) \(.position.x)"' | tr -d '\r')
+      y="${pos%% *}"
+      case "$y" in
+        0) q visuals position "$P/$v.Visual" --x 24 --y 0 --width 776 --height 48 ;;
+        52|48) q visuals position "$P/$v.Visual" --x 24 --y 48 --width 1016 --height 40 ;;
+      esac
+    done
+    t=$(pbir -q --output-format json ls "$P" 2>/dev/null | jq -r '.visuals[] | select(.id=="btn_back") | .id' | tr -d '\r')
+    [ -n "$t" ] && q visuals position "$P/btn_back.Visual" --x 24 --y 96 --width 120 --height 32
   done
 }
 
@@ -197,7 +233,7 @@ tooltip_fix() {
 }
 # nav_ids: a page-navigation or drill-through button refers to a page by its name (the folder id), not by its display name.
 # `pbir visuals action --target` writes whatever it is given, and it accepts the id, so every button is set again with the id.
-page_id() { pbir pages json "$R/$1.Page" 2>/dev/null | jq -r .name; }
+page_id() { pbir pages json "$R/$1.Page" 2>/dev/null | jq -r .name | tr -d '\r'; }
 nav_ids() {
   local entry page i target tid
   for entry in "${NAV_PAGES[@]}"; do
@@ -212,7 +248,7 @@ nav_ids() {
 }
 tooltip_link() { # PAGE VISUAL TOOLTIP_PAGE
   local id
-  id=$(pbir pages json "$R/$3.Page" 2>/dev/null | jq -r .name)
+  id=$(pbir pages json "$R/$3.Page" 2>/dev/null | jq -r .name | tr -d '\r')
   q visuals tooltip "$R/$1.Page/$2.Visual" --type Canvas
   q set "$R/$1.Page/$2.Visual.visualTooltip.section" --value "$id"
 }
@@ -282,6 +318,7 @@ case "${1:-}" in
   theme) theme ;;
   theme_redesign) theme_redesign ;;
   nav) nav ;;
+  header_grid) header_grid ;;
   exec_labels) exec_labels ;;
   variance_finish) variance_finish ;;
   nhs_finish) nhs_finish ;;
