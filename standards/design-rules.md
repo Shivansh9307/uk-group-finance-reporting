@@ -195,7 +195,7 @@ Colour 4, Text and numbers 5, Accessibility 6, Interactivity 4, Governance and m
 - **Why it matters**: six headline figures can be taken in at once. Ten become a list. Supporting values are read only
   after their callout, so they add context without competing with it.
 - **How to build**: the new card for the callout, with its supporting values as single-value cards under it (one
-  reference label per card can be written through `pbir`, tested 2026-12-08), all grouped as one panel.
+  reference label per card can be written through `pbir`, tested 2026-12-08), placed as one panel by position. Not as a Selection-pane group: `pbir validate` reads a group member's offset as a page position and reports overlaps that are not on the canvas (tested 2026-12-10, `docs/spikes/pbir_group_offsets.md`).
 - **Change**: visual-only.
 - **Check**: pass if the top row holds six or fewer callouts, no callout has more than three supporting values, no set
   of values adds up to another value in the row, and the row holds no slicer, chart or text other than the cards and
