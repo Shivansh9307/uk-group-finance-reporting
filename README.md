@@ -144,3 +144,4 @@ hold-out; all three are named with their evidence in [docs/limitations.md](docs/
 
 All source data is public sector information under the Open Government Licence v3.0; sources and attribution are in [DATA_LICENCES.md](DATA_LICENCES.md).
 The code is released under the MIT licence; see [LICENSE](LICENSE).
+My design standard, [standards/design-rules.md](standards/design-rules.md), and the IBCS notes it builds on, [standards/ibcs.md](standards/ibcs.md), adapt the IBCS Standards and are under CC BY-SA 4.0, not MIT.

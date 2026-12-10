@@ -6,7 +6,7 @@
 - **Commit audited**: `6e64328` on `feature/exec-summary-redesign` (the report and model files had no uncommitted changes)
 - **Rules**: `standards/design-rules.md`, 57 rules
 - **Before**: [executive-summary-2026-12-07.md](executive-summary-2026-12-07.md), commit `59e789d`
-- **Stakeholder file review date**: 2027-06-01 (`standards/stakeholders.md`, assumed personas; the file is local and not committed)
+- **Stakeholder file review date**: 2027-06-01 (`standards/stakeholders.md`, assumed personas)
 - **Previews**: [before](../../screenshots/executive-summary-2026-12-08-before.png), [after](../../screenshots/executive-summary-2026-12-08-after.png)
 
 How I checked: the same way as the first audit (each rule's check line against the page's PBIR files read only, the theme, the
@@ -72,7 +72,7 @@ report only: no measure, format string, calculation item or table was added or c
 | GOV-02 Headline figures match the tested baseline | pass | Tests 788 to 791 run with `tools/run_dax.ps1 -Filter "*_exec_*"` before the first edit and after each of the five report commits: all four CSVs byte-identical every time. Each figure on the canvas ties to them (for example -8.5bn to -8,496,888.2 thousand, 671.2bn to 671,195,851.3 thousand). | visual-only |
 | GOV-03 Pass the stress test and the filter check | not verified | The stress test needs the status measures (B1, B2); not run. | visual-only |
 | GOV-04 Validators pass and the audit is recorded | pass | `pbir validate --qa`: valid, 0 errors (201 warnings); `pbir bpa run`: passed, 0 errors (190 warnings, 125 information); this file is the audit. | visual-only |
-| GOV-05 An owner and a review date | pass | `standards/stakeholders.md` names the owner and the review date 2027-06-01. The file is local; whether to commit it is open. | visual-only |
+| GOV-05 An owner and a review date | pass | `standards/stakeholders.md` names the owner and the review date 2027-06-01. | visual-only |
 
 ## Summary
 
