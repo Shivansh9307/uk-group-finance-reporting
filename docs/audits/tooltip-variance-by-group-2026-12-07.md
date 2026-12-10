@@ -1,5 +1,7 @@
 # Design-rule audit: Tooltip variance by group
 
+Out of date: predates the 12-08 to 12-10 redesign and rule changes; superseded by the page-tier audit.
+
 - **Page**: Tooltip variance by group (`8cfb5c06b05c7721`, Tooltip, 400x300)
 - **Report**: `model/UKGroupFinance.Report`
 - **Date**: 2026-12-07

@@ -3,11 +3,11 @@
 - **Page**: Executive summary (`5393f0f5d397e4d8`, report page, 1280x720)
 - **Report**: `model/UKGroupFinance.Report`
 - **Date**: 2026-12-10
-- **Commit audited**: `538d6dc` on `feature/exec-summary-redesign` (the report and model files had no uncommitted changes)
+- **Commit audited**: the chart commit of [PR #45](https://github.com/Shivansh9307/uk-group-finance-reporting/pull/45), before its audit commit (the report and model files had no uncommitted changes)
 - **Rules**: `standards/design-rules.md`, 57 rules, as amended on 2026-12-10 (LAY-02, KPI-01, KPI-03 and TXT-01; conflict log
   C15 to C17)
 - **Earlier audits**: [executive-summary-2026-12-07.md](executive-summary-2026-12-07.md) (before the redesign, commit `59e789d`) and
-  the after-redesign audit of 2026-12-08 (commit `6e64328`), which this file replaces
+  the after-redesign audit of 2026-12-08 (in [PR #45](https://github.com/Shivansh9307/uk-group-finance-reporting/pull/45)), which this file replaces
 - **Stakeholder file review date**: 2027-06-01 (`standards/stakeholders.md`, assumed personas)
 - **Previews**: [before](../../screenshots/executive-summary-2026-12-08-before.png), [after](../../screenshots/executive-summary-2026-12-10-after.png)
 
@@ -27,9 +27,9 @@ the page the rule applies to). Every fail names what it waits for; the model ite
 | MSG-04 General to specific, on one screen | pass | Lowest edge 712 of 720, no scrolling. Order: header, the band kept for the message, three panels (y 184), two charts (y 392), footnote. | visual-only |
 | MSG-05 Highlight the item the message names | fail | No message and no flag measure, so nothing is highlighted; #1F5FBF stays free in the theme. Blocked by B15 and B7. | model/DAX |
 | LAY-01 Lay the page on a module grid | pass | 0 of 32 visuals off the 8 px grid. Rows share top edge and height: headings 400x72 at y 184, callouts 400x56 at y 256, small cards 128x56 at y 320, charts at y 392. `pbir validate --qa`: no overlap. On the capture the heading, callout and small-card text of each panel start within 4 px of each other, and the three callout values start within 2 px in height. | visual-only |
-| LAY-02 Group by space, not by decoration | pass | Canvas #FFFFFF; borders, backgrounds and card outlines off in the theme; the panel headings are shapes with fill and outline off. The page buttons are controls and keep a 1 px outline #767676 from the theme's button style: 4.54:1 against the page and 3.22:1 against the current-page fill #D9D9D9 (`tools/check_contrast.py`, `evidence/report/contrast.csv`). No image visual. | visual-only |
+| LAY-02 Group by space, not by decoration | pass | Canvas #FFFFFF; borders, backgrounds and card outlines off in the theme; the panel headings are shapes with fill and outline off. The page buttons are controls and keep a 1 px outline #767676 from the theme's button style: 4.54:1 against the page and 3.22:1 against the current-page fill #D9D9D9 (`tools/check_contrast.py`, `evidence/report/contrast.csv`). No image visual. Later on 2026-12-10: the outline was withdrawn with C15; the buttons are text-only and LAY-02 has no exemption (still pass: no border, fill or outline on any button). | visual-only |
 | LAY-03 The same header on every page | pass | Title, basis line and `latest_release` (measure `Latest Release in View`) at the same positions on all 13 pages with a header (`tools/finish_report.sh header_grid`). | visual-only |
-| LAY-04 Navigation in a fixed place, usable by everyone | pass | 11 buttons 96x32 at y 96 in three groups, identical on the 11 main pages; the current page is bold as well as filled. | visual-only |
+| LAY-04 Navigation in a fixed place, usable by everyone | pass | 11 buttons 96x32 at y 96 in three groups, identical on the 11 main pages; the current page is bold as well as filled. Later on 2026-12-10: the current page is marked by a 3 px bar in #404040 under its button (10.37:1 against the page), not by bold or fill; still pass. | visual-only |
 | LAY-05 Hide the filter pane and state the fixed basis | pass | Page filter `Display Unit` = GBP billions and the report filter on plan measures (DEL) are both stated in the subtitle; the visual-level periods are in the panel headings. | visual-only |
 | KPI-01 No more than six callouts, in the top row only | fail | Three callouts, three supporting values each, nothing else in the row: those clauses pass. The breakdown clause fails: in panel 3 DEL (all budgets), AME and non-budget add up to the callout (671bn + 560bn + 63bn = 1,294bn, test 791). Blocked by B16. | model/DAX |
 | KPI-02 Every card carries its comparison | fail | Panels 1 and 2 show actual, plan, variance and variance %. Panel 3 (`Outturn`, all budgets) has no reference. Blocked by B16 (prior year). | model/DAX |
@@ -54,10 +54,10 @@ the page the rule applies to). Every fail names what it waits for; the model ite
 | VAR-05 Relative variances as pins, with a guard | fail | No opposite-sign guard on the percentage measures. Not in the approved list; explained, not fixed here. | model/DAX |
 | VAR-06 A tolerance band: favourable, on plan, adverse | fail | The band is written down (±0.5%, `standards/stakeholders.md`) but not built. Blocked by B1 and B2. | model/DAX |
 | VAR-07 Period notation in words | fail | Panel headings and chart titles name their periods; the small cards have no title of their own. Blocked by B4. | model/DAX |
-| COL-01 Grey for data; colour only for meaning | pass | Both charts in #404040 from the theme; the only other fill is the current-page button, a theme grey (#404040 mixed 80% to white). | visual-only |
+| COL-01 Grey for data; colour only for meaning | pass | Both charts in #404040 from the theme; the only other fill is the current-page button, a theme grey (#404040 mixed 80% to white). Later on 2026-12-10: no button fill; the current-page bar is #404040 from the theme. | visual-only |
 | COL-02 A sentiment palette that works without hue | n/a | No sentiment colour on the page yet. | visual-only |
 | COL-03 Contrast for text and graphics | pass | `tools/check_contrast.py`: 30 pairs, 0 fail, including the three button pairs. | visual-only |
-| COL-04 One theme, one colour per meaning | pass | `pbir bpa run`: no PBIR_HARDCODED_COLOR finding on this page (the four in the report are on the Forecast page, from before this work). The button outline is in the theme; the current-page fill is a theme colour reference. | visual-only |
+| COL-04 One theme, one colour per meaning | pass | `pbir bpa run`: no PBIR_HARDCODED_COLOR finding on this page (the four in the report are on the Forecast page, from before this work). The button outline is in the theme; the current-page fill is a theme colour reference. Later on 2026-12-10: no outline or fill on the buttons; the bar's colour is a theme colour reference; BPA still shows no hard-coded colour on this page. | visual-only |
 | TXT-01 Short numbers that survive filtering | pass | Card values at most four significant digits (646.0bn, 1,294bn); chart labels three, except 1,138bn to 1,496bn, which keep the page's one unit (billions) with a fourth digit, as the amended rule allows. Every value carries its unit; no figure reads 0.0. | visual-only |
 | TXT-02 One glossary, one format each | pass | DEL and AME defined in the footnote; one format family (`Format.ForUnit` through `Display Unit`). | model/DAX |
 | TXT-03 No redundant words | pass | No "Sum of" or similar; every label is renamed. | visual-only |
@@ -133,7 +133,7 @@ no status is shown) from pass to fail, and ACC-04 from pass to not verified (too
 
 ## Page load
 
-**Tested**, 2026-12-10, at `bbcac7c`, in Power BI Desktop (Store build 2.159) on this machine. I opened the project, refreshed the
+**Tested**, 2026-12-10, on the final report of [PR #45](https://github.com/Shivansh9307/uk-group-finance-reporting/pull/45), in Power BI Desktop (Store build 2.159) on this machine. I opened the project, refreshed the
 data (`tools/run_dax.ps1 -Refresh`), opened the page and ran Performance analyzer three times: Start recording, Refresh visuals,
 Export, then Clear and Refresh visuals again for runs 2 and 3. Run 1 was the first after the data refresh, so the engine cache was
 cold; runs 2 and 3 were warm. Page load is the time from the first visual starting to the last one finishing. Per-visual times:
@@ -174,4 +174,6 @@ shown as options and a mock-up first. B14 was removed.
   `pbir validate --qa` then compares member offsets with page positions and reports overlaps. I removed the groups (draft bug
   report: [docs/spikes/pbir_group_offsets.md](../spikes/pbir_group_offsets.md)).
 - **Button colours in the theme.** A theme entry for buttons applies only under the state id `default`; a flat entry was ignored.
-  The current-page fill is a theme colour reference set per button, which `pbir bpa` does not count as hard-coded.
+  The current-page fill is a theme colour reference set per button, which `pbir bpa` does not count as hard-coded. Later the
+  same day a theme entry turning the button outline off was not applied on the canvas; the switch is set on each button.
+- **Thin shapes.** An 8 px shape draws nothing with the container's default padding; with the padding at 0 a line shape draws.

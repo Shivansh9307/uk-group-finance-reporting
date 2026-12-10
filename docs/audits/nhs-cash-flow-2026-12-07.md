@@ -1,5 +1,7 @@
 # Design-rule audit: NHS cash flow
 
+Out of date: predates the 12-08 to 12-10 redesign and rule changes; superseded by the page-tier audit.
+
 - **Page**: NHS cash flow (`60ecee741a08e695`, report page, 1280x720)
 - **Report**: `model/UKGroupFinance.Report`
 - **Date**: 2026-12-07

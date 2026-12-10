@@ -1,5 +1,7 @@
 # Design-rule audit: Department detail
 
+Out of date: predates the 12-08 to 12-10 redesign and rule changes; superseded by the page-tier audit.
+
 - **Page**: Department detail (`903ab65741505a37`, Drillthrough, 1280x720)
 - **Report**: `model/UKGroupFinance.Report`
 - **Date**: 2026-12-07
