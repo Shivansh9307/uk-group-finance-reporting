@@ -75,29 +75,24 @@ def theme_colour(theme: dict, expr: dict) -> str:
 
 
 def nav_pairs(theme: dict) -> list[tuple[str, str, str, str, float]]:
-    """The page buttons (LAY-02, WCAG 1.4.11): the outline from the theme's button style against the page and against the
-    current-page fill, which is read from the executive summary's first button; and the button text on that fill."""
-    outline = next(
-        e["lineColor"]["solid"]["color"]
-        for e in theme["visualStyles"]["actionButton"]["*"]["outline"]
-        if e.get("$id") == "default"
-    )
+    """The page buttons (LAY-04, COL-03): text-only buttons, so their text against the page (4.5:1), and the current-page
+    bar under the button against the page (3:1, WCAG 1.4.11). The bar's colour is read from every page's `nav_bar`, so a
+    page whose bar differs is caught."""
     page = theme["visualStyles"]["page"]["*"]["background"][0]["color"]["solid"]["color"]
-    fill = None
+    out = [("text", "button text (secondLevelElements) on the page", theme["secondLevelElements"], page, 4.5)]
+    bars: dict[str, list[str]] = {}
     for f in sorted(PAGES.glob("*/page.json")):
-        if json.loads(f.read_text(encoding="utf-8")).get("displayName") != "Executive summary":
+        bar = f.parent / "visuals" / "nav_bar" / "visual.json"
+        if not bar.exists():
             continue
-        objects = json.loads((f.parent / "visuals" / "nav_01" / "visual.json").read_text(encoding="utf-8"))["visual"]["objects"]
-        for entry in objects["fill"]:
-            colour = entry["properties"].get("fillColor")
-            if colour:
-                fill = theme_colour(theme, colour["solid"]["color"]["expr"])
-    assert fill, "no current-page fill on the executive summary's first button"
-    return [
-        ("control", "button outline against the page", outline, page, 3.0),
-        ("control", "button outline against the current-page fill", outline, fill, 3.0),
-        ("text", "button text (secondLevelElements) on the current-page fill", theme["secondLevelElements"], fill, 4.5),
-    ]
+        objects = json.loads(bar.read_text(encoding="utf-8"))["visual"]["objects"]
+        colour = next(e["properties"]["lineColor"] for e in objects["outline"] if "lineColor" in e["properties"])
+        hexc = theme_colour(theme, colour["solid"]["color"]["expr"])
+        bars.setdefault(hexc, []).append(json.loads(f.read_text(encoding="utf-8"))["displayName"])
+    assert bars, "no current-page bar (nav_bar) on any page"
+    for hexc, names in sorted(bars.items()):
+        out.append(("mark", f"current-page bar against the page ({len(names)} pages)", hexc, page, 3.0))
+    return out
 
 
 def series_pairs(white: str) -> list[tuple[str, str, str, str, float]]:

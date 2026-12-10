@@ -50,13 +50,12 @@ theme_redesign() {
   q theme set-formatting "$R" "cardVisual.*.border.show" --value false
   q theme set-formatting "$R" "cardVisual.*.outline.show" --value false
   q theme set-formatting "$R" "*.*.valueAxis.gridlineShow" --value false
-  # LAY-02 and COL-04 (review of 2026-12-10): a button keeps an outline, so it reads as a control, in #767676 (4.54:1 on
-  # white, 3.22:1 on the current-page fill; WCAG 1.4.11), set once here and not as a hex value per button. Desktop applies
-  # a button entry only under the state id "default" (a flat entry was ignored, and so was a "disabled" fill), seen on the
-  # canvas 2026-12-10
-  q theme set-formatting "$R" "actionButton.default.outline.show" --value true
-  q theme set-formatting "$R" "actionButton.default.outline.weight" --value 1
-  q theme set-formatting "$R" "actionButton.default.outline.lineColor" --json '{"solid":{"color":"#767676"}}'
+  # LAY-02 and LAY-04: the page buttons are text-only, with no outline. Their label identifies them, so WCAG 1.4.11 asks
+  # nothing of a frame (conflict log C15, withdrawn 2026-12-10); the current page is marked by a bar (nav_mark). Desktop
+  # applies a button entry only under the state id "default" (a flat entry was ignored, seen on the canvas 2026-12-10).
+  # The outline weight and colour set earlier stay in the theme, because pbir cannot delete a theme entry. Desktop did not
+  # apply this "off" entry (the outline stayed on the canvas, 2026-12-10), so nav_style also turns it off on each button
+  q theme set-formatting "$R" "actionButton.default.outline.show" --value false
 }
 
 # ------------------------------------------------------------------------------------------------------------- nav
@@ -67,23 +66,40 @@ NAV_PAGES=("Executive summary|Summary" "P&L statement|P&L" "Variance|Variance" "
   "Data controls|Controls" "NHS balance sheet|NHS balance" "NHS cash flow|NHS cash flow" \
   "NHS elimination control|NHS control" "Pay bridge|Pay bridge" "Forecast accuracy|Forecast" "Allocation and what-if|Allocation")
 
-# nav_style PAGE I current|plain: the look of button I (1 to 11) of a page; the button of the page itself has bold text and
-# a light grey fill. The fill is a theme reference, the first data colour (#404040) lightened by 80 per cent (#D9D9D9 on the
-# canvas), not a hex value (COL-04)
+# nav_style PAGE I current|plain: the look of button I (1 to 11) of a page. Every button is text-only, regular weight, no
+# fill (LAY-02); bold on the current page widened "NHS cash flow" past its 96 px button. The current page differs by the bar
+# under it (nav_bar, LAY-04) and by its alt text
 nav_style() {
   local P="$R/$1.Page" name target
   name=$(printf 'nav_%02d' "$2"); target="${NAV_PAGES[$(($2 - 1))]%%|*}"
+  q set "$P/$name.Visual.fill.show" --value false
+  q set "$P/$name.Visual.text.bold" --value false
+  # the theme entry with the outline off was not applied on the canvas (2026-12-10); the switch on the button is
+  q set "$P/$name.Visual.outline.show" --value false
   if [ "$3" = "current" ]; then
-    q set "$P/$name.Visual.fill.show" --value true
-    q set "$P/$name.Visual.fill.transparency" --value 0
-    q set "$P/$name.Visual.fill.fillColor" --json '{"solid":{"color":{"expr":{"ThemeDataColor":{"ColorId":2,"Percent":0.8}}}}}'
-    q set "$P/$name.Visual.text.bold" --value true
     q visuals general "$P/$name.Visual" --altText "$target: this page"
   else
-    q set "$P/$name.Visual.fill.show" --value false
-    q set "$P/$name.Visual.text.bold" --value false
     q visuals general "$P/$name.Visual" --altText "Go to the page $target"
   fi
+}
+
+# nav_bar PAGE I: the current-page bar under button I, a line shape in an 8 px box at y 128 (the button runs from 96 to
+# 128, so the two touch without overlapping and both keep their edges on the 8 px grid, LAY-01). The line is the first
+# data colour through a theme reference (#404040, 10.37:1 on white; COL-03 asks 3:1), not a hex value (COL-04)
+nav_bar() {
+  local P="$R/$1.Page" x
+  x=$(nav_x "$2")
+  pbir -q rm "$P/nav_bar.Visual" -f >/dev/null 2>&1
+  q add visual shape "$P" -n nav_bar -x "$x" -y 128 -w 96 -h 8
+  q set "$P/nav_bar.Visual.shape.tileShape" --value line
+  q set "$P/nav_bar.Visual.fill.show" --value false
+  q set "$P/nav_bar.Visual.outline.show" --value true
+  q set "$P/nav_bar.Visual.outline.weight" --value 3
+  q set "$P/nav_bar.Visual.outline.lineColor" --json '{"solid":{"color":{"expr":{"ThemeDataColor":{"ColorId":2,"Percent":0}}}}}'
+  q visuals title "$P/nav_bar.Visual" --no-show
+  # with the container's default padding an 8 px shape draws nothing; with none the line shows (seen on the canvas)
+  q visuals padding "$P/nav_bar.Visual" --top 0 --bottom 0 --left 0 --right 0
+  q visuals general "$P/nav_bar.Visual" --altText "Marks the current page"
 }
 
 # nav_x I: the left edge of button I (1 to 11). Three groups by subject (LAY-04, grouped after the 2026-12-07 audit):
@@ -133,7 +149,7 @@ nav_mark() {
   local entry i=0
   for entry in "${NAV_PAGES[@]}"; do
     i=$((i + 1))
-    [ "${entry%%|*}" = "$1" ] && nav_style "$1" "$i" current
+    if [ "${entry%%|*}" = "$1" ]; then nav_style "$1" "$i" current; nav_bar "$1" "$i"; fi
   done
 }
 
@@ -160,6 +176,16 @@ header_grid() {
   done
 }
 
+# back_style: the Back button of the two drill-through pages is text-only like the page buttons (LAY-02, C15 withdrawn:
+# its label identifies it)
+back_style() {
+  local page
+  for page in "Department detail" "Group detail"; do
+    q set "$R/$page.Page/btn_back.Visual.outline.show" --value false
+    q set "$R/$page.Page/btn_back.Visual.fill.show" --value false
+  done
+}
+
 nav() {
   local entry
   nav_build "Executive summary"
@@ -167,6 +193,7 @@ nav() {
     [ "${entry%%|*}" = "Executive summary" ] || nav_copy "${entry%%|*}"
   done
   for entry in "${NAV_PAGES[@]}"; do nav_mark "${entry%%|*}"; done
+  back_style
 }
 
 # ------------------------------------------------------------------------------------------------------- tooltips
@@ -326,6 +353,8 @@ case "${1:-}" in
   nav_copy) nav_copy "$2" ;;
   nav_mark) nav_mark "$2" ;;
   nav_style) nav_style "$2" "$3" "$4" ;;
-  *) echo "usage: finish_report.sh theme|theme_redesign|nav|header_grid|variance_finish|nhs_finish|tooltips|tooltip_links|nav_build|nav_copy|nav_mark|nav_style" >&2; exit 2 ;;
+  nav_bar) nav_bar "$2" "$3" ;;
+  back_style) back_style ;;
+  *) echo "usage: finish_report.sh theme|theme_redesign|nav|header_grid|variance_finish|nhs_finish|tooltips|tooltip_links|nav_build|nav_copy|nav_mark|nav_style|nav_bar|back_style" >&2; exit 2 ;;
 esac
 cat "$ERR" 2>/dev/null | head -20
