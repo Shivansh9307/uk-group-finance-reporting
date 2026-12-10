@@ -93,7 +93,7 @@
             "paddingUniform": {
               "expr": {
                 "Literal": {
-                  "Value": "4D"
+                  "Value": "0D"
                 }
               }
             }
@@ -151,7 +151,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Plan-basis DEL'"
+                  "Value": "'Outturn (DEL)'"
                 }
               }
             }
@@ -183,7 +183,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Outturn on the plan's basis for 2026-27 to period 3, DEL, in billions of pounds'"
+                  "Value": "'Outturn on the basis the plan is published on, DEL, year to date to June 2026'"
                 }
               }
             }
@@ -193,10 +193,10 @@
     }
   },
   "position": {
-    "x": 576,
-    "y": 312,
+    "x": 712,
+    "y": 320,
     "width": 128,
-    "height": 64,
+    "height": 56,
     "z": 0,
     "tabOrder": 0
   },
@@ -204,7 +204,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "fd6c3f82b7b62b3f9922",
+        "name": "438614eadd4091169435",
         "field": {
           "Column": {
             "Expression": {
@@ -258,7 +258,7 @@
         }
       },
       {
-        "name": "cf4a1b8f82887af6d9f9",
+        "name": "f81cff36d6e3167180c2",
         "field": {
           "Column": {
             "Expression": {
@@ -312,7 +312,7 @@
         }
       },
       {
-        "name": "18cfeb1008d54f5f8475",
+        "name": "0df119142379077ff853",
         "field": {
           "Column": {
             "Expression": {

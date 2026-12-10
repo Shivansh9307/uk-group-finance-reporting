@@ -93,7 +93,7 @@
             "paddingUniform": {
               "expr": {
                 "Literal": {
-                  "Value": "4D"
+                  "Value": "0D"
                 }
               }
             }
@@ -183,7 +183,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Variance as a percentage of the plan for 2025-26, DEL'"
+                  "Value": "'Variance to plan as a percentage of the plan, DEL, 2025-26 full year'"
                 }
               }
             }
@@ -194,9 +194,9 @@
   },
   "position": {
     "x": 24,
-    "y": 312,
+    "y": 320,
     "width": 128,
-    "height": 64,
+    "height": 56,
     "z": 0,
     "tabOrder": 0
   },
@@ -204,7 +204,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "baff87b230053bb803cf",
+        "name": "a4c26c03ffd1b30c59eb",
         "field": {
           "Column": {
             "Expression": {
@@ -258,7 +258,7 @@
         }
       },
       {
-        "name": "7065c0520e1cbb9c5dbe",
+        "name": "21a1ceda3414eedd3d91",
         "field": {
           "Column": {
             "Expression": {

@@ -79,7 +79,7 @@
             "labelPrecision": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "0D"
                 }
               }
             },
@@ -87,6 +87,29 @@
               "expr": {
                 "Literal": {
                   "Value": "'left'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "paddingSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "paddingUniform": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
                 }
               }
             }
@@ -105,62 +128,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Outturn, all budgets, 2025-26'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "12D"
-                }
-              }
-            },
-            "bold": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "subTitle": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'All budgets; not comparable with the DEL plan'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
-                }
-              }
-            },
-            "titleWrap": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             }
@@ -173,7 +141,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Outturn of all budgets for 2025-26 in billions of pounds; not on the plan's basis'"
+                  "Value": "'Outturn of all budgets (DEL, AME and non-budget), 2025-26 full year, not comparable with the DEL plan; the value is shown on the card'"
                 }
               }
             }
@@ -184,9 +152,9 @@
   },
   "position": {
     "x": 856,
-    "y": 184,
+    "y": 256,
     "width": 400,
-    "height": 128,
+    "height": 56,
     "z": 0,
     "tabOrder": 0
   },
@@ -194,7 +162,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "5743ba5b7f09d117cf67",
+        "name": "599fcb412c7156c9d73a",
         "field": {
           "Column": {
             "Expression": {

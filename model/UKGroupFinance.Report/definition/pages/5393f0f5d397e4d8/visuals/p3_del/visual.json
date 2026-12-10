@@ -63,7 +63,7 @@
             "labelPrecision": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "0D"
                 }
               }
             },
@@ -93,7 +93,7 @@
             "paddingUniform": {
               "expr": {
                 "Literal": {
-                  "Value": "4D"
+                  "Value": "0D"
                 }
               }
             }
@@ -183,7 +183,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Outturn of 2025-26 in departmental expenditure limits, all of DEL, in billions of pounds'"
+                  "Value": "'Outturn in departmental expenditure limits, all DEL budgets, 2025-26 full year'"
                 }
               }
             }
@@ -194,9 +194,9 @@
   },
   "position": {
     "x": 856,
-    "y": 312,
+    "y": 320,
     "width": 128,
-    "height": 64,
+    "height": 56,
     "z": 0,
     "tabOrder": 0
   },
@@ -204,7 +204,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "7ff55c259ca0bb875de4",
+        "name": "b6938a74bb03e8bf468c",
         "field": {
           "Column": {
             "Expression": {
@@ -258,7 +258,7 @@
         }
       },
       {
-        "name": "2407f43ebbb9e03f8a74",
+        "name": "39a138340dd6d543edcc",
         "field": {
           "Column": {
             "Expression": {

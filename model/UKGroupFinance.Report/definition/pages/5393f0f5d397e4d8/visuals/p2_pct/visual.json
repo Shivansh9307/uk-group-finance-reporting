@@ -93,7 +93,7 @@
             "paddingUniform": {
               "expr": {
                 "Literal": {
-                  "Value": "4D"
+                  "Value": "0D"
                 }
               }
             }
@@ -183,7 +183,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Variance to the derived phased plan as a percentage, 2026-27 to period 3, DEL'"
+                  "Value": "'Variance to the derived phased plan as a percentage, DEL, year to date to June 2026'"
                 }
               }
             }
@@ -194,9 +194,9 @@
   },
   "position": {
     "x": 440,
-    "y": 312,
+    "y": 320,
     "width": 128,
-    "height": 64,
+    "height": 56,
     "z": 0,
     "tabOrder": 0
   },
@@ -204,7 +204,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "e267203a56ee627d266e",
+        "name": "16652a979bd544eb95ee",
         "field": {
           "Column": {
             "Expression": {
@@ -258,7 +258,7 @@
         }
       },
       {
-        "name": "28c9d4329d660de45561",
+        "name": "4b0253aa08a862a64513",
         "field": {
           "Column": {
             "Expression": {
@@ -312,7 +312,7 @@
         }
       },
       {
-        "name": "7dc0c562d5cf54484024",
+        "name": "659f34b6a0e45e9d5721",
         "field": {
           "Column": {
             "Expression": {

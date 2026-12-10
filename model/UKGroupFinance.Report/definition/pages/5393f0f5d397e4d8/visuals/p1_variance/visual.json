@@ -95,6 +95,29 @@
             "id": "default"
           }
         }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "paddingSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "paddingUniform": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
       ]
     },
     "drillFilterOtherVisuals": true,
@@ -105,67 +128,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Variance to plan, 2025-26 full year (DEL)'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "12D"
-                }
-              }
-            },
-            "bold": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "subTitle": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Fact Plan"
-                    }
-                  },
-                  "Property": "Plan Source and Grain"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
-                }
-              }
-            },
-            "titleWrap": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             }
@@ -178,7 +141,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Outturn on the plan's basis less the plan for 2025-26, DEL, in billions of pounds; below zero is under plan'"
+                  "Value": "'Variance to plan, DEL, 2025-26 full year, against the Supplementary Estimate 2025-26 (Departmental DEL budgets at Estimates group); below zero is under plan; the value is shown on the card'"
                 }
               }
             }
@@ -189,9 +152,9 @@
   },
   "position": {
     "x": 24,
-    "y": 184,
+    "y": 256,
     "width": 400,
-    "height": 128,
+    "height": 56,
     "z": 0,
     "tabOrder": 0
   },
@@ -199,7 +162,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "fe8da16fe6452445778e",
+        "name": "c912d3ab071fd1a75123",
         "field": {
           "Column": {
             "Expression": {
@@ -253,7 +216,7 @@
         }
       },
       {
-        "name": "c8b8019681b1bba94c19",
+        "name": "671e8a15d03d2b60462f",
         "field": {
           "Column": {
             "Expression": {

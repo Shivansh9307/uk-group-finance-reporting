@@ -63,7 +63,7 @@
             "labelPrecision": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "0D"
                 }
               }
             },
@@ -93,7 +93,7 @@
             "paddingUniform": {
               "expr": {
                 "Literal": {
-                  "Value": "4D"
+                  "Value": "0D"
                 }
               }
             }
@@ -183,7 +183,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Outturn of 2025-26 outside the control budgets, in billions of pounds'"
+                  "Value": "'Outturn outside the control budgets, 2025-26 full year'"
                 }
               }
             }
@@ -194,9 +194,9 @@
   },
   "position": {
     "x": 1128,
-    "y": 312,
+    "y": 320,
     "width": 128,
-    "height": 64,
+    "height": 56,
     "z": 0,
     "tabOrder": 0
   },
@@ -204,7 +204,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "1d37544219acd0dfbd80",
+        "name": "e8ebc6954da950bdd458",
         "field": {
           "Column": {
             "Expression": {
@@ -258,7 +258,7 @@
         }
       },
       {
-        "name": "14340bc025d1456ee4ca",
+        "name": "d3209e7f91ea6f3968be",
         "field": {
           "Column": {
             "Expression": {

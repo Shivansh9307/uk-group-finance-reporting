@@ -93,7 +93,7 @@
             "paddingUniform": {
               "expr": {
                 "Literal": {
-                  "Value": "4D"
+                  "Value": "0D"
                 }
               }
             }
@@ -183,7 +183,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Derived phased plan for 2026-27 to period 3, DEL, in billions of pounds'"
+                  "Value": "'Derived phased plan, DEL, year to date to June 2026'"
                 }
               }
             }
@@ -193,10 +193,10 @@
     }
   },
   "position": {
-    "x": 712,
-    "y": 312,
+    "x": 576,
+    "y": 320,
     "width": 128,
-    "height": 64,
+    "height": 56,
     "z": 0,
     "tabOrder": 0
   },
@@ -204,7 +204,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "82ef9a8352f3a16512c0",
+        "name": "c23c6778abc2da0042bc",
         "field": {
           "Column": {
             "Expression": {
@@ -258,7 +258,7 @@
         }
       },
       {
-        "name": "96347c0f77556aeb2865",
+        "name": "3ab032c044874946c64e",
         "field": {
           "Column": {
             "Expression": {
@@ -312,7 +312,7 @@
         }
       },
       {
-        "name": "5795781506f6d77be1d6",
+        "name": "a11adb8b73d0eea06f10",
         "field": {
           "Column": {
             "Expression": {

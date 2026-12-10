@@ -95,6 +95,29 @@
             "id": "default"
           }
         }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "paddingSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Custom'"
+                }
+              }
+            },
+            "paddingUniform": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
       ]
     },
     "drillFilterOtherVisuals": true,
@@ -105,62 +128,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Variance to phased plan, YTD to Jun 2026 (DEL)'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "12D"
-                }
-              }
-            },
-            "bold": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "subTitle": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Main Estimate 2026-27, Departmental DEL budgets at Estimates group; phased by me'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
-                }
-              }
-            },
-            "titleWrap": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             }
@@ -173,7 +141,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Outturn less the derived phased plan for 2026-27 to June 2026 (period 3), DEL, in billions of pounds; below zero is under plan'"
+                  "Value": "'Variance to phased plan, DEL, year to date to June 2026, against the Main Estimate 2026-27 with derived monthly phasing; below zero is under plan; the value is shown on the card'"
                 }
               }
             }
@@ -197,9 +165,9 @@
   },
   "position": {
     "x": 440,
-    "y": 184,
+    "y": 256,
     "width": 400,
-    "height": 128,
+    "height": 56,
     "z": 0,
     "tabOrder": 0
   },
@@ -207,7 +175,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "6d650a13cf4711664195",
+        "name": "e5d0fdd0a18481794484",
         "field": {
           "Column": {
             "Expression": {
@@ -261,7 +229,7 @@
         }
       },
       {
-        "name": "c73b799957bd46818fdc",
+        "name": "f8aea59c2d6d476af10a",
         "field": {
           "Column": {
             "Expression": {
@@ -315,7 +283,7 @@
         }
       },
       {
-        "name": "312b0dac6b912258d412",
+        "name": "97e2fefbe522c818503d",
         "field": {
           "Column": {
             "Expression": {

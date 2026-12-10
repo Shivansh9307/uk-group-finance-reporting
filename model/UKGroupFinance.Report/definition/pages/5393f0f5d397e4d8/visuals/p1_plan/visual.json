@@ -93,7 +93,7 @@
             "paddingUniform": {
               "expr": {
                 "Literal": {
-                  "Value": "4D"
+                  "Value": "0D"
                 }
               }
             }
@@ -183,7 +183,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Published plan for 2025-26, DEL, in billions of pounds'"
+                  "Value": "'Plan, DEL, 2025-26 full year: the Supplementary Estimate 2025-26'"
                 }
               }
             }
@@ -193,10 +193,10 @@
     }
   },
   "position": {
-    "x": 296,
-    "y": 312,
+    "x": 160,
+    "y": 320,
     "width": 128,
-    "height": 64,
+    "height": 56,
     "z": 0,
     "tabOrder": 0
   },
@@ -204,7 +204,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "7a59495d10c72eb086dc",
+        "name": "ba14ed2a6bfc3e47cfbe",
         "field": {
           "Column": {
             "Expression": {
