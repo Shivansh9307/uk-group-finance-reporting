@@ -131,13 +131,34 @@ no status is shown) from pass to fail, and ACC-04 from pass to not verified (too
 - ACC-06: show-as-table not tested in Desktop.
 - The keyboard tab test (ACC-03) was not run; the rule fails on the missing order before the test.
 
+## Page load
+
+**Tested**, 2026-12-10, at `bbcac7c`, in Power BI Desktop (Store build 2.159) on this machine. I opened the project, refreshed the
+data (`tools/run_dax.ps1 -Refresh`), opened the page and ran Performance analyzer three times: Start recording, Refresh visuals,
+Export, then Clear and Refresh visuals again for runs 2 and 3. Run 1 was the first after the data refresh, so the engine cache was
+cold; runs 2 and 3 were warm. Page load is the time from the first visual starting to the last one finishing. Per-visual times:
+[evidence/report/perf_executive_summary.csv](../../evidence/report/perf_executive_summary.csv) (all 32 visuals in each run).
+
+| Run | Page load | Slowest visual | Longest DAX query |
+|---|---|---|---|
+| 1 (cold) | 638 ms | `p2_variance` 574 ms | 101 ms |
+| 2 (warm) | 509 ms | `p2_variance` 447 ms | 93 ms |
+| 3 (warm) | 518 ms | `p1_pct` 446 ms | 103 ms |
+
+All three are under my 3 second limit for the page. Most of each visual's time is what Performance analyzer counts as "other" (preparing
+queries and waiting for other visuals), not the DAX query or the drawing. One machine and three runs: this is a check
+against the limit, not a benchmark.
+
 ## Model items this page waits for
+
+Order: B7 first, because the empty band at the top of the page is the most visible gap; then the other approved items.
 
 Approved: B1 tolerance measures (`Plan Tolerance`, `Underspend Risk Threshold`); B2 plan status measures (full year and year to
 date, favourable / on plan / adverse); B3 status colour measure; B4 period label ("Data to Jun 2026 (P3)"); B7 the headline
 sentence, with measure-driven alt text in its scope; B8 prior-year outturn and variance; B9 department short names. To be shown
 before any change: B12 (`Plan Source and Grain` is blank under the year-to-date filters; fixing it would let both panel subtitles
-come from the measure again) and B13 (signed variance format). B15 (departments chart: top 10 plus "Other", or variance to plan by
+come from the measure again), B13 (signed variance format, with "+" and a true minus sign, U+2212) and B17 (Variance % BLANK when
+the plan is blank or zero or has the opposite sign to the actual, a blank actual counting as zero; VAR-05). B15 (departments chart: top 10 plus "Other", or variance to plan by
 department) and B16 (panel 3 against the prior year, with the budget split moved into the trend chart as stacked columns) are to be
 shown as options and a mock-up first. B14 was removed.
 
