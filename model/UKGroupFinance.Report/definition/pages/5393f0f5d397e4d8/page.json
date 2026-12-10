@@ -8,7 +8,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "785903b20460774befc6",
+        "name": "693d7647c53bc941b04d",
         "field": {
           "Column": {
             "Expression": {
@@ -62,5 +62,147 @@
         }
       }
     ]
-  }
+  },
+  "visualInteractions": [
+    {
+      "source": "chart_year",
+      "target": "latest_release",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_year",
+      "target": "p1_variance",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_year",
+      "target": "p1_pct",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_year",
+      "target": "p1_basis",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_year",
+      "target": "p1_plan",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_year",
+      "target": "p2_variance",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_year",
+      "target": "p2_pct",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_year",
+      "target": "p2_basis",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_year",
+      "target": "p2_phased",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_year",
+      "target": "p3_outturn",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_year",
+      "target": "p3_del",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_year",
+      "target": "p3_ame",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_year",
+      "target": "p3_nonbudget",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_dept",
+      "target": "latest_release",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_dept",
+      "target": "p1_variance",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_dept",
+      "target": "p1_pct",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_dept",
+      "target": "p1_basis",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_dept",
+      "target": "p1_plan",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_dept",
+      "target": "p2_variance",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_dept",
+      "target": "p2_pct",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_dept",
+      "target": "p2_basis",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_dept",
+      "target": "p2_phased",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_dept",
+      "target": "p3_outturn",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_dept",
+      "target": "p3_del",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_dept",
+      "target": "p3_ame",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_dept",
+      "target": "p3_nonbudget",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_year",
+      "target": "chart_dept",
+      "type": "NoFilter"
+    },
+    {
+      "source": "chart_dept",
+      "target": "chart_year",
+      "type": "NoFilter"
+    }
+  ]
 }

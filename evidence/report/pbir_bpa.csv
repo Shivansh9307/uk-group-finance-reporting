@@ -1,96 +1,49 @@
 rule_id,severity,location,message
 PBIR_TOO_MANY_PAGES,warning,UKGroupFinance,Report has 15 pages (recommend <=12)
 PBIR_TOO_MANY_VISUALS,warning,Executive summary.Page,Page 'Executive summary' has 32 visible visuals (recommend <=15)
-PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/a_badge.Visual,Visual 'a_badge' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/a_badge.Visual,"Visual 'a_badge' (tableEx) is width 1232px, height 60px (recommend >= width 300px, height 200px)"
-PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/a_basis.Visual,Visual 'a_basis' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/a_basis.Visual,"Visual 'a_basis' (cardVisual) is width 192px, height 92px (recommend >= width 290px, height 140px)"
-PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/a_outturn.Visual,Visual 'a_outturn' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/a_outturn.Visual,"Visual 'a_outturn' (cardVisual) is width 192px, height 92px (recommend >= width 290px, height 140px)"
-PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/a_plan.Visual,Visual 'a_plan' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/a_plan.Visual,"Visual 'a_plan' (cardVisual) is width 192px, height 92px (recommend >= width 290px, height 140px)"
-PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/a_real.Visual,Visual 'a_real' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/a_real.Visual,"Visual 'a_real' (cardVisual) is width 192px, height 92px (recommend >= width 290px, height 140px)"
-PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/a_variance.Visual,Visual 'a_variance' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/a_variance.Visual,"Visual 'a_variance' (cardVisual) is width 192px, height 92px (recommend >= width 290px, height 140px)"
-PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/a_variance_pct.Visual,Visual 'a_variance_pct' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/a_variance_pct.Visual,"Visual 'a_variance_pct' (cardVisual) is width 192px, height 92px (recommend >= width 290px, height 140px)"
-PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/b_badge.Visual,Visual 'b_badge' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/b_badge.Visual,"Visual 'b_badge' (tableEx) is width 192px, height 92px (recommend >= width 300px, height 200px)"
-PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/b_basis.Visual,Visual 'b_basis' has 3 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/b_basis.Visual,"Visual 'b_basis' (cardVisual) is width 192px, height 92px (recommend >= width 290px, height 140px)"
-PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/b_phased.Visual,Visual 'b_phased' has 3 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/b_phased.Visual,"Visual 'b_phased' (cardVisual) is width 192px, height 92px (recommend >= width 290px, height 140px)"
-PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/b_real.Visual,Visual 'b_real' has 3 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/b_real.Visual,"Visual 'b_real' (cardVisual) is width 192px, height 92px (recommend >= width 290px, height 140px)"
-PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/b_variance.Visual,Visual 'b_variance' has 3 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/b_variance.Visual,"Visual 'b_variance' (cardVisual) is width 192px, height 92px (recommend >= width 290px, height 140px)"
-PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/b_variance_pct.Visual,Visual 'b_variance_pct' has 3 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/b_variance_pct.Visual,"Visual 'b_variance_pct' (cardVisual) is width 192px, height 92px (recommend >= width 290px, height 140px)"
-PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/chart_budget.Visual,Visual 'chart_budget' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/chart_dept.Visual,Visual 'chart_dept' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/chart_year.Visual,Visual 'chart_year' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 76px (recommend >= width 290px, height 140px)"
-PBIR_HARDCODED_COLOR,info,Executive summary.Page/nav_01.Visual,Visual 'nav_01' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Executive summary.Page/nav_02.Visual,Visual 'nav_02' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Executive summary.Page/nav_03.Visual,Visual 'nav_03' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Executive summary.Page/nav_04.Visual,Visual 'nav_04' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Executive summary.Page/nav_05.Visual,Visual 'nav_05' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Executive summary.Page/nav_06.Visual,Visual 'nav_06' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Executive summary.Page/nav_07.Visual,Visual 'nav_07' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Executive summary.Page/nav_08.Visual,Visual 'nav_08' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Executive summary.Page/nav_09.Visual,Visual 'nav_09' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Executive summary.Page/nav_10.Visual,Visual 'nav_10' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Executive summary.Page/nav_11.Visual,Visual 'nav_11' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 80px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p1_basis.Visual,Visual 'p1_basis' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p1_basis.Visual,"Visual 'p1_basis' (cardVisual) is width 128px, height 56px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p1_pct.Visual,Visual 'p1_pct' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p1_pct.Visual,"Visual 'p1_pct' (cardVisual) is width 128px, height 56px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p1_plan.Visual,Visual 'p1_plan' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p1_plan.Visual,"Visual 'p1_plan' (cardVisual) is width 128px, height 56px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p1_variance.Visual,Visual 'p1_variance' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p1_variance.Visual,"Visual 'p1_variance' (cardVisual) is width 400px, height 56px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p2_basis.Visual,Visual 'p2_basis' has 3 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p2_basis.Visual,"Visual 'p2_basis' (cardVisual) is width 128px, height 56px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p2_pct.Visual,Visual 'p2_pct' has 3 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p2_pct.Visual,"Visual 'p2_pct' (cardVisual) is width 128px, height 56px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p2_phased.Visual,Visual 'p2_phased' has 3 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p2_phased.Visual,"Visual 'p2_phased' (cardVisual) is width 128px, height 56px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p2_variance.Visual,Visual 'p2_variance' has 3 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p2_variance.Visual,"Visual 'p2_variance' (cardVisual) is width 400px, height 56px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p3_ame.Visual,Visual 'p3_ame' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p3_ame.Visual,"Visual 'p3_ame' (cardVisual) is width 128px, height 56px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p3_del.Visual,Visual 'p3_del' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p3_del.Visual,"Visual 'p3_del' (cardVisual) is width 128px, height 56px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p3_nonbudget.Visual,Visual 'p3_nonbudget' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p3_nonbudget.Visual,"Visual 'p3_nonbudget' (cardVisual) is width 128px, height 56px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p3_outturn.Visual,Visual 'p3_outturn' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p3_outturn.Visual,"Visual 'p3_outturn' (cardVisual) is width 400px, height 56px (recommend >= width 290px, height 140px)"
 PBIR_TOO_MANY_VISUALS,warning,P&L statement.Page,Page 'P&L statement' has 17 visible visuals (recommend <=15)
-PBIR_VISUAL_UNDERSIZED,warning,P&L statement.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 76px (recommend >= width 290px, height 140px)"
-PBIR_HARDCODED_COLOR,info,P&L statement.Page/24d86d7d1dc8b3e2.Visual,Visual '24d86d7d1dc8b3e2' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,P&L statement.Page/c0d46475282a0c17.Visual,Visual 'c0d46475282a0c17' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,P&L statement.Page/17ff68c7366cbe5a.Visual,Visual '17ff68c7366cbe5a' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,P&L statement.Page/1f553ec72b4a96f8.Visual,Visual '1f553ec72b4a96f8' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,P&L statement.Page/ff5cea078484ff3b.Visual,Visual 'ff5cea078484ff3b' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,P&L statement.Page/ff541d126cd8e090.Visual,Visual 'ff541d126cd8e090' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,P&L statement.Page/2ca766b3f5229943.Visual,Visual '2ca766b3f5229943' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,P&L statement.Page/1b107b03c474e235.Visual,Visual '1b107b03c474e235' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,P&L statement.Page/5ced4f4e90a8a280.Visual,Visual '5ced4f4e90a8a280' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,P&L statement.Page/9d3e4807d8121bd8.Visual,Visual '9d3e4807d8121bd8' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,P&L statement.Page/09adfdc18cea8c6b.Visual,Visual '09adfdc18cea8c6b' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
+PBIR_VISUAL_UNDERSIZED,warning,P&L statement.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 80px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,P&L statement.Page/pnl_left.Visual,Visual 'pnl_left' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_SHOW_ALL_ITEMS,warning,P&L statement.Page/pnl_left.Visual,"Visual 'pnl_left' has 'Show items with no data' enabled. This forces the engine to return all category combinations, causing significant performance degradation on large models."
 PBIR_VISUAL_LEVEL_FILTERS,warning,P&L statement.Page/pnl_right.Visual,Visual 'pnl_right' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_SHOW_ALL_ITEMS,warning,P&L statement.Page/pnl_right.Visual,"Visual 'pnl_right' has 'Show items with no data' enabled. This forces the engine to return all category combinations, causing significant performance degradation on large models."
 PBIR_TOO_MANY_VISUALS,warning,Variance.Page,Page 'Variance' has 21 visible visuals (recommend <=15)
 PBIR_VISUAL_LEVEL_FILTERS,warning,Variance.Page/bar_variance_pct.Visual,Visual 'bar_variance_pct' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Variance.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 76px (recommend >= width 290px, height 140px)"
-PBIR_HARDCODED_COLOR,info,Variance.Page/36ea6d3c69d3112b.Visual,Visual '36ea6d3c69d3112b' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Variance.Page/f761cfe2bb79bc0d.Visual,Visual 'f761cfe2bb79bc0d' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Variance.Page/fe460e2c9839d3c2.Visual,Visual 'fe460e2c9839d3c2' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Variance.Page/06ffa83ad14a79b4.Visual,Visual '06ffa83ad14a79b4' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Variance.Page/93b8d581300f1d7b.Visual,Visual '93b8d581300f1d7b' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Variance.Page/e6ca9a7323276b7e.Visual,Visual 'e6ca9a7323276b7e' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Variance.Page/b1e1abc4c13b3a35.Visual,Visual 'b1e1abc4c13b3a35' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Variance.Page/401307a9e46ff4af.Visual,Visual '401307a9e46ff4af' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Variance.Page/d4a759bf1c45b0b3.Visual,Visual 'd4a759bf1c45b0b3' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Variance.Page/a588ef7775a31833.Visual,Visual 'a588ef7775a31833' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Variance.Page/0938609f46e20428.Visual,Visual '0938609f46e20428' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
+PBIR_VISUAL_UNDERSIZED,warning,Variance.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 80px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Variance.Page/plan_check.Visual,Visual 'plan_check' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_TOO_MANY_FIELDS,warning,Variance.Page/plan_check.Visual,Visual 'plan_check' has 5 fields (recommend <=4)
 PBIR_VISUAL_LEVEL_FILTERS,warning,Variance.Page/var_badge.Visual,Visual 'var_badge' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Variance.Page/var_badge.Visual,"Visual 'var_badge' (tableEx) is width 384px, height 76px (recommend >= width 300px, height 200px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Variance.Page/wf_plan_outturn.Visual,Visual 'wf_plan_outturn' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_TOO_MANY_VISUALS,warning,Restatements.Page,Page 'Restatements' has 22 visible visuals (recommend <=15)
-PBIR_VISUAL_UNDERSIZED,warning,Restatements.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 76px (recommend >= width 290px, height 140px)"
-PBIR_HARDCODED_COLOR,info,Restatements.Page/001d3f82b2c77d92.Visual,Visual '001d3f82b2c77d92' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Restatements.Page/9be6c4a51cf0220f.Visual,Visual '9be6c4a51cf0220f' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Restatements.Page/059b3216aef5fe8a.Visual,Visual '059b3216aef5fe8a' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Restatements.Page/1a8fbe21eb2aa07a.Visual,Visual '1a8fbe21eb2aa07a' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Restatements.Page/3adb0e56a9fca7c4.Visual,Visual '3adb0e56a9fca7c4' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Restatements.Page/d8710e89e11d7d72.Visual,Visual 'd8710e89e11d7d72' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Restatements.Page/6d1776ec9c7493bc.Visual,Visual '6d1776ec9c7493bc' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Restatements.Page/82b9aa019b888593.Visual,Visual '82b9aa019b888593' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Restatements.Page/9d0809142cac84a9.Visual,Visual '9d0809142cac84a9' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Restatements.Page/88a3f08f18a62e57.Visual,Visual '88a3f08f18a62e57' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Restatements.Page/edf2335af31deaed.Visual,Visual 'edf2335af31deaed' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
+PBIR_VISUAL_UNDERSIZED,warning,Restatements.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 80px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Restatements.Page/rs_as_at.Visual,Visual 'rs_as_at' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Restatements.Page/rs_as_at.Visual,"Visual 'rs_as_at' (cardVisual) is width 240px, height 76px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Restatements.Page/rs_dq.Visual,Visual 'rs_dq' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
@@ -111,18 +64,7 @@ PBIR_VISUAL_LEVEL_FILTERS,warning,Data controls.Page/ctl_pss.Visual,Visual 'ctl_
 PBIR_TOO_MANY_FIELDS,warning,Data controls.Page/ctl_pss.Visual,Visual 'ctl_pss' has 7 fields (recommend <=4)
 PBIR_VISUAL_UNDERSIZED,warning,Data controls.Page/ctl_pss.Visual,"Visual 'ctl_pss' (tableEx) is width 612px, height 150px (recommend >= width 300px, height 200px)"
 PBIR_VISUAL_UNDERSIZED,warning,Data controls.Page/ctl_web.Visual,"Visual 'ctl_web' (cardVisual) is width 656px, height 56px (recommend >= width 290px, height 140px)"
-PBIR_VISUAL_UNDERSIZED,warning,Data controls.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 76px (recommend >= width 290px, height 140px)"
-PBIR_HARDCODED_COLOR,info,Data controls.Page/1fd8aa257f459644.Visual,Visual '1fd8aa257f459644' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Data controls.Page/cde9ce4883c58fab.Visual,Visual 'cde9ce4883c58fab' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Data controls.Page/92a35318040433e7.Visual,Visual '92a35318040433e7' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Data controls.Page/4dd3bfd43df7be5d.Visual,Visual '4dd3bfd43df7be5d' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Data controls.Page/216a2c8c1a67f210.Visual,Visual '216a2c8c1a67f210' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Data controls.Page/f4b1d4fd077e0604.Visual,Visual 'f4b1d4fd077e0604' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Data controls.Page/26f8b241d0c5a75c.Visual,Visual '26f8b241d0c5a75c' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Data controls.Page/8ebd04a0f4596fe3.Visual,Visual '8ebd04a0f4596fe3' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Data controls.Page/706f394c3d4b0ee3.Visual,Visual '706f394c3d4b0ee3' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Data controls.Page/410bfad836c3c8c8.Visual,Visual '410bfad836c3c8c8' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Data controls.Page/1857e79d4818b059.Visual,Visual '1857e79d4818b059' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
+PBIR_VISUAL_UNDERSIZED,warning,Data controls.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 80px (recommend >= width 290px, height 140px)"
 PBIR_TOO_MANY_VISUALS,warning,NHS balance sheet.Page,Page 'NHS balance sheet' has 25 visible visuals (recommend <=15)
 PBIR_VISUAL_LEVEL_FILTERS,warning,NHS balance sheet.Page/bs_assets.Visual,Visual 'bs_assets' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_LEVEL_FILTERS,warning,NHS balance sheet.Page/bs_blocks.Visual,Visual 'bs_blocks' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
@@ -142,18 +84,7 @@ PBIR_VISUAL_LEVEL_FILTERS,warning,NHS balance sheet.Page/bs_providers.Visual,Vis
 PBIR_VISUAL_UNDERSIZED,warning,NHS balance sheet.Page/bs_providers.Visual,"Visual 'bs_providers' (cardVisual) is width 192px, height 84px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,NHS balance sheet.Page/bs_providers_year.Visual,Visual 'bs_providers_year' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_LEVEL_FILTERS,warning,NHS balance sheet.Page/bs_restatement.Visual,Visual 'bs_restatement' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,NHS balance sheet.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 76px (recommend >= width 290px, height 140px)"
-PBIR_HARDCODED_COLOR,info,NHS balance sheet.Page/1a0f6e7fd728a8f1.Visual,Visual '1a0f6e7fd728a8f1' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS balance sheet.Page/0ada869752725885.Visual,Visual '0ada869752725885' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS balance sheet.Page/592a976530ad3787.Visual,Visual '592a976530ad3787' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS balance sheet.Page/12f3dfdf6807624c.Visual,Visual '12f3dfdf6807624c' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS balance sheet.Page/dff46437ee23124d.Visual,Visual 'dff46437ee23124d' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS balance sheet.Page/4bcd7587cf6d055a.Visual,Visual '4bcd7587cf6d055a' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS balance sheet.Page/68f7283511ca94c3.Visual,Visual '68f7283511ca94c3' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS balance sheet.Page/7827612de88cc97c.Visual,Visual '7827612de88cc97c' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS balance sheet.Page/ab3935c0d37db01c.Visual,Visual 'ab3935c0d37db01c' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS balance sheet.Page/e35cbaaeac240175.Visual,Visual 'e35cbaaeac240175' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS balance sheet.Page/e1a879aaac94e77c.Visual,Visual 'e1a879aaac94e77c' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
+PBIR_VISUAL_UNDERSIZED,warning,NHS balance sheet.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 80px (recommend >= width 290px, height 140px)"
 PBIR_TOO_MANY_VISUALS,warning,NHS cash flow.Page,Page 'NHS cash flow' has 18 visible visuals (recommend <=15)
 PBIR_VISUAL_LEVEL_FILTERS,warning,NHS cash flow.Page/cf_lines.Visual,Visual 'cf_lines' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_TOO_MANY_FIELDS,warning,NHS cash flow.Page/cf_lines.Visual,Visual 'cf_lines' has 5 fields (recommend <=4)
@@ -161,18 +92,7 @@ PBIR_VISUAL_LEVEL_FILTERS,warning,NHS cash flow.Page/cf_net.Visual,Visual 'cf_ne
 PBIR_TOO_MANY_FIELDS,warning,NHS cash flow.Page/cf_net.Visual,Visual 'cf_net' has 5 fields (recommend <=4)
 PBIR_VISUAL_UNDERSIZED,warning,NHS cash flow.Page/cf_net.Visual,"Visual 'cf_net' (tableEx) is width 472px, height 190px (recommend >= width 300px, height 200px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,NHS cash flow.Page/cf_residual.Visual,Visual 'cf_residual' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,NHS cash flow.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 76px (recommend >= width 290px, height 140px)"
-PBIR_HARDCODED_COLOR,info,NHS cash flow.Page/f249faa332961e0f.Visual,Visual 'f249faa332961e0f' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS cash flow.Page/b923845edfe11d2d.Visual,Visual 'b923845edfe11d2d' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS cash flow.Page/3f70054706627bcc.Visual,Visual '3f70054706627bcc' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS cash flow.Page/f46a7e121e1c744f.Visual,Visual 'f46a7e121e1c744f' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS cash flow.Page/13128784296066ee.Visual,Visual '13128784296066ee' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS cash flow.Page/fcba5aeb1d6166c5.Visual,Visual 'fcba5aeb1d6166c5' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS cash flow.Page/923120d3c15f247d.Visual,Visual '923120d3c15f247d' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS cash flow.Page/5545884e8a817644.Visual,Visual '5545884e8a817644' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS cash flow.Page/3023308b43a8225b.Visual,Visual '3023308b43a8225b' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS cash flow.Page/9b17b3a17ab1ff8e.Visual,Visual '9b17b3a17ab1ff8e' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS cash flow.Page/338f34e8a425d530.Visual,Visual '338f34e8a425d530' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
+PBIR_VISUAL_UNDERSIZED,warning,NHS cash flow.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 80px (recommend >= width 290px, height 140px)"
 PBIR_TOO_MANY_VISUALS,warning,NHS elimination control.Page,Page 'NHS elimination control' has 22 visible visuals (recommend <=15)
 PBIR_VISUAL_LEVEL_FILTERS,warning,NHS elimination control.Page/el_assets.Visual,Visual 'el_assets' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,NHS elimination control.Page/el_assets.Visual,"Visual 'el_assets' (cardVisual) is width 304px, height 84px (recommend >= width 290px, height 140px)"
@@ -187,31 +107,9 @@ PBIR_VISUAL_LEVEL_FILTERS,warning,NHS elimination control.Page/el_income.Visual,
 PBIR_VISUAL_UNDERSIZED,warning,NHS elimination control.Page/el_income.Visual,"Visual 'el_income' (cardVisual) is width 304px, height 84px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,NHS elimination control.Page/el_keyed.Visual,Visual 'el_keyed' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,NHS elimination control.Page/el_keyed.Visual,"Visual 'el_keyed' (tableEx) is width 472px, height 136px (recommend >= width 300px, height 200px)"
-PBIR_VISUAL_UNDERSIZED,warning,NHS elimination control.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 76px (recommend >= width 290px, height 140px)"
-PBIR_HARDCODED_COLOR,info,NHS elimination control.Page/1a920c3bd9611d6d.Visual,Visual '1a920c3bd9611d6d' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS elimination control.Page/eeb10f5698974a1a.Visual,Visual 'eeb10f5698974a1a' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS elimination control.Page/134c33b1c671934b.Visual,Visual '134c33b1c671934b' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS elimination control.Page/efdd7e5d756bbf3a.Visual,Visual 'efdd7e5d756bbf3a' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS elimination control.Page/536642c47518b161.Visual,Visual '536642c47518b161' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS elimination control.Page/846b9b9825747348.Visual,Visual '846b9b9825747348' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS elimination control.Page/51f3f4c976e39340.Visual,Visual '51f3f4c976e39340' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS elimination control.Page/ec378fd918b27b00.Visual,Visual 'ec378fd918b27b00' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS elimination control.Page/8e9b97497dd4db9b.Visual,Visual '8e9b97497dd4db9b' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS elimination control.Page/9f87dc5bd0f49987.Visual,Visual '9f87dc5bd0f49987' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,NHS elimination control.Page/e880e99eaed47ee7.Visual,Visual 'e880e99eaed47ee7' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
+PBIR_VISUAL_UNDERSIZED,warning,NHS elimination control.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 80px (recommend >= width 290px, height 140px)"
 PBIR_TOO_MANY_VISUALS,warning,Pay bridge.Page,Page 'Pay bridge' has 25 visible visuals (recommend <=15)
-PBIR_VISUAL_UNDERSIZED,warning,Pay bridge.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 76px (recommend >= width 290px, height 140px)"
-PBIR_HARDCODED_COLOR,info,Pay bridge.Page/ccc8741fea669b63.Visual,Visual 'ccc8741fea669b63' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Pay bridge.Page/49143a76c79e1d50.Visual,Visual '49143a76c79e1d50' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Pay bridge.Page/d144083bec64ecda.Visual,Visual 'd144083bec64ecda' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Pay bridge.Page/be47fa67916b8bf9.Visual,Visual 'be47fa67916b8bf9' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Pay bridge.Page/0647eb4ba64df0f1.Visual,Visual '0647eb4ba64df0f1' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Pay bridge.Page/09ef2ff3a7a02ccd.Visual,Visual '09ef2ff3a7a02ccd' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Pay bridge.Page/043dbd858afbd86c.Visual,Visual '043dbd858afbd86c' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Pay bridge.Page/c1e5313769c3b94b.Visual,Visual 'c1e5313769c3b94b' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Pay bridge.Page/92dbda68a6f0a4ad.Visual,Visual '92dbda68a6f0a4ad' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Pay bridge.Page/6716fa768cb65c22.Visual,Visual '6716fa768cb65c22' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Pay bridge.Page/2c9e75a44decd91a.Visual,Visual '2c9e75a44decd91a' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
+PBIR_VISUAL_UNDERSIZED,warning,Pay bridge.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 80px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Pay bridge.Page/pay_change.Visual,Visual 'pay_change' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Pay bridge.Page/pay_change.Visual,"Visual 'pay_change' (cardVisual) is width 240px, height 76px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_UNDERSIZED,warning,Pay bridge.Page/pay_cover.Visual,"Visual 'pay_cover' (tableEx) is width 632px, height 168px (recommend >= width 300px, height 200px)"
@@ -247,18 +145,7 @@ PBIR_VISUAL_LEVEL_FILTERS,warning,Forecast accuracy.Page/fc_wape.Visual,Visual '
 PBIR_VISUAL_UNDERSIZED,warning,Forecast accuracy.Page/fc_wape.Visual,"Visual 'fc_wape' (cardVisual) is width 240px, height 76px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Forecast accuracy.Page/fc_wape_x.Visual,Visual 'fc_wape_x' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Forecast accuracy.Page/fc_wape_x.Visual,"Visual 'fc_wape_x' (cardVisual) is width 240px, height 76px (recommend >= width 290px, height 140px)"
-PBIR_VISUAL_UNDERSIZED,warning,Forecast accuracy.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 76px (recommend >= width 290px, height 140px)"
-PBIR_HARDCODED_COLOR,info,Forecast accuracy.Page/6b62437eeac1ced3.Visual,Visual '6b62437eeac1ced3' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Forecast accuracy.Page/0331afac1dd278fe.Visual,Visual '0331afac1dd278fe' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Forecast accuracy.Page/f4e0f08bfb60d3f7.Visual,Visual 'f4e0f08bfb60d3f7' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Forecast accuracy.Page/e125f48b1dd10396.Visual,Visual 'e125f48b1dd10396' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Forecast accuracy.Page/76445338a41db7b0.Visual,Visual '76445338a41db7b0' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Forecast accuracy.Page/b81c8da4a297f93c.Visual,Visual 'b81c8da4a297f93c' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Forecast accuracy.Page/711c0cfa898a4bc1.Visual,Visual '711c0cfa898a4bc1' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Forecast accuracy.Page/e82acc0411cb64ec.Visual,Visual 'e82acc0411cb64ec' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Forecast accuracy.Page/4d0f23db925f1d1b.Visual,Visual '4d0f23db925f1d1b' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Forecast accuracy.Page/e580f85e97e6d4b1.Visual,Visual 'e580f85e97e6d4b1' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Forecast accuracy.Page/ab34b27b1690fdd4.Visual,Visual 'ab34b27b1690fdd4' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
+PBIR_VISUAL_UNDERSIZED,warning,Forecast accuracy.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 80px (recommend >= width 290px, height 140px)"
 PBIR_TOO_MANY_VISUALS,warning,Allocation and what-if.Page,Page 'Allocation and what-if' has 24 visible visuals (recommend <=15)
 PBIR_VISUAL_LEVEL_FILTERS,warning,Allocation and what-if.Page/al_alloc.Visual,Visual 'al_alloc' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Allocation and what-if.Page/al_alloc.Visual,"Visual 'al_alloc' (cardVisual) is width 240px, height 76px (recommend >= width 290px, height 140px)"
@@ -275,25 +162,14 @@ PBIR_VISUAL_UNDERSIZED,warning,Allocation and what-if.Page/al_pool.Visual,"Visua
 PBIR_VISUAL_LEVEL_FILTERS,warning,Allocation and what-if.Page/al_whatif.Visual,Visual 'al_whatif' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_TOO_MANY_FIELDS,warning,Allocation and what-if.Page/al_whatif.Visual,Visual 'al_whatif' has 6 fields (recommend <=4)
 PBIR_TOO_MANY_FIELDS,warning,Allocation and what-if.Page/al_year.Visual,Visual 'al_year' has 7 fields (recommend <=4)
-PBIR_VISUAL_UNDERSIZED,warning,Allocation and what-if.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 76px (recommend >= width 290px, height 140px)"
-PBIR_HARDCODED_COLOR,info,Allocation and what-if.Page/e9f38f5a148601a1.Visual,Visual 'e9f38f5a148601a1' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Allocation and what-if.Page/13c6646df6fb95a0.Visual,Visual '13c6646df6fb95a0' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Allocation and what-if.Page/d4e825babde9229b.Visual,Visual 'd4e825babde9229b' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Allocation and what-if.Page/e63e798de1cd27f9.Visual,Visual 'e63e798de1cd27f9' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Allocation and what-if.Page/dbadb2a2a30ad768.Visual,Visual 'dbadb2a2a30ad768' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Allocation and what-if.Page/420b12050a99babf.Visual,Visual '420b12050a99babf' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Allocation and what-if.Page/c9ee566049aaf402.Visual,Visual 'c9ee566049aaf402' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Allocation and what-if.Page/fc7828d5b4cf564e.Visual,Visual 'fc7828d5b4cf564e' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Allocation and what-if.Page/1428cf0c283aa30c.Visual,Visual '1428cf0c283aa30c' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Allocation and what-if.Page/5cc7b7300d070374.Visual,Visual '5cc7b7300d070374' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
-PBIR_HARDCODED_COLOR,info,Allocation and what-if.Page/10fa45430293c52c.Visual,Visual '10fa45430293c52c' (actionButton) uses hardcoded hex colors instead of theme references. Use theme tokens for consistent styling and easier maintenance.
+PBIR_VISUAL_UNDERSIZED,warning,Allocation and what-if.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 80px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_UNDERSIZED,warning,Department detail.Page/dept_first.Visual,"Visual 'dept_first' (cardVisual) is width 232px, height 84px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Department detail.Page/dept_orgs.Visual,Visual 'dept_orgs' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Department detail.Page/dept_revision.Visual,"Visual 'dept_revision' (cardVisual) is width 232px, height 84px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_UNDERSIZED,warning,Department detail.Page/dept_revision_pct.Visual,"Visual 'dept_revision_pct' (cardVisual) is width 232px, height 84px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Department detail.Page/dept_ytd.Visual,Visual 'dept_ytd' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Department detail.Page/dept_ytd.Visual,"Visual 'dept_ytd' (cardVisual) is width 232px, height 84px (recommend >= width 290px, height 140px)"
-PBIR_VISUAL_UNDERSIZED,warning,Department detail.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 76px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_UNDERSIZED,warning,Department detail.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 80px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Group detail.Page/group_months.Visual,Visual 'group_months' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_LEVEL_FILTERS,warning,Group detail.Page/grp_badge.Visual,Visual 'grp_badge' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Group detail.Page/grp_badge.Visual,"Visual 'grp_badge' (tableEx) is width 472px, height 116px (recommend >= width 300px, height 200px)"
@@ -306,7 +182,7 @@ PBIR_VISUAL_LEVEL_FILTERS,warning,Group detail.Page/grp_variance.Visual,Visual '
 PBIR_VISUAL_UNDERSIZED,warning,Group detail.Page/grp_variance.Visual,"Visual 'grp_variance' (cardVisual) is width 232px, height 84px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Group detail.Page/grp_variance_pct.Visual,Visual 'grp_variance_pct' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Group detail.Page/grp_variance_pct.Visual,"Visual 'grp_variance_pct' (cardVisual) is width 232px, height 84px (recommend >= width 290px, height 140px)"
-PBIR_VISUAL_UNDERSIZED,warning,Group detail.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 76px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_UNDERSIZED,warning,Group detail.Page/latest_release.Visual,"Visual 'latest_release' (cardVisual) is width 192px, height 80px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_UNDERSIZED,warning,Tooltip outturn by year.Page/nominal.Visual,"Visual 'nominal' (cardVisual) is width 188px, height 100px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_UNDERSIZED,warning,Tooltip outturn by year.Page/real.Visual,"Visual 'real' (cardVisual) is width 188px, height 100px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_UNDERSIZED,warning,Tooltip outturn by year.Page/year.Visual,"Visual 'year' (cardVisual) is width 384px, height 60px (recommend >= width 290px, height 140px)"

@@ -30,6 +30,33 @@ theme() {
   q theme set-formatting "$R" "waterfallChart.*.sentimentColors.totalFill" --json '{"solid":{"color":"#8E5EA2"}}'
   # a button has no padding, so that its label fits a 32 point button
   for side in top bottom left right; do q theme set-formatting "$R" "actionButton.*.padding.$side" --value 0; done
+  theme_redesign
+}
+
+# theme_redesign: the changes from the design-rule audit of 2026-12-07 (docs/audits/), on every page.
+# LAY-02: a white canvas and no border or background behind any visual. The new card draws three frames: the container
+# border (the wildcard entry), its own `border` object and the `outline` round each callout (both cardVisual entries). The
+# `outline` one was found by turning it off on one card and comparing captures (2026-12-08).
+# CHT-04: no value-axis gridlines. Data labels and legends are set per visual, not here: on in the theme they would label
+# every point of the monthly lines and hide the series names of the multi-series charts on other pages.
+# COL-01, VAR-01: the first two data colours are the actual (#404040, 10.37:1 on white) and the prior year or second
+# series (#8C8C8C, 3.36:1); the colour-blind-safe hues stay behind them for the multi-series charts on other pages.
+theme_redesign() {
+  q theme set-colors "$R" --data-colors '["#404040","#8C8C8C","#0072B2","#B37400","#009E73","#CC79A7","#8C7B00","#555555"]'
+  q theme set-formatting "$R" "page.*.background.color" --json '{"solid":{"color":"#FFFFFF"}}'
+  q theme set-formatting "$R" "page.*.outspace.color" --json '{"solid":{"color":"#FFFFFF"}}'
+  q theme set-formatting "$R" "*.*.border.show" --value false
+  q theme set-formatting "$R" "*.*.background.show" --value false
+  q theme set-formatting "$R" "cardVisual.*.border.show" --value false
+  q theme set-formatting "$R" "cardVisual.*.outline.show" --value false
+  q theme set-formatting "$R" "*.*.valueAxis.gridlineShow" --value false
+  # LAY-02 and COL-04 (review of 2026-12-10): a button keeps an outline, so it reads as a control, in #767676 (4.54:1 on
+  # white, 3.22:1 on the current-page fill; WCAG 1.4.11), set once here and not as a hex value per button. Desktop applies
+  # a button entry only under the state id "default" (a flat entry was ignored, and so was a "disabled" fill), seen on the
+  # canvas 2026-12-10
+  q theme set-formatting "$R" "actionButton.default.outline.show" --value true
+  q theme set-formatting "$R" "actionButton.default.outline.weight" --value 1
+  q theme set-formatting "$R" "actionButton.default.outline.lineColor" --json '{"solid":{"color":"#767676"}}'
 }
 
 # ------------------------------------------------------------------------------------------------------------- nav
@@ -40,41 +67,52 @@ NAV_PAGES=("Executive summary|Summary" "P&L statement|P&L" "Variance|Variance" "
   "Data controls|Controls" "NHS balance sheet|NHS balance" "NHS cash flow|NHS cash flow" \
   "NHS elimination control|NHS control" "Pay bridge|Pay bridge" "Forecast accuracy|Forecast" "Allocation and what-if|Allocation")
 
-# nav_style PAGE I current|plain: the look of button I (1 to 11) of a page; the button of the page itself is a light grey
-# with bold text (Desktop also draws a page-navigation button of the page it is on as disabled)
+# nav_style PAGE I current|plain: the look of button I (1 to 11) of a page; the button of the page itself has bold text and
+# a light grey fill. The fill is a theme reference, the first data colour (#404040) lightened by 80 per cent (#D9D9D9 on the
+# canvas), not a hex value (COL-04)
 nav_style() {
   local P="$R/$1.Page" name target
   name=$(printf 'nav_%02d' "$2"); target="${NAV_PAGES[$(($2 - 1))]%%|*}"
   if [ "$3" = "current" ]; then
-    q set "$P/$name.Visual.fill.fillColor" --value "#E5E7EB"
+    q set "$P/$name.Visual.fill.show" --value true
+    q set "$P/$name.Visual.fill.transparency" --value 0
+    q set "$P/$name.Visual.fill.fillColor" --json '{"solid":{"color":{"expr":{"ThemeDataColor":{"ColorId":2,"Percent":0.8}}}}}'
     q set "$P/$name.Visual.text.bold" --value true
     q visuals general "$P/$name.Visual" --altText "$target: this page"
   else
-    q set "$P/$name.Visual.fill.fillColor" --value "#FFFFFF"
+    q set "$P/$name.Visual.fill.show" --value false
     q set "$P/$name.Visual.text.bold" --value false
     q visuals general "$P/$name.Visual" --altText "Go to the page $target"
   fi
+}
+
+# nav_x I: the left edge of button I (1 to 11). Three groups by subject (LAY-04, grouped after the 2026-12-07 audit):
+# group finance (Summary to Controls), NHS providers (three pages), workforce and forecasts (three pages). Buttons are
+# 96 wide, 8 apart within a group and 56 apart between groups, so every edge falls on the 8 px grid (LAY-01) and the row
+# runs from 24 to 1256. The header has no free row for group labels; the gaps carry the grouping.
+nav_x() {
+  local i="$1"
+  if [ "$i" -le 5 ]; then echo $((24 + (i - 1) * 104))
+  elif [ "$i" -le 8 ]; then echo $((592 + (i - 6) * 104))
+  else echo $((952 + (i - 9) * 104)); fi
 }
 
 # nav_build PAGE: the eleven buttons built from nothing, all plain (done once, on the executive summary)
 nav_build() {
   local page="$1" P="$R/$1.Page" i=0 entry target label name x
   pbir -q rm "$P/page_nav.Visual" -f >/dev/null 2>&1
+  for i in 1 2 3 4 5 6 7 8 9 10 11; do pbir -q rm "$P/$(printf 'nav_%02d' "$i").Visual" -f >/dev/null 2>&1; done
+  i=0
   for entry in "${NAV_PAGES[@]}"; do
     target="${entry%%|*}"; label="${entry##*|}"
-    i=$((i + 1)); name=$(printf 'nav_%02d' "$i"); x=$((24 + (i - 1) * 112))
-    q add visual actionButton "$P" -n "$name" -x "$x" -y 93 -w 108 -h 32
-    q visuals action "$P/$name.Visual" --type PageNavigation --target "$target"
+    i=$((i + 1)); name=$(printf 'nav_%02d' "$i"); x=$(nav_x "$i")
+    q add visual actionButton "$P" -n "$name" -x "$x" -y 96 -w 96 -h 32
+    q visuals action "$P/$name.Visual" --type PageNavigation --target "$(page_id "$target")"
     q set "$P/$name.Visual.text.show" --value true
     q set "$P/$name.Visual.text.text" --value "$label"
     q set "$P/$name.Visual.text.fontSize" --value 10
     q set "$P/$name.Visual.text.horizontalAlignment" --value center
     q set "$P/$name.Visual.text.verticalAlignment" --value middle
-    q set "$P/$name.Visual.fill.show" --value true
-    q set "$P/$name.Visual.fill.transparency" --value 0
-    q set "$P/$name.Visual.outline.show" --value true
-    q set "$P/$name.Visual.outline.lineColor" --value "#D1D5DB"
-    q set "$P/$name.Visual.outline.weight" --value 1
     q visuals title "$P/$name.Visual" --no-show
     nav_style "$page" "$i" plain
   done
@@ -96,6 +134,29 @@ nav_mark() {
   for entry in "${NAV_PAGES[@]}"; do
     i=$((i + 1))
     [ "${entry%%|*}" = "$1" ] && nav_style "$1" "$i" current
+  done
+}
+
+# header_grid: the header of every page with one on the 8 px grid (LAY-01, LAY-03): title 24,0 776x48, basis line
+# 24,48 1016x40, latest release card 1064,8 192x80, and on the drill-through pages the Back button 24,96 120x32 in the row
+# the page buttons take elsewhere. The title and basis text boxes have different names on each page, so they are found by
+# their position (y 0 and y 52 in the first build).
+header_grid() {
+  local entry page P v pos y t
+  for page in "${NAV_PAGES[@]%%|*}" "Department detail" "Group detail"; do
+    P="$R/$page.Page"
+    q visuals position "$P/latest_release.Visual" --x 1064 --y 8 --width 192 --height 80
+    # jq on Windows ends its lines with CR, which would stay on the names: strip it
+    for v in $(pbir -q --output-format json ls "$P" 2>/dev/null | jq -r '.visuals[] | select(.type=="textbox") | .id' | tr -d '\r'); do
+      pos=$(pbir -q visuals json "$P/$v.Visual" 2>/dev/null | jq -r '"\(.position.y) \(.position.x)"' | tr -d '\r')
+      y="${pos%% *}"
+      case "$y" in
+        0) q visuals position "$P/$v.Visual" --x 24 --y 0 --width 776 --height 48 ;;
+        52|48) q visuals position "$P/$v.Visual" --x 24 --y 48 --width 1016 --height 40 ;;
+      esac
+    done
+    t=$(pbir -q --output-format json ls "$P" 2>/dev/null | jq -r '.visuals[] | select(.id=="btn_back") | .id' | tr -d '\r')
+    [ -n "$t" ] && q visuals position "$P/btn_back.Visual" --x 24 --y 96 --width 120 --height 32
   done
 }
 
@@ -177,7 +238,7 @@ tooltip_fix() {
 }
 # nav_ids: a page-navigation or drill-through button refers to a page by its name (the folder id), not by its display name.
 # `pbir visuals action --target` writes whatever it is given, and it accepts the id, so every button is set again with the id.
-page_id() { pbir pages json "$R/$1.Page" 2>/dev/null | jq -r .name; }
+page_id() { pbir pages json "$R/$1.Page" 2>/dev/null | jq -r .name | tr -d '\r'; }
 nav_ids() {
   local entry page i target tid
   for entry in "${NAV_PAGES[@]}"; do
@@ -192,27 +253,19 @@ nav_ids() {
 }
 tooltip_link() { # PAGE VISUAL TOOLTIP_PAGE
   local id
-  id=$(pbir pages json "$R/$3.Page" 2>/dev/null | jq -r .name)
+  id=$(pbir pages json "$R/$3.Page" 2>/dev/null | jq -r .name | tr -d '\r')
   q visuals tooltip "$R/$1.Page/$2.Visual" --type Canvas
   q set "$R/$1.Page/$2.Visual.visualTooltip.section" --value "$id"
 }
 tooltip_links() {
-  tooltip_link "Executive summary" chart_year "Tooltip outturn by year"
+  # the executive summary's chart_year keeps its default tooltip since 2026-12-10 (it shows real terms only and no other page
+  # shows the nominal series, so the nominal figure would be on hover only, ACC-04); the tooltip page stays for reuse
   tooltip_link "Variance" bar_variance_pct "Tooltip variance by group"
 }
 
 # -------------------------------------------------------------------------------------------------- page edits
-exec_labels() {
-  local P="$R/Executive summary.Page"
-  # the cards that show all budgets in 2025-26 prices sit beside DEL cards: say so in the title
-  q visuals title "$P/a_real.Visual" --text "Real terms, all budgets"
-  q visuals general "$P/a_real.Visual" --altText "Outturn of all budgets for 2025-26 in 2025-26 prices, in billions of pounds; not on the DEL basis of the cards beside it, and equal to the first card because the year is the price year"
-  q visuals title "$P/b_real.Visual" --text "Real terms, all budgets"
-  q visuals general "$P/b_real.Visual" --altText "Outturn of all budgets for 2026-27 to period 3 in 2025-26 prices, in billions of pounds; not on the DEL basis of the cards beside it"
-  # longer room for the category labels
-  q set "$P/chart_dept.Visual.categoryAxis.maxMarginFactor" --value 45
-  q set "$P/chart_budget.Visual.categoryAxis.maxMarginFactor" --value 40
-}
+# exec_labels was folded into build_report.sh exec_page when the page was redesigned (2026-12-08): the cards it
+# relabelled were removed and the margin of the departments chart is set where the chart is built.
 
 variance_finish() {
   local P="$R/Variance.Page" V="$R/Variance.Page/plan_check.Visual"
@@ -260,8 +313,9 @@ forecast_colours() {
 case "${1:-}" in
   forecast_colours) forecast_colours ;;
   theme) theme ;;
+  theme_redesign) theme_redesign ;;
   nav) nav ;;
-  exec_labels) exec_labels ;;
+  header_grid) header_grid ;;
   variance_finish) variance_finish ;;
   nhs_finish) nhs_finish ;;
   tooltips) tooltips ;;
@@ -272,6 +326,6 @@ case "${1:-}" in
   nav_copy) nav_copy "$2" ;;
   nav_mark) nav_mark "$2" ;;
   nav_style) nav_style "$2" "$3" "$4" ;;
-  *) echo "usage: finish_report.sh theme|nav|exec_labels|variance_finish|nhs_finish|tooltips|tooltip_links|nav_build|nav_copy|nav_mark|nav_style" >&2; exit 2 ;;
+  *) echo "usage: finish_report.sh theme|theme_redesign|nav|header_grid|variance_finish|nhs_finish|tooltips|tooltip_links|nav_build|nav_copy|nav_mark|nav_style" >&2; exit 2 ;;
 esac
 cat "$ERR" 2>/dev/null | head -20

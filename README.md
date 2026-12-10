@@ -48,7 +48,7 @@ Seven more, including a source unit error and the NHS cash flow, are in [docs/in
 
 ## The report
 
-![Executive summary: 2025-26 outturn, DEL plan, variance and variance per cent, with outturn by year and by department](screenshots/01_executive_summary.png)
+![Executive summary: three panels, the 2025-26 variance to the DEL plan, the year-to-date variance to the phased plan and total outturn of all budgets, over outturn by year in 2025-26 prices and the ten largest departments](screenshots/01_executive_summary.png)
 
 | | |
 |---|---|
@@ -58,7 +58,7 @@ Seven more, including a source unit error and the NHS cash flow, are in [docs/in
 
 All 15 pages, with the filters and the test behind each figure, are in [docs/pages.md](docs/pages.md). I followed the 30 steps of a
 click test by hand in Desktop on one machine: 29 pass and 1 is observed, not verified
-([click_test.csv](evidence/report/click_test.csv), [click-test.md](docs/click-test.md)). The 190 figures I read off the screenshots
+([click_test.csv](evidence/report/click_test.csv), [click-test.md](docs/click-test.md)). The 199 figures I read off the screenshots
 equal the DAX test results ([screenshot_figures.csv](evidence/report/screenshot_figures.csv)).
 
 ## How it fits together
@@ -144,3 +144,4 @@ hold-out; all three are named with their evidence in [docs/limitations.md](docs/
 
 All source data is public sector information under the Open Government Licence v3.0; sources and attribution are in [DATA_LICENCES.md](DATA_LICENCES.md).
 The code is released under the MIT licence; see [LICENSE](LICENSE).
+My design standard, [standards/design-rules.md](standards/design-rules.md), and the IBCS notes it builds on, [standards/ibcs.md](standards/ibcs.md), adapt the IBCS Standards and are under CC BY-SA 4.0, not MIT.
