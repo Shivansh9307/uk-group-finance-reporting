@@ -188,6 +188,18 @@
             "left": 0,
             "right": 0
           }
+        ],
+        "outline": [
+          {
+            "$id": "default",
+            "show": true,
+            "weight": 1,
+            "lineColor": {
+              "solid": {
+                "color": "#767676"
+              }
+            }
+          }
         ]
       }
     },

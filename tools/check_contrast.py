@@ -58,7 +58,46 @@ def pairs(theme: dict) -> list[tuple[str, str, str, str, float]]:
     for name in ("good", "bad", "null"):
         out.append(("mark", name, theme[name], white, 3.0))
     out.extend(series_pairs(white))
+    out.extend(nav_pairs(theme))
     return out
+
+
+def theme_colour(theme: dict, expr: dict) -> str:
+    """A ThemeDataColor reference as Desktop draws it: ColorId 2 onwards are the data colours, and a positive Percent mixes
+    the colour towards white (ColorId 2 at 0.8 drew #D9D9D9 from #404040, seen on the canvas 2026-12-10)."""
+    ref = expr["ThemeDataColor"]
+    assert ref["ColorId"] >= 2, ref
+    base = theme["dataColors"][ref["ColorId"] - 2].lstrip("#")
+    pct = float(ref.get("Percent", 0))
+    rgb = [int(base[i : i + 2], 16) for i in (0, 2, 4)]
+    rgb = [round(c + (255 - c) * pct) if pct >= 0 else round(c * (1 + pct)) for c in rgb]
+    return "#" + "".join(f"{c:02X}" for c in rgb)
+
+
+def nav_pairs(theme: dict) -> list[tuple[str, str, str, str, float]]:
+    """The page buttons (LAY-02, WCAG 1.4.11): the outline from the theme's button style against the page and against the
+    current-page fill, which is read from the executive summary's first button; and the button text on that fill."""
+    outline = next(
+        e["lineColor"]["solid"]["color"]
+        for e in theme["visualStyles"]["actionButton"]["*"]["outline"]
+        if e.get("$id") == "default"
+    )
+    page = theme["visualStyles"]["page"]["*"]["background"][0]["color"]["solid"]["color"]
+    fill = None
+    for f in sorted(PAGES.glob("*/page.json")):
+        if json.loads(f.read_text(encoding="utf-8")).get("displayName") != "Executive summary":
+            continue
+        objects = json.loads((f.parent / "visuals" / "nav_01" / "visual.json").read_text(encoding="utf-8"))["visual"]["objects"]
+        for entry in objects["fill"]:
+            colour = entry["properties"].get("fillColor")
+            if colour:
+                fill = theme_colour(theme, colour["solid"]["color"]["expr"])
+    assert fill, "no current-page fill on the executive summary's first button"
+    return [
+        ("control", "button outline against the page", outline, page, 3.0),
+        ("control", "button outline against the current-page fill", outline, fill, 3.0),
+        ("text", "button text (secondLevelElements) on the current-page fill", theme["secondLevelElements"], fill, 4.5),
+    ]
 
 
 def series_pairs(white: str) -> list[tuple[str, str, str, str, float]]:

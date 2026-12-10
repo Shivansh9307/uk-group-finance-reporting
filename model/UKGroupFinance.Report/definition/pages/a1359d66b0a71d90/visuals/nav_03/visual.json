@@ -1,5 +1,5 @@
 {
-  "name": "0c54582c67505bc9",
+  "name": "2ca8750f2fbf815e",
   "visual": {
     "visualType": "actionButton",
     "query": {
@@ -86,48 +86,11 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#E5E7EB'"
+                    "ThemeDataColor": {
+                      "ColorId": 2,
+                      "Percent": 0.8
                     }
                   }
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "default"
-          }
-        }
-      ],
-      "outline": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            }
-          }
-        },
-        {
-          "properties": {
-            "lineColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#D1D5DB'"
-                    }
-                  }
-                }
-              }
-            },
-            "weight": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
                 }
               }
             }

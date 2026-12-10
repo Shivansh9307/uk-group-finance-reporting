@@ -50,6 +50,13 @@ theme_redesign() {
   q theme set-formatting "$R" "cardVisual.*.border.show" --value false
   q theme set-formatting "$R" "cardVisual.*.outline.show" --value false
   q theme set-formatting "$R" "*.*.valueAxis.gridlineShow" --value false
+  # LAY-02 and COL-04 (review of 2026-12-10): a button keeps an outline, so it reads as a control, in #767676 (4.54:1 on
+  # white, 3.22:1 on the current-page fill; WCAG 1.4.11), set once here and not as a hex value per button. Desktop applies
+  # a button entry only under the state id "default" (a flat entry was ignored, and so was a "disabled" fill), seen on the
+  # canvas 2026-12-10
+  q theme set-formatting "$R" "actionButton.default.outline.show" --value true
+  q theme set-formatting "$R" "actionButton.default.outline.weight" --value 1
+  q theme set-formatting "$R" "actionButton.default.outline.lineColor" --json '{"solid":{"color":"#767676"}}'
 }
 
 # ------------------------------------------------------------------------------------------------------------- nav
@@ -60,17 +67,20 @@ NAV_PAGES=("Executive summary|Summary" "P&L statement|P&L" "Variance|Variance" "
   "Data controls|Controls" "NHS balance sheet|NHS balance" "NHS cash flow|NHS cash flow" \
   "NHS elimination control|NHS control" "Pay bridge|Pay bridge" "Forecast accuracy|Forecast" "Allocation and what-if|Allocation")
 
-# nav_style PAGE I current|plain: the look of button I (1 to 11) of a page; the button of the page itself is a light grey
-# with bold text (Desktop also draws a page-navigation button of the page it is on as disabled)
+# nav_style PAGE I current|plain: the look of button I (1 to 11) of a page; the button of the page itself has bold text and
+# a light grey fill. The fill is a theme reference, the first data colour (#404040) lightened by 80 per cent (#D9D9D9 on the
+# canvas), not a hex value (COL-04)
 nav_style() {
   local P="$R/$1.Page" name target
   name=$(printf 'nav_%02d' "$2"); target="${NAV_PAGES[$(($2 - 1))]%%|*}"
   if [ "$3" = "current" ]; then
-    q set "$P/$name.Visual.fill.fillColor" --value "#E5E7EB"
+    q set "$P/$name.Visual.fill.show" --value true
+    q set "$P/$name.Visual.fill.transparency" --value 0
+    q set "$P/$name.Visual.fill.fillColor" --json '{"solid":{"color":{"expr":{"ThemeDataColor":{"ColorId":2,"Percent":0.8}}}}}'
     q set "$P/$name.Visual.text.bold" --value true
     q visuals general "$P/$name.Visual" --altText "$target: this page"
   else
-    q set "$P/$name.Visual.fill.fillColor" --value "#FFFFFF"
+    q set "$P/$name.Visual.fill.show" --value false
     q set "$P/$name.Visual.text.bold" --value false
     q visuals general "$P/$name.Visual" --altText "Go to the page $target"
   fi
@@ -103,11 +113,6 @@ nav_build() {
     q set "$P/$name.Visual.text.fontSize" --value 10
     q set "$P/$name.Visual.text.horizontalAlignment" --value center
     q set "$P/$name.Visual.text.verticalAlignment" --value middle
-    q set "$P/$name.Visual.fill.show" --value true
-    q set "$P/$name.Visual.fill.transparency" --value 0
-    q set "$P/$name.Visual.outline.show" --value true
-    q set "$P/$name.Visual.outline.lineColor" --value "#D1D5DB"
-    q set "$P/$name.Visual.outline.weight" --value 1
     q visuals title "$P/$name.Visual" --no-show
     nav_style "$page" "$i" plain
   done
