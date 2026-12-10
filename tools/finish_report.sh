@@ -258,7 +258,8 @@ tooltip_link() { # PAGE VISUAL TOOLTIP_PAGE
   q set "$R/$1.Page/$2.Visual.visualTooltip.section" --value "$id"
 }
 tooltip_links() {
-  tooltip_link "Executive summary" chart_year "Tooltip outturn by year"
+  # the executive summary's chart_year keeps its default tooltip since 2026-12-10 (it shows real terms only and no other page
+  # shows the nominal series, so the nominal figure would be on hover only, ACC-04); the tooltip page stays for reuse
   tooltip_link "Variance" bar_variance_pct "Tooltip variance by group"
 }
 

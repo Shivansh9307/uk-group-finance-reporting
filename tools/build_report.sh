@@ -275,13 +275,27 @@ exec_page() {
   for v in p3_outturn p3_del p3_ame p3_nonbudget; do vf "$v" "Fiscal Year" "Financial Year" 2025-26; done
 
   # the charts (y 392, h 288)
-  visual lineChart chart_year "Outturn by year, nominal and in 2025-26 prices" 24 392 520 288 \
-    "Line chart of outturn of all budgets by financial year from 2018-19 to 2025-26, nominal (dark grey) and in 2025-26 prices (light grey), in billions of pounds" \
-    "Category:Fiscal Year.Financial Year" "Y:Fact Outturn.Outturn" "Y:Fact Outturn.Outturn (real terms)"
+  # outturn by year in real terms only, as labelled columns (review of 2026-12-10): eight periods are columns (CHT-01), the
+  # labels replace the value axis, gridlines, axis title and legend (CHT-04), one series on one axis from zero (CHT-05), and
+  # the title states the price base (CHT-10). The columns take the first data colour of the theme, the actual grey (VAR-01,
+  # COL-01). Labels in whole billions: four digits where a value needs one to stay in billions (TXT-01). The default tooltip
+  # shows the year and the value: the report-page tooltip with the nominal figure is no longer linked here, because no other
+  # page shows nominal outturn by year and a figure must not be on hover only (ACC-04)
+  visual clusteredColumnChart chart_year "Outturn by year, all budgets, in 2025-26 prices" 24 392 520 288 \
+    "Column chart of outturn of all budgets by financial year from 2018-19 to 2025-26, in 2025-26 prices, in billions of pounds; each column is labelled with its value" \
+    "Category:Fiscal Year.Financial Year" "Y:Fact Outturn.Outturn (real terms)"
   vf chart_year "Fiscal Year" "Financial Year" 2018-19 2019-20 2020-21 2021-22 2022-23 2023-24 2024-25 2025-26
   q visuals sort "$P/chart_year.Visual" -f "Fiscal Year.Financial Year" -d Ascending
-  q set "$P/chart_year.Visual.valueAxis.labelDisplayUnits" --value 1
+  q visuals labels "$P/chart_year.Visual" --show
+  q set "$P/chart_year.Visual.labels.labelDisplayUnits" --value 1
+  q set "$P/chart_year.Visual.labels.labelPrecision" --value 0
+  q set "$P/chart_year.Visual.valueAxis.show" --value false
   q set "$P/chart_year.Visual.valueAxis.start" --value 0
+  q set "$P/chart_year.Visual.valueAxis.showAxisTitle" --value false
+  q set "$P/chart_year.Visual.valueAxis.gridlineShow" --value false
+  q set "$P/chart_year.Visual.categoryAxis.showAxisTitle" --value false
+  q set "$P/chart_year.Visual.categoryAxis.fontSize" --value 10
+  q set "$P/chart_year.Visual.legend.show" --value false
   visual clusteredBarChart chart_dept "Ten largest departments, 2025-26 outturn (current structure)" 560 392 696 288 \
     "Bar chart of the ten departments of the current structure with the largest outturn in 2025-26, in billions of pounds, largest first" \
     "Category:Department (current structure).Department" "Y:Fact Outturn.Outturn (current structure)"

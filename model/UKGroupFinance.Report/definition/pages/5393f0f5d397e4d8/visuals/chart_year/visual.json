@@ -1,7 +1,7 @@
 {
   "name": "chart_year",
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "clusteredColumnChart",
     "query": {
       "queryState": {
         "Category": {
@@ -24,20 +24,6 @@
         },
         "Y": {
           "projections": [
-            {
-              "queryRef": "Fact Outturn.Outturn",
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Fact Outturn"
-                    }
-                  },
-                  "Property": "Outturn"
-                }
-              },
-              "nativeQueryRef": "Outturn"
-            },
             {
               "queryRef": "Fact Outturn.Outturn (real terms)",
               "field": {
@@ -75,9 +61,16 @@
       }
     },
     "objects": {
-      "valueAxis": [
+      "labels": [
         {
           "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
@@ -85,10 +78,77 @@
                 }
               }
             },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
             "start": {
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "gridlineShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -111,7 +171,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Outturn by year, nominal and in 2025-26 prices'"
+                  "Value": "'Outturn by year, all budgets, in 2025-26 prices'"
                 }
               }
             }
@@ -137,27 +197,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Line chart of outturn of all budgets by financial year from 2018-19 to 2025-26, nominal (dark grey) and in 2025-26 prices (light grey), in billions of pounds'"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "visualTooltip": [
-        {
-          "properties": {
-            "type": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Canvas'"
-                }
-              }
-            },
-            "section": {
-              "expr": {
-                "Literal": {
-                  "Value": "'50fff64221e3d9c4'"
+                  "Value": "'Column chart of outturn of all budgets by financial year from 2018-19 to 2025-26, in 2025-26 prices, in billions of pounds; each column is labelled with its value'"
                 }
               }
             }
@@ -178,7 +218,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "fc16f86bb39c24ad9b1e",
+        "name": "58bd5c3a8d4d395f6953",
         "field": {
           "Column": {
             "Expression": {
