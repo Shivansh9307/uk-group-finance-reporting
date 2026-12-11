@@ -19,6 +19,7 @@ MEASURES = [
 
 
 def generate(root):
+    assert model_expected.price_base_year(root) == model_expected.REAL_BASE_YEAR
     factor = model_expected.real_terms_factors(root)
     assert factor[model_expected.REAL_BASE_YEAR] == Decimal(1), factor[model_expected.REAL_BASE_YEAR]
     return COLUMNS, [[m, Decimal(0), 0] for m in MEASURES]

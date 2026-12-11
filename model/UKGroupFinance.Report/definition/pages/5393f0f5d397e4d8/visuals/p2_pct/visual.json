@@ -73,6 +73,13 @@
                   "Value": "'left'"
                 }
               }
+            },
+            "showBlankAs": {
+              "expr": {
+                "Literal": {
+                  "Value": "'–'"
+                }
+              }
             }
           },
           "selector": {
@@ -94,6 +101,41 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            },
+            "topMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottomMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "leftMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "rightMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "paddingIndividual": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -183,7 +225,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Variance to the derived phased plan as a percentage, DEL, year to date to June 2026'"
+                  "Value": "'Variance to the derived phased plan as a percentage, DEL, year to date of the latest release'"
                 }
               }
             }
@@ -204,61 +246,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "16652a979bd544eb95ee",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Fiscal Year"
-              }
-            },
-            "Property": "Financial Year"
-          }
-        },
-        "type": "Categorical",
-        "howCreated": "User",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "d",
-              "Entity": "Fiscal Year",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "d"
-                          }
-                        },
-                        "Property": "Financial Year"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'2026-27'"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "name": "4b0253aa08a862a64513",
+        "name": "78b10d7a2b58ab1e8744",
         "field": {
           "Column": {
             "Expression": {
@@ -266,7 +254,7 @@
                 "Entity": "Fiscal Period"
               }
             },
-            "Property": "Period Number"
+            "Property": "Is Year To Date"
           }
         },
         "type": "Categorical",
@@ -292,7 +280,7 @@
                             "Source": "d"
                           }
                         },
-                        "Property": "Period Number"
+                        "Property": "Is Year To Date"
                       }
                     }
                   ],
@@ -300,61 +288,7 @@
                     [
                       {
                         "Literal": {
-                          "Value": "3L"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "name": "659f34b6a0e45e9d5721",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Time Intelligence"
-              }
-            },
-            "Property": "Time Calculation"
-          }
-        },
-        "type": "Categorical",
-        "howCreated": "User",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "d",
-              "Entity": "Time Intelligence",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "d"
-                          }
-                        },
-                        "Property": "Time Calculation"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'YTD'"
+                          "Value": "true"
                         }
                       }
                     ]

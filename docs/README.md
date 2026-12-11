@@ -11,6 +11,7 @@ Every claim in these pages is labelled **tested** (with the command and the resu
 | [reconciliation.md](reconciliation.md) | from the published file to the warehouse: the controls, the plan variance reconciliation, the known residuals |
 | [pages.md](pages.md) | the fifteen report pages, what each shows, which filters are fixed, which test is behind each figure |
 | [click-test.md](click-test.md) | the thirty steps I followed by hand in Desktop, and what happened |
+| [manual-steps.md](manual-steps.md) | the clicks in Desktop that `pbir` cannot make (alt text bound to a measure, tab order), and how I check them after Save |
 | [limitations.md](limitations.md) | the gaps I know about, what I designed and did not run, what I would do next |
 | [open-questions.md](open-questions.md) | the questions about the data that I could not settle |
 | [register.md](register.md) | every real, authored, derived and synthetic table, and why it cannot reach a real total |

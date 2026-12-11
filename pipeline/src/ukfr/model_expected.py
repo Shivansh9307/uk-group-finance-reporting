@@ -78,7 +78,8 @@ def cpi_values(root: Path) -> tuple[list[dict], str]:
     return out, latest
 
 
-# Real terms: the default vintage of the model's Deflator table and the price base of the real-terms measures.
+# Real terms: the default vintage of the model's Deflator table and the price base the real-terms measures have today
+# (test 773 checks that price_base_year still finds it).
 DEFAULT_DEFLATOR_VINTAGE = "2026-10-budget"
 REAL_BASE_YEAR = "2025-26"
 
@@ -92,9 +93,22 @@ def real_terms_index(root: Path) -> dict[str, Decimal]:
     }
 
 
+def price_base_year(root: Path) -> str:
+    """The year whose published index is 100 in the default vintage: the price base of the real-terms measures, found as
+    the model finds it (Real.BaseYear), here from the pinned workbook. Exactly one year must have index 100."""
+    years = [
+        d["financial_year"]
+        for d in deflator_values(root)
+        if d["vintage_id"] == DEFAULT_DEFLATOR_VINTAGE and d["index_published"] == 100
+    ]
+    if len(years) != 1:
+        raise ValueError(f"the default deflator vintage has {len(years)} years with index 100: {years}")
+    return years[0]
+
+
 def real_terms_factors(root: Path) -> dict[str, Decimal]:
     """Financial year -> index of the base year divided by the index of the year: what an amount of that year is
-    multiplied by to be in 2025-26 prices."""
+    multiplied by to be in the prices of the base year (price_base_year, 2025-26 today)."""
     index = real_terms_index(root)
-    base = index[REAL_BASE_YEAR]
+    base = index[price_base_year(root)]
     return {year: base / value for year, value in index.items()}

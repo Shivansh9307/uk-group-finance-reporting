@@ -1,0 +1,20 @@
+// The reporting position the executive summary filters on, as the latest release sets it: the current year, the last
+// full year, the closed years (the trend chart), the latest period and the year to date (the second panel). One row per
+// flagged member.
+EVALUATE
+UNION (
+    SELECTCOLUMNS ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Current Year] ), "flag", "current_year", "member", 'Fiscal Year'[Financial Year] ),
+    SELECTCOLUMNS ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] ), "flag", "last_full_year", "member", 'Fiscal Year'[Financial Year] ),
+    SELECTCOLUMNS ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Closed Year] ), "flag", "closed_year", "member", 'Fiscal Year'[Financial Year] ),
+    SELECTCOLUMNS (
+        FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Latest Period] ),
+        "flag", "latest_period",
+        "member", 'Fiscal Period'[Financial Year] & " " & 'Fiscal Period'[Period]
+    ),
+    SELECTCOLUMNS (
+        FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Year To Date] ),
+        "flag", "year_to_date",
+        "member", 'Fiscal Period'[Financial Year] & " " & 'Fiscal Period'[Period]
+    )
+)
+ORDER BY [flag], [member]

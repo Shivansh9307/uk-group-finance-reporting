@@ -70,6 +70,22 @@ RETURN
     'Fact Forecast Accuracy (derived)'[Forecast Line] = ""Pay line (A101, resource DEL)""
 )","","""0.0%;-0.0%;0.0%""",False,"Forecast accuracy"
 "Fact Outturn","Comparison Amount","The measure to put in a visual together with the Scenario Comparison items. On its own it is Outturn (plan basis), the Actual of a comparison. The Scenario Comparison items act only on this measure and pass every other measure through unchanged.","[Outturn (plan basis)]","","""\£#,##0""""k"""";-\£#,##0""""k"""";\£0""""k""""""",False,"Plan"
+"Fact Outturn","Department Chart Alt Text","The alt text of the executive summary's department chart with its main finding: the largest department of the last full year on the current structure, its outturn in billions, and the share of all departmental outturn that the ten largest hold. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.","VAR FullYear = MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] ), 'Fiscal Year'[Financial Year] )
+VAR Departments =
+    CALCULATETABLE (
+        ADDCOLUMNS ( VALUES ( 'Department (current structure)'[Department] ), ""@v"", [Outturn (current structure)] ),
+        REMOVEFILTERS ( 'Fiscal Period' ),
+        REMOVEFILTERS ( 'Fiscal Year' ),
+        'Fiscal Year'[Is Last Full Year] = TRUE ()
+    )
+VAR Largest = TOPN ( 1, Departments, [@v], DESC )
+VAR TopTen = TOPN ( 10, Departments, [@v], DESC )
+RETURN
+    ""Bar chart of the ten departments with the largest outturn in "" & FullYear & "", current structure. ""
+        & MAXX ( Largest, 'Department (current structure)'[Department] ) & "" is the largest at £""
+        & FORMAT ( DIVIDE ( MAXX ( Largest, [@v] ), 1000000 ), ""#,0"" ) & ""bn; the ten together are ""
+        & FORMAT ( DIVIDE ( SUMX ( TopTen, [@v] ), SUMX ( Departments, [@v] ) ), ""0%"" ) & "" of all departmental outturn.""","","",False,"Report Labels"
+"Fact Outturn","Department Chart Title","The title of the executive summary's department chart, for example ""Ten largest departments, 2025-26 outturn (current structure)"": the last full year of the latest release. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.","""Ten largest departments, "" & MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] ), 'Fiscal Year'[Financial Year] ) & "" outturn (current structure)""","","",False,"Report Labels"
 "Fact Outturn","Department Group Rank (YTD Variance %)","Rank of the Spending Review group in context among the groups that have a value, by the year-to-date variance % (the Variance % item of Scenario Comparison under the YTD item of Time Intelligence, taken on Comparison Amount), the largest first (1 is the biggest overspend against plan); equal values share a rank and the next rank is skipped. BLANK where the group has no plan or no outturn on the plan's basis. The plan is published by group, not by current department, so the rank is over Spending Review groups. A year-to-date plan exists only at period 12 or for a whole year, so a month before the year end gives BLANK. Each group's value is worked out once, in ADDCOLUMNS, and RANKX ranks that column; it returns the same ranks as the plain form kept hidden as Department Group Rank (YTD Variance %) (naive). Use it with no Time Intelligence or Scenario Comparison item selected.","VAR YtdVariancePercent =
     CALCULATE ( [Comparison Amount], 'Time Intelligence'[Time Calculation] = ""YTD"", 'Scenario Comparison'[Comparison] = ""Variance %"" )
 VAR Groups =
@@ -113,10 +129,34 @@ RETURN
 "Fact Outturn","Estimated Mapping Share","The share of the outturn in context that comes from lines mapped to the current department by an estimated driver: Outturn (estimated mapping) over Outturn (current structure), on net amounts. 0 where the department has outturn and no estimated line; BLANK where it has no outturn or the net outturn is zero. On net amounts it can exceed 100% or be negative where the department's net outturn is small; read it with the amount.","VAR Total = [Outturn (current structure)]
 RETURN
     IF ( ISBLANK ( Total ), BLANK (), DIVIDE ( COALESCE ( [Outturn (estimated mapping)], 0 ), Total ) )","","""0.0%;-0.0%;0.0%""",False,"Current Structure"
+"Fact Outturn","Full Year Message","The full-year clause of the executive summary's headline, for example ""2025-26 closed £8.5bn (1.3%) under plan"": the last full year's outturn on the plan's basis against the plan, with the status word from [Plan Status] put as a direction (PlanStatus.Phrase). Under plan is favourable because the page shows spending only. BLANK when there is no status. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.","VAR FullYear = MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] ), 'Fiscal Year'[Financial Year] )
+VAR Code = Position.LastFullYear ( [Plan Status] )
+VAR Actual = Position.LastFullYear ( [Outturn (plan basis)] )
+VAR PlanAmount = Position.LastFullYear ( [Plan] )
+RETURN
+    IF ( NOT ISBLANK ( Code ), FullYear & "" closed "" & PlanStatus.Phrase ( Code, Actual - PlanAmount, PlanAmount, ""plan"" ) )","","",False,"Report Labels"
+"Fact Outturn","Full Year Panel Subtitle","The subtitle of the executive summary's first panel: [Plan Source and Grain] for the last full year, the plan source and edition and the grain it is published at. The empty string appended is deliberate: Desktop showed the panel title in place of a measure-driven subtitle whose measure only passed another measure's text through (2026-12-11), and drew it once the measure built a new string. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.","VAR Source = Position.LastFullYear ( [Plan Source and Grain] )
+RETURN
+    Source & """"","","",False,"Report Labels"
+"Fact Outturn","Full Year Panel Title","The title of the executive summary's first panel, for example ""Variance to plan, 2025-26 full year (DEL)"": the last full year of the latest release. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.","""Variance to plan, "" & MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] ), 'Fiscal Year'[Financial Year] ) & "" full year (DEL)""","","",False,"Report Labels"
 "Fact Outturn","Gross Restatement in Release","The size of what the release or releases in context restated, in GBP thousands: the sum of the absolute deltas with a Revision Number above 0, so a restatement upward on one line and downward on another do not net off. The measure for how much was restated, as against how much moved. The rows flagged in Data Quality Issue (the NHS Pension Scheme unit error and its offsetting line) are counted here, trillions in two releases: see the excluding-flagged-rows variant.","CALCULATE ( SUMX ( 'Fact Outturn', ABS ( 'Fact Outturn'[Amount Delta] ) ), 'Fact Outturn'[Revision Number] > 0 )","","""\£#,##0""""k"""";-\£#,##0""""k"""";\£0""""k""""""",False,"Restatement"
 "Fact Outturn","Gross Restatement in Release (excl. flagged)","Gross Restatement in Release with the rows flagged in Data Quality Issue left out (the thirteen delta rows of the two NHS Pension Scheme lines that carry a unit error, X903A002 and its offsetting line X903A003). What is left out is each flagged line-month as a whole, from the release that set the wrong amount to the release that corrected it, so the genuine amounts netted into the offsetting line in those months go too. Use it for the gross restatement page; the net measures need no exclusion.","Restate.Unflagged ( [Gross Restatement in Release] )","","""\£#,##0""""k"""";-\£#,##0""""k"""";\£0""""k""""""",False,"Restatement\Excluding flagged rows"
 "Fact Outturn","Gross Revision in Release","The size of everything the release or releases in context changed, in GBP thousands: the sum of the absolute deltas, so increases and decreases do not net off. It includes lines reported for the first time, so in the first release of a year it is the size of the whole year to date. It counts the rows flagged in Data Quality Issue (the NHS Pension Scheme unit error and its offsetting line), which run to trillions in two releases: the excluding-flagged-rows variant leaves them out.","SUMX ( 'Fact Outturn', ABS ( 'Fact Outturn'[Amount Delta] ) )","","""\£#,##0""""k"""";-\£#,##0""""k"""";\£0""""k""""""",False,"Restatement"
 "Fact Outturn","Gross Revision in Release (excl. flagged)","Gross Revision in Release with the rows flagged in Data Quality Issue left out (the thirteen delta rows of the two NHS Pension Scheme lines that carry a unit error, X903A002 and its offsetting line X903A003). What is left out is each flagged line-month as a whole, from the release that set the wrong amount to the release that corrected it, so the genuine amounts netted into the offsetting line in those months go too. Use it for the gross restatement page; the net measures need no exclusion.","Restate.Unflagged ( [Gross Revision in Release] )","","""\£#,##0""""k"""";-\£#,##0""""k"""";\£0""""k""""""",False,"Restatement\Excluding flagged rows"
+"Fact Outturn","Headline Message","The headline sentence of the executive summary (MSG-02): the full-year clause and the year-to-date clause, joined by ""and"" when both statuses point the same way (the sign of the status code: under, on or over plan) and ""but"" when they differ. Direction words replace signs (VAR-03, conflict C19); under plan is favourable because the page shows spending only. When both status codes are 2 (forecasting risks) it says so once, so the longest sentence stays on one line at 12 pt. The full-year clause alone after a year-end release. It reads the same status measures and positions as the panels, and no threshold. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.","VAR FullYearText = [Full Year Message]
+VAR YearToDateText = [Year to Date Message]
+VAR FullYearCode = Position.LastFullYear ( [Plan Status] )
+VAR YearToDateCode = Position.YearToDate ( [Phased Plan Status] )
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( FullYearText ), BLANK (),
+        ISBLANK ( YearToDateText ), FullYearText & ""."",
+        FullYearCode = 2 && YearToDateCode = 2,
+            SUBSTITUTE ( FullYearText, PlanStatus.RiskSuffix (), """" ) & "", and ""
+                & SUBSTITUTE ( YearToDateText, PlanStatus.RiskSuffix (), """" ) & "", both enough to flag as forecasting risks."",
+        FullYearText & IF ( SIGN ( FullYearCode ) = SIGN ( YearToDateCode ), "", and "", "", but "" ) & YearToDateText & "".""
+    )","","",False,"Report Labels"
 "Fact Outturn","Latest Release in View","The month of the latest OSCAR in-year release in the model, for example Sep 2026, whatever is selected. A label for page headers; it holds no amount.","MAXX ( FILTER ( ALL ( Release ), Release[Is Latest Release] = TRUE () ), Release[Release] )","","",False,"Report Labels"
 "Fact Outturn","Machinery of Government Transfer","What the change of structure moved into the department, in GBP thousands: Outturn (current structure) less Outturn (as reported structure). Positive means the department holds more today than it was reported with; negative means lines it was reported with now sit in another department. Added over all departments of the current structure it is zero (tested for every year and release). BLANK where both are BLANK.","VAR CurrentStructure = [Outturn (current structure)]
 VAR AsReported = [Outturn (as reported structure)]
@@ -172,6 +212,8 @@ RETURN
 "Fact Outturn","Outturn as First Reported","The outturn as first reported, in GBP thousands: the sum of the deltas with Revision Number 0, that is the amount each line and month had in the release that first reported it, over the releases up to the as-at release (the highest release in context, or the latest). A line first reported later is counted at its first amount, so this is not the total of the first release of the year.","VAR AsAt = MAX ( 'Release'[Release Sequence] )
 RETURN
     CALCULATE ( [Outturn], 'Fact Outturn'[Revision Number] = 0, FILTER ( ALL ( 'Release' ), 'Release'[Release Sequence] <= AsAt ) )","","""\£#,##0""""k"""";-\£#,##0""""k"""";\£0""""k""""""",False,"Restatement"
+"Fact Outturn","Outturn Panel Title","The title of the executive summary's third panel, for example ""Outturn, all budgets, 2025-26"": the last full year of the latest release. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.","""Outturn, all budgets, "" & MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] ), 'Fiscal Year'[Financial Year] )","","",False,"Report Labels"
+"Fact Outturn","Price Base Year","The base year of the real-terms measures, for example 2025-26 (Real.BaseYear): the financial year whose published GDP deflator index is 100 in the default vintage, the year Real.Deflate rebases to. For titles and alt text that name the price base. BLANK unless the vintage has exactly one such year.","Real.BaseYear ()","","",False,"Real Terms"
 "Fact Outturn","Restatement in Release","The part of Revision in Release that changes a figure an earlier release had already reported, in GBP thousands: the deltas with a Revision Number above 0. It is the restatement proper; a delta with Revision Number 0 is a month or line reported for the first time.","CALCULATE ( SUM ( 'Fact Outturn'[Amount Delta] ), 'Fact Outturn'[Revision Number] > 0 )","","""\£#,##0""""k"""";-\£#,##0""""k"""";\£0""""k""""""",False,"Restatement"
 "Fact Outturn","Revision %","Revision since First Reported as a share of the absolute outturn as first reported. BLANK where nothing was first reported or the first-reported amount is zero. Not an additive measure: a total is the ratio of the totals. Needs no data-quality exclusion: the NHS Pension Scheme unit error and its offsetting line net to a small amount, and both are flagged, so a view that left out only one of them would make the ratio worse, not better.","VAR FirstReported = [Outturn as First Reported]
 RETURN
@@ -215,6 +257,79 @@ RETURN
 VAR PlanAmount = [Statement Plan]
 RETURN
     IF ( ISBLANK ( Actual ) || ISBLANK ( PlanAmount ), BLANK (), DIVIDE ( Actual - PlanAmount, ABS ( PlanAmount ) ) )","","""0.0%;-0.0%;0.0%""",False,"Statement"
+"Fact Outturn","Trend Chart Alt Text","The alt text of the executive summary's trend chart with its main finding: the span of closed years, the last full year's outturn in the prices of [Price Base Year] and its change since the first year, and the highest year. Billions to the nearest whole number. The years are the closed years ('Fiscal Year'[Is Closed Year]), the chart's own filter. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.","VAR Years =
+    CALCULATETABLE (
+        ADDCOLUMNS ( FILTER ( VALUES ( 'Fiscal Year'[Financial Year] ), NOT ISBLANK ( [Outturn (real terms)] ) ), ""@v"", [Outturn (real terms)] ),
+        REMOVEFILTERS ( 'Fiscal Period' ),
+        REMOVEFILTERS ( 'Fiscal Year' ),
+        'Fiscal Year'[Is Closed Year] = TRUE ()
+    )
+VAR FirstYear = MINX ( Years, 'Fiscal Year'[Financial Year] )
+VAR LastYear = MAXX ( Years, 'Fiscal Year'[Financial Year] )
+VAR FirstValue = MAXX ( FILTER ( Years, 'Fiscal Year'[Financial Year] = FirstYear ), [@v] )
+VAR LastValue = MAXX ( FILTER ( Years, 'Fiscal Year'[Financial Year] = LastYear ), [@v] )
+VAR Peak = TOPN ( 1, Years, [@v], DESC )
+VAR Change = DIVIDE ( LastValue - FirstValue, FirstValue )
+RETURN
+    ""Column chart of outturn of all budgets by financial year, "" & FirstYear & "" to "" & LastYear & "", in "" & [Price Base Year] & "" prices. ""
+        & LastYear & "" was £"" & FORMAT ( DIVIDE ( LastValue, 1000000 ), ""#,0"" ) & ""bn, "" & FORMAT ( ABS ( Change ), ""0%"" )
+        & IF ( Change >= 0, "" above "", "" below "" ) & FirstYear & ""; the highest year was ""
+        & MAXX ( Peak, 'Fiscal Year'[Financial Year] ) & "" at £"" & FORMAT ( DIVIDE ( MAXX ( Peak, [@v] ), 1000000 ), ""#,0"" ) & ""bn.""","","",False,"Report Labels"
+"Fact Outturn","Trend Chart Title","The title of the executive summary's trend chart, for example ""Outturn by year, all budgets, in 2025-26 prices"": the price base from [Price Base Year], so the title names the prices the chart is in.","""Outturn by year, all budgets, in "" & [Price Base Year] & "" prices""","","",False,"Report Labels"
+"Fact Outturn","Year to Date Message","The year-to-date clause of the executive summary's headline, for example ""2026-27 is £3.2bn (2.0%) over its phased plan to June"": the current year to date against the phased plan (derived), with the status word from [Phased Plan Status] put as a direction. Under plan is favourable because the page shows spending only. BLANK after a year-end release, when there is no year to date. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.","VAR YearToDate = FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Year To Date] )
+VAR CurrentYear = MAXX ( YearToDate, 'Fiscal Period'[Financial Year] )
+VAR MonthName = FORMAT ( MAXX ( FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Latest Period] ), 'Fiscal Period'[Month Start Date] ), ""mmmm"" )
+VAR Code = Position.YearToDate ( [Phased Plan Status] )
+VAR Actual = Position.YearToDate ( [Outturn (plan basis)] )
+VAR PhasedPlan = Position.YearToDate ( [Plan (phased)] )
+RETURN
+    IF (
+        NOT ISBLANK ( Code ),
+        CurrentYear & "" is "" & PlanStatus.Phrase ( Code, Actual - PhasedPlan, PhasedPlan, ""its phased plan to "" & MonthName )
+    )","","",False,"Report Labels"
+"Fact Outturn","Year to Date Outturn Alt Text","The alt text of the executive summary's second-panel outturn card, for example ""Outturn on the plan's basis, DEL, year to date to June 2026: £163.4bn"", in billions to one decimal (Position.YearToDateAltText). After a year-end release, ""not yet available"". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.","Position.YearToDateAltText (
+    ""Outturn on the plan's basis, DEL"",
+    FORMAT ( DIVIDE ( Position.YearToDate ( [Outturn (plan basis)] ), 1000000 ), ""£#,0.0"" ) & ""bn""
+)","","",False,"Report Labels"
+"Fact Outturn","Year to Date Panel Subtitle","The subtitle of the executive summary's second panel: [Plan Source and Grain] for the current year, with the derived monthly phasing named. After a year-end release it says why the panel is empty and where the closed year is, for example ""No 2026-27 data released yet. Full-year 2025-26 is in the first panel."" The following year is built from the current year's start, so it is named even when 'Fiscal Year' has no row for it yet. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.","VAR HasYearToDate = NOT ISEMPTY ( FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Year To Date] ) )
+VAR CurrentStart = MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Current Year] ), 'Fiscal Year'[Year Start] )
+VAR CurrentYear = MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Current Year] ), 'Fiscal Year'[Financial Year] )
+VAR FollowingYear = FORMAT ( CurrentStart + 1, ""0"" ) & ""-"" & RIGHT ( FORMAT ( CurrentStart + 2, ""0"" ), 2 )
+RETURN
+    IF (
+        HasYearToDate,
+        CALCULATE ( [Plan Source and Grain], REMOVEFILTERS ( 'Fiscal Period' ), REMOVEFILTERS ( 'Fiscal Year' ), 'Fiscal Year'[Is Current Year] = TRUE () )
+            & ""; derived monthly phasing"",
+        ""No "" & FollowingYear & "" data released yet. Full-year "" & CurrentYear & "" is in the first panel.""
+    )","","",False,"Report Labels"
+"Fact Outturn","Year to Date Panel Title","The title of the executive summary's second panel, for example ""Variance to phased plan, YTD to Jun 2026 (DEL)"": the latest period of the latest release. After a year-end release, when there is no year to date, ""Variance to phased plan, no year to date yet (DEL)"". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.","VAR LatestMonth = MAXX ( FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Latest Period] ), 'Fiscal Period'[Month Start Date] )
+VAR HasYearToDate = NOT ISEMPTY ( FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Year To Date] ) )
+RETURN
+    IF (
+        HasYearToDate,
+        ""Variance to phased plan, YTD to "" & FORMAT ( LatestMonth, ""mmm yyyy"" ) & "" (DEL)"",
+        ""Variance to phased plan, no year to date yet (DEL)""
+    )","","",False,"Report Labels"
+"Fact Outturn","Year to Date Phased Plan Alt Text","The alt text of the executive summary's second-panel phased plan card, for example ""Phased plan (derived), DEL, year to date to June 2026: £160.2bn"", in billions to one decimal (Position.YearToDateAltText). After a year-end release, ""not yet available"". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.","Position.YearToDateAltText (
+    ""Phased plan (derived), DEL"",
+    FORMAT ( DIVIDE ( Position.YearToDate ( [Plan (phased)] ), 1000000 ), ""£#,0.0"" ) & ""bn""
+)","","",False,"Report Labels"
+"Fact Outturn","Year to Date Status Alt Text","The alt text of the executive summary's second-panel status card, for example ""Status against the phased plan, DEL, year to date to June 2026: Over plan"" (Position.YearToDateAltText). After a year-end release, ""not yet available"". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.","Position.YearToDateAltText ( ""Status against the phased plan, DEL"", Position.YearToDate ( [Phased Plan Status Word] ) )","","",False,"Report Labels"
+"Fact Outturn","Year to Date Variance % Alt Text","The alt text of the executive summary's second-panel variance % card, for example ""Variance to phased plan as a percentage, DEL, year to date to June 2026: 2.0% over the phased plan"": the percentage rounded to 0.1% as the card shows it, with a direction word (Position.YearToDateAltText). After a year-end release, ""not yet available"". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.","VAR Rounded = ROUND ( Position.YearToDate ( [Variance to Phased Plan %] ), 3 )
+VAR Words =
+    SWITCH (
+        TRUE (),
+        Rounded < 0, FORMAT ( - Rounded, ""0.0%"" ) & "" under the phased plan"",
+        Rounded > 0, FORMAT ( Rounded, ""0.0%"" ) & "" over the phased plan"",
+        ""0.0%, on the phased plan""
+    )
+RETURN
+    Position.YearToDateAltText ( ""Variance to phased plan as a percentage, DEL"", Words )","","",False,"Report Labels"
+"Fact Outturn","Year to Date Variance Alt Text","The alt text of the executive summary's second-panel variance card, for example ""Variance to phased plan, DEL, year to date to June 2026: £3.2bn (2.0%) over the phased plan"" (Position.YearToDateAltText, PlanStatus.Phrase). After a year-end release, ""not yet available"". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.","VAR Code = Position.YearToDate ( [Phased Plan Status] )
+VAR Actual = Position.YearToDate ( [Outturn (plan basis)] )
+VAR PhasedPlan = Position.YearToDate ( [Plan (phased)] )
+RETURN
+    Position.YearToDateAltText ( ""Variance to phased plan, DEL"", PlanStatus.Phrase ( Code, Actual - PhasedPlan, PhasedPlan, ""the phased plan"" ) )","","",False,"Report Labels"
 "Fact Pay Bridge (derived)","Pay Average Cost","Paybill per full-time equivalent per month, in pounds: Pay Paybill over the full-time equivalent months in context. Over a year it is the average monthly cost of one full-time equivalent.","DIVIDE (
     [Pay Paybill],
     SUMX (
@@ -375,8 +490,24 @@ RETURN
         ""No plan is published for this selection"",
         Names & IF ( Grain.BelowGrain ( FALSE () ), "". The selection is finer than the plan's grain, so the plan is blank."", """" )
     )","","",False,"Plan"
+"Fact Plan","Plan Status","The status of the actual against the full plan in the filter context: 2 under plan by more than [Underspend Risk Threshold] (a forecasting risk), 1 under plan, 0 on plan, -1 over plan. The variance percentage is [Outturn (plan basis)] less [Plan], divided by the absolute plan, rounded to 0.1% and read through PlanStatus.FromVariance. BLANK when either side is BLANK. The card's status word and the headline read it, so they cannot disagree. Follows the filter context and does not read the reporting position, so it works for any year, period or release in context.","VAR Actual = [Outturn (plan basis)]
+VAR PlanAmount = [Plan]
+RETURN
+    PlanStatus.FromVariance (
+        IF ( ISBLANK ( Actual ) || ISBLANK ( PlanAmount ), BLANK (), DIVIDE ( Actual - PlanAmount, ABS ( PlanAmount ) ) )
+    )","","""0""",False,"Plan\Status"
+"Fact Plan","Plan Status Word","[Plan Status] in words (PlanStatus.Word): Under plan: forecasting risk, Under plan, On plan or Over plan. BLANK when the status is BLANK. Shown on the executive summary's first panel. Follows the filter context and does not read the reporting position, so it works for any year, period or release in context.","PlanStatus.Word ( [Plan Status] )","","",False,"Plan\Status"
+"Fact Plan","Plan Tolerance","The tolerance band of the plan status, as a share of the plan: a variance within plus or minus 0.5% of the plan is on plan (standards/stakeholders.md). Read only by PlanStatus.FromVariance, which compares it with the variance rounded to 0.1%. A constant.","0.005","","""0.0%;-0.0%;0.0%""",False,"Plan\Status"
 "Fact Plan","Statement Plan","The published plan of the statement line in context, in GBP thousands, only on a line that sits at a plan's grain: the net resource line (economic budget RESOURCE), the net capital line (CAPITAL) and the total line (every account), and only in a year where the source publishes a plan at that level (the OSCAR Plans years for RESOURCE and CAPITAL; every year with a plan for the total). The voted budgets only: RDEL, RDEL_EX_DEPN, CDEL, RAME, CAME. BLANK on every other line.","Pnl.AtPlanScope ( [Plan] )","","""\£#,##0""""k"""";-\£#,##0""""k"""";\£0""""k""""""",False,"Statement"
 "Fact Plan","Statement Plan (real terms)","[Statement Plan] in 2025-26 prices, in GBP thousands, spending positive and income negative as in the nominal measure. Each financial year in context is multiplied by the GDP deflator index of 2025-26 divided by the index of that year (HM Treasury, default vintage October 2026 Budget, chained index: forecast years are chained from that one vintage), and the years are added. A month takes the index of its financial year. BLANK when a year that has an amount has no index, never the nominal figure. Under Time Intelligence, PY is the previous year in 2025-26 prices, YoY is the real change and YoY % the real growth rate. The Deflator table is related to nothing; the index is matched to the year with TREATAS inside Real.Deflate.","Real.Deflate ( [Statement Plan] )","","""\£#,##0""""k"""";-\£#,##0""""k"""";\£0""""k""""""",False,"Real Terms"
+"Fact Plan","Underspend Risk Threshold","The variance percentage below which an underspend is flagged as a forecasting risk: -2%, more than 2% under plan (standards/stakeholders.md). Read only by PlanStatus.FromVariance, which gives status code 2 when the variance rounded to 0.1% is below it. A constant.","-0.02","","""0.0%;-0.0%;0.0%""",False,"Plan\Status"
+"Fact Plan Phased (derived)","Phased Plan Status","The status of the actual against the phased plan (derived) in the filter context: 2 under plan by more than [Underspend Risk Threshold] (a forecasting risk), 1 under plan, 0 on plan, -1 over plan. The variance percentage is [Outturn (plan basis)] less [Plan (phased)], divided by the absolute phased plan, rounded to 0.1% and read through PlanStatus.FromVariance, the same rule as [Plan Status]. BLANK when either side is BLANK. Follows the filter context and does not read the reporting position, so it works for any year, period or release in context.","VAR Actual = [Outturn (plan basis)]
+VAR PhasedPlan = [Plan (phased)]
+RETURN
+    PlanStatus.FromVariance (
+        IF ( ISBLANK ( Actual ) || ISBLANK ( PhasedPlan ), BLANK (), DIVIDE ( Actual - PhasedPlan, ABS ( PhasedPlan ) ) )
+    )","","""0""",False,"Plan\Derived"
+"Fact Plan Phased (derived)","Phased Plan Status Word","[Phased Plan Status] in words (PlanStatus.Word): Under plan: forecasting risk, Under plan, On plan or Over plan. BLANK when the status is BLANK. Shown on the executive summary's second panel. Follows the filter context and does not read the reporting position, so it works for any year, period or release in context.","PlanStatus.Word ( [Phased Plan Status] )","","",False,"Plan\Derived"
 "Fact Plan Phased (derived)","Plan (phased)","DERIVED, not published: the plan rows that Plan adds up, spread over periods 1 to 12 by a share taken from the prior year's outturn (twelve flat twelfths where there is none), in GBP thousands. The only plan measure allowed at month grain. The twelve months of a plan row add up to the published annual figure exactly, but the monthly figures are my allocation and must never be shown as a published monthly budget. BLANK below the group grain (sub-segment, economic category and so on) like Plan, and for FY2017-18, which has no calendar.","IF (
     Grain.BelowGrain ( TRUE () ),
     BLANK (),

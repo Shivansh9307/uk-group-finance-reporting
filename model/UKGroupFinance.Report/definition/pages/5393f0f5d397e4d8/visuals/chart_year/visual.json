@@ -170,8 +170,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Outturn by year, all budgets, in 2025-26 prices'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact Outturn"
+                    }
+                  },
+                  "Property": "Trend Chart Title"
                 }
               }
             }
@@ -197,7 +202,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Column chart of outturn of all budgets by financial year from 2018-19 to 2025-26, in 2025-26 prices, in billions of pounds; each column is labelled with its value'"
+                  "Value": "'Column chart of outturn of all budgets by financial year, every closed year, in real terms at the price base the title names, in billions of pounds; each column is labelled with its value'"
                 }
               }
             }
@@ -218,7 +223,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "58bd5c3a8d4d395f6953",
+        "name": "7c5f99bd87af29bd7936",
         "field": {
           "Column": {
             "Expression": {
@@ -226,7 +231,7 @@
                 "Entity": "Fiscal Year"
               }
             },
-            "Property": "Financial Year"
+            "Property": "Is Closed Year"
           }
         },
         "type": "Categorical",
@@ -252,7 +257,7 @@
                             "Source": "d"
                           }
                         },
-                        "Property": "Financial Year"
+                        "Property": "Is Closed Year"
                       }
                     }
                   ],
@@ -260,56 +265,7 @@
                     [
                       {
                         "Literal": {
-                          "Value": "'2018-19'"
-                        }
-                      }
-                    ],
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'2019-20'"
-                        }
-                      }
-                    ],
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'2020-21'"
-                        }
-                      }
-                    ],
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'2021-22'"
-                        }
-                      }
-                    ],
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'2022-23'"
-                        }
-                      }
-                    ],
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'2023-24'"
-                        }
-                      }
-                    ],
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'2024-25'"
-                        }
-                      }
-                    ],
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'2025-26'"
+                          "Value": "true"
                         }
                       }
                     ]

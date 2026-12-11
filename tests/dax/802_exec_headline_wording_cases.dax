@@ -1,0 +1,36 @@
+// The wording of the executive summary's headline over every status code and its longest inputs: PlanStatus.Phrase for
+// an under-plan (code 1), an under-plan beyond the forecasting-risk threshold (code 2), an over-plan (-1) and an on-plan
+// (0) variance, at today's size and at the largest the page allows (under GBP 1,000bn and under 100%), with the longest
+// month name. The code carries the risk: the phrase reads no threshold, so case g (exactly -2.0%, code 1) has no risk
+// words. The two cases that make the longest sentence are joined as the headline joins them, with the length of each.
+// The headline card is sized for the longest (153 characters at 12 pt in 1216 px).
+EVALUATE
+VAR WordingCases =
+    DATATABLE (
+        "case", STRING, "code", INTEGER, "amount", CURRENCY, "reference", CURRENCY, "noun", STRING,
+        {
+            { "a_under", 1, -8496888.2175, 645984170, "plan" },
+            { "b_under_risk", 2, -999900000, 1001000000, "its phased plan to September" },
+            { "c_over", -1, 999900000, 1001000000, "its phased plan to September" },
+            { "d_on_plan_positive", 0, 3000000, 600000000, "plan" },
+            { "e_on_plan_negative", 0, -3000000, 600000000, "its phased plan to September" },
+            { "f_on_plan_zero", 0, 0, 600000000, "plan" },
+            { "g_under_at_threshold", 1, -12000000, 600000000, "plan" }
+        }
+    )
+VAR Phrases = ADDCOLUMNS ( WordingCases, "text", PlanStatus.Phrase ( [code], [amount], [reference], [noun] ) )
+VAR Longest =
+    "2025-26 closed " & PlanStatus.Phrase ( 2, -999900000, 1001000000, "plan" ) & ", but 2026-27 is "
+        & PlanStatus.Phrase ( -1, 999900000, 1001000000, "its phased plan to September" ) & "."
+VAR BothRisks =
+    "2025-26 closed " & SUBSTITUTE ( PlanStatus.Phrase ( 2, -999900000, 1001000000, "plan" ), PlanStatus.RiskSuffix (), "" )
+        & ", and 2026-27 is "
+        & SUBSTITUTE ( PlanStatus.Phrase ( 2, -999900000, 1001000000, "its phased plan to September" ), PlanStatus.RiskSuffix (), "" )
+        & ", both enough to flag as forecasting risks."
+RETURN
+    UNION (
+        SELECTCOLUMNS ( Phrases, "case", [case], "text", [text], "length", LEN ( [text] ) ),
+        ROW ( "case", "x_sentence_one_risk_one_over", "text", Longest, "length", LEN ( Longest ) ),
+        ROW ( "case", "y_sentence_both_risks", "text", BothRisks, "length", LEN ( BothRisks ) )
+    )
+ORDER BY [case]

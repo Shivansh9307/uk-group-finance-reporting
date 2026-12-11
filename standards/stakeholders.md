@@ -32,6 +32,10 @@ measure (rule VAR-06).
 
 An underspend beyond −2% is still favourable, but the commentary flags it as a forecasting risk.
 
+On the page the states read Over plan, On plan and Under plan, and an underspend beyond −2% reads Under plan: forecasting
+risk. The band is applied to the variance rounded to 0.1%, as the page shows it: 0.51% reads 0.5% and is on plan, and
+−2.01% reads −2.0% and is not flagged (DAX test 804).
+
 ## Who acts on red
 
 The department's finance director explains the variance at the next monthly review. The Group Finance spending team lead owns

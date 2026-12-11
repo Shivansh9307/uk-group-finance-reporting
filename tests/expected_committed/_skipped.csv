@@ -30,6 +30,8 @@ test,reason
 789_exec_outturn_by_year,reads a source file that is not in git
 800_plan_variance_check_rows,needs audit.plan_variance_reconciliation
 801_plan_variance_by_year_and_measure,needs audit.plan_variance_reconciliation
+803_exec_chart_alt_text,reads a source file that is not in git
+805_price_base_year,reads a source file that is not in git
 900_pay_model_table_row_counts,"needs dw.workforce_month, audit.workforce_row_arithmetic"
 901_pay_bridge_by_department_and_month_latest_three_months,"needs dw.workforce_month, audit.workforce_row_arithmetic"
 902_pay_bridge_group_by_financial_year,"needs dw.workforce_month, audit.workforce_row_arithmetic"

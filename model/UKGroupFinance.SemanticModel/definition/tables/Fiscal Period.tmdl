@@ -69,6 +69,23 @@ table 'Fiscal Period'
 		summarizeBy: none
 		sourceColumn: is_period0
 
+	/// True for the latest release's own period (P03 Jun 2026 after the September 2026 release). Hidden: under the YTD or PY calculation items this filter is kept, so it would cut a year to date down to the one month. Labels read it.
+	column 'Is Latest Period'
+		dataType: boolean
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 3529f161-6f6a-4372-bd76-d82332155fd1
+		summarizeBy: none
+		sourceColumn: is_latest_period
+
+	/// True for periods 0 to the latest period of the current year: the year to date of the latest release, so the executive summary's second panel needs no YTD calculation item. No period after a year-end release, when the current year is closed and the next has no release yet. Do not combine it with the PY calculation item, which keeps this filter and returns BLANK.
+	column 'Is Year To Date'
+		dataType: boolean
+		displayFolder: Reporting Position
+		lineageTag: b373a3f7-252a-4467-a537-04db36cc94d9
+		summarizeBy: none
+		sourceColumn: is_year_to_date
+
 	partition 'Fiscal Period' = m
 		mode: import
 		source =

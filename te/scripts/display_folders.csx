@@ -9,13 +9,14 @@
 //   Plan                          plan, outturn on the plan's basis, the comparison measure
 //   Plan\Derived                  the phased plan (derived, never published)
 //   Plan\Ranking                  ranks over the plan variance
+//   Plan\Status                   the plan tolerance, the risk threshold and the plan status (favourable, on plan, adverse)
 //   Statement                     the group income and expenditure statement
 //   Statement\Windows             window, offset and rank measures of the statement
 //   Restatement                   how a figure changed from release to release
 //   Restatement\Excluding flagged rows
 //   Current Structure             department structure as reported and as it is now
 //   Real Terms                    every measure whose name ends in " (real terms)"
-//   Report Labels                 text for page headers (the latest release in view)
+//   Report Labels                 text for page headers, panel titles, the headline sentence and chart alt text
 //   Audit and control             the data-controls tables (file, plan coverage, annual, PSS and load controls)
 //   TAC\Balance sheet, TAC\Income statement and cash flow, TAC\Cash flow, TAC\Elimination control
 //                                 the NHS trust accounts: balance sheet and restatement, flows, derived cash flow, elimination gap
@@ -67,6 +68,30 @@ var folderOf = new Dictionary<string, string>
     { "Variance to Phased Plan %", @"Plan\Derived" },
     { "Latest Release in View", "Report Labels" },
     { "Plan Measure Label", "Report Labels" },
+    { "Plan Tolerance", @"Plan\Status" },
+    { "Underspend Risk Threshold", @"Plan\Status" },
+    { "Plan Status", @"Plan\Status" },
+    { "Plan Status Word", @"Plan\Status" },
+    { "Phased Plan Status", @"Plan\Derived" },
+    { "Phased Plan Status Word", @"Plan\Derived" },
+    { "Full Year Message", "Report Labels" },
+    { "Year to Date Message", "Report Labels" },
+    { "Headline Message", "Report Labels" },
+    { "Full Year Panel Title", "Report Labels" },
+    { "Full Year Panel Subtitle", "Report Labels" },
+    { "Year to Date Panel Title", "Report Labels" },
+    { "Year to Date Panel Subtitle", "Report Labels" },
+    { "Outturn Panel Title", "Report Labels" },
+    { "Department Chart Title", "Report Labels" },
+    { "Trend Chart Alt Text", "Report Labels" },
+    { "Department Chart Alt Text", "Report Labels" },
+    { "Trend Chart Title", "Report Labels" },
+    { "Price Base Year", "Real Terms" },
+    { "Year to Date Variance Alt Text", "Report Labels" },
+    { "Year to Date Status Alt Text", "Report Labels" },
+    { "Year to Date Variance % Alt Text", "Report Labels" },
+    { "Year to Date Phased Plan Alt Text", "Report Labels" },
+    { "Year to Date Outturn Alt Text", "Report Labels" },
     { "File Total (4 decimals)", "Audit and control" },
     { "Outturn as at Release (own year)", "Audit and control" },
     { "Difference to File Total", "Audit and control" },

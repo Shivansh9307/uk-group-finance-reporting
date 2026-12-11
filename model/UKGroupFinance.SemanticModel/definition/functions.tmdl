@@ -306,10 +306,22 @@ function 'Real.IndexTable' =
 		            Deflator[Is Default Vintage] = TRUE ()
 		        )
 
-/// A measure in 2025-26 prices: for each financial year in context it takes the measure for that year and multiplies it by the index of 2025-26 divided by the index of the year (Real.IndexTable, default vintage), then adds the years. A month takes the index of its financial year. BLANK, never the nominal figure, when a year that has an amount has no index. The index is not related to the facts, so a measure that is deflated sums the same facts as its nominal twin.
+/// The base year of the real-terms measures: the financial year whose published GDP deflator index is 100 in the default vintage (2025-26 in the October 2026 Budget vintage). BLANK unless exactly one year has index 100, so a vintage without one clear base gives no real-terms figure rather than one in the wrong prices. Read by Real.Deflate and [Price Base Year], so the prices a figure is in and the label that names them cannot disagree. A filter on Deflator does not move it.
+function 'Real.BaseYear' =
+		( ) =>
+		    VAR BaseYears =
+		        CALCULATETABLE (
+		            DISTINCT ( SELECTCOLUMNS ( FILTER ( Deflator, Deflator[Index Published] = 100 ), "Yr", Deflator[Financial Year] ) ),
+		            REMOVEFILTERS ( Deflator ),
+		            Deflator[Is Default Vintage] = TRUE ()
+		        )
+		    RETURN
+		        IF ( COUNTROWS ( BaseYears ) = 1, MAXX ( BaseYears, [Yr] ) )
+
+/// A measure in the prices of the base year (Real.BaseYear, 2025-26 today): for each financial year in context it takes the measure for that year and multiplies it by the index of the base year divided by the index of the year (Real.IndexTable, default vintage), then adds the years. A month takes the index of its financial year. BLANK, never the nominal figure, when a year that has an amount has no index. The index is not related to the facts, so a measure that is deflated sums the same facts as its nominal twin.
 function 'Real.Deflate' =
 		( m : EXPR ) =>
-		    VAR BaseYear = "2025-26"
+		    VAR BaseYear = Real.BaseYear ()
 		    VAR YearsInContext = VALUES ( 'Fiscal Year'[Financial Year] )
 		    VAR IndexByYear = Real.IndexTable ( UNION ( YearsInContext, ROW ( "Financial Year", BaseYear ) ) )
 		    VAR BaseIndex = MAXX ( FILTER ( IndexByYear, [Yr] = BaseYear ), [Ix] )
@@ -341,3 +353,69 @@ function 'Tac.LastYear' =
 function 'Tac.FirstYear' =
 		( ) =>
 		    CALCULATE ( MIN ( 'Fact TAC'[Release Start] ), 'Fact TAC'[Period Column] = "PY" )
+
+/// The plan status of a variance percentage (actual less plan, divided by the absolute plan, so a negative value is under plan, which is favourable for spending). The percentage is first rounded to 0.1% (three decimals), as the page shows it, so the status always matches the figure beside it. 2 under plan below [Underspend Risk Threshold] (favourable, but enough to flag as a forecasting risk), 1 under plan below minus [Plan Tolerance], 0 on plan within the band, ends included, -1 over plan above [Plan Tolerance]. BLANK for a BLANK percentage. The one place the status rule is written and the only reader of both thresholds; the sign of a code is its direction (1 under, 0 on, -1 over).
+function 'PlanStatus.FromVariance' =
+		( pct : ANYVAL ) =>
+		    VAR Rounded = ROUND ( pct, 3 )
+		    RETURN
+		        SWITCH (
+		            TRUE (),
+		            ISBLANK ( pct ), BLANK (),
+		            Rounded > [Plan Tolerance], -1,
+		            Rounded < [Underspend Risk Threshold], 2,
+		            Rounded < - [Plan Tolerance], 1,
+		            0
+		        )
+
+/// The status word of a status code (PlanStatus.FromVariance): 2 "Under plan: forecasting risk", 1 "Under plan", 0 "On plan", -1 "Over plan", BLANK otherwise. Direction words, as in the headline (VAR-03, conflict C19); under plan is favourable because the page shows spending only.
+function 'PlanStatus.Word' =
+		( code : ANYVAL ) =>
+		    SWITCH ( code, 2, "Under plan: forecasting risk", 1, "Under plan", 0, "On plan", -1, "Over plan" )
+
+/// The words a clause of the headline adds for status code 2: an underspend beyond [Underspend Risk Threshold].
+function 'PlanStatus.RiskSuffix' =
+		( ) =>
+		    ", enough to flag as a forecasting risk"
+
+/// A variance in words for the headline: a status code from a status measure, the variance and the plan it is measured against (GBP thousands), and the plan's name. Under plan (code 1) reads "£8.5bn (1.3%) under plan" and over plan (code -1) "£3.2bn (2.0%) over plan": direction words, not signs, and under is favourable because the page is spending only. Code 2 adds PlanStatus.RiskSuffix to the under-plan words. On plan (code 0) reads "on plan (+£1.3bn, +0.2%)" with a plus sign or a true minus sign. It reads no threshold: the code carries the status. Amounts in billions to one decimal, the share to one decimal.
+function 'PlanStatus.Phrase' =
+		( code : ANYVAL, amount : ANYVAL, reference : ANYVAL, planNoun : STRING ) =>
+		    VAR Bn = ROUND ( DIVIDE ( amount, 1000000 ), 1 )
+		    VAR Pct = ROUND ( DIVIDE ( amount, ABS ( reference ) ), 3 )
+		    VAR Size = "£" & FORMAT ( ABS ( Bn ), "#,0.0" ) & "bn (" & FORMAT ( ABS ( Pct ), "0.0%" ) & ")"
+		    VAR SignBn = IF ( Bn > 0, "+", IF ( Bn < 0, UNICHAR ( 8722 ), "" ) )
+		    VAR SignPct = IF ( Pct > 0, "+", IF ( Pct < 0, UNICHAR ( 8722 ), "" ) )
+		    VAR Signed = SignBn & "£" & FORMAT ( ABS ( Bn ), "#,0.0" ) & "bn, " & SignPct & FORMAT ( ABS ( Pct ), "0.0%" )
+		    RETURN
+		        SWITCH (
+		            code,
+		            2, Size & " under " & planNoun & PlanStatus.RiskSuffix (),
+		            1, Size & " under " & planNoun,
+		            -1, Size & " over " & planNoun,
+		            0, "on " & planNoun & " (" & Signed & ")"
+		        )
+
+/// A measure at the last full year of the latest release ('Fiscal Year'[Is Last Full Year]), whatever year or period is in the filter context: the context of the executive summary's first and third panels and of the full-year clause of its headline. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
+function 'Position.LastFullYear' =
+		( m : EXPR ) =>
+		    CALCULATE ( m, REMOVEFILTERS ( 'Fiscal Period' ), REMOVEFILTERS ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] = TRUE () )
+
+/// A measure over the year to date of the latest release ('Fiscal Period'[Is Year To Date]), whatever year or period is in the filter context: the context of the executive summary's second panel and of the year-to-date clause of its headline. BLANK after a year-end release, when no period is in the year to date. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
+function 'Position.YearToDate' =
+		( m : EXPR ) =>
+		    CALCULATE ( m, REMOVEFILTERS ( 'Fiscal Period' ), REMOVEFILTERS ( 'Fiscal Year' ), 'Fiscal Period'[Is Year To Date] = TRUE () )
+
+/// The alt text of a card of the executive summary's second panel: the card's label, the year to date of the latest release and the card's value as text, for example "Phased plan, DEL, year to date to June 2026: £160.2bn". After a year-end release, when there is no year to date and the card shows a dash, the label and "not yet available", so a screen reader does not read the dash. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
+function 'Position.YearToDateAltText' =
+		( label : STRING, valueText : STRING ) =>
+		    VAR HasYearToDate = NOT ISEMPTY ( FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Year To Date] ) )
+		    VAR LatestMonth = MAXX ( FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Latest Period] ), 'Fiscal Period'[Month Start Date] )
+		    VAR CurrentYear = MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Current Year] ), 'Fiscal Year'[Financial Year] )
+		    RETURN
+		        IF (
+		            HasYearToDate,
+		            label & ", year to date to " & FORMAT ( LatestMonth, "mmmm yyyy" ) & ": " & valueText,
+		            label & ", year to date: not yet available, because the latest release closes " & CurrentYear
+		        )
+

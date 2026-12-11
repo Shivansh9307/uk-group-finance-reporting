@@ -90,6 +90,37 @@ table 'Fact Plan'
 		summarizeBy: none
 		sourceColumn: plan_source_key
 
+	/// The tolerance band of the plan status, as a share of the plan: a variance within plus or minus 0.5% of the plan is on plan (standards/stakeholders.md). Read only by PlanStatus.FromVariance, which compares it with the variance rounded to 0.1%. A constant.
+	measure 'Plan Tolerance' = 0.005
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Plan\Status
+		lineageTag: 4c074ecc-4fda-4106-b4fa-fdb86aadc78f
+
+	/// The variance percentage below which an underspend is flagged as a forecasting risk: -2%, more than 2% under plan (standards/stakeholders.md). Read only by PlanStatus.FromVariance, which gives status code 2 when the variance rounded to 0.1% is below it. A constant.
+	measure 'Underspend Risk Threshold' = -0.02
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Plan\Status
+		lineageTag: bd582c78-4caa-450a-9b7d-60c01e0c086e
+
+	/// The status of the actual against the full plan in the filter context: 2 under plan by more than [Underspend Risk Threshold] (a forecasting risk), 1 under plan, 0 on plan, -1 over plan. The variance percentage is [Outturn (plan basis)] less [Plan], divided by the absolute plan, rounded to 0.1% and read through PlanStatus.FromVariance. BLANK when either side is BLANK. The card's status word and the headline read it, so they cannot disagree. Follows the filter context and does not read the reporting position, so it works for any year, period or release in context.
+	measure 'Plan Status' =
+			VAR Actual = [Outturn (plan basis)]
+			VAR PlanAmount = [Plan]
+			RETURN
+			    PlanStatus.FromVariance (
+			        IF ( ISBLANK ( Actual ) || ISBLANK ( PlanAmount ), BLANK (), DIVIDE ( Actual - PlanAmount, ABS ( PlanAmount ) ) )
+			    )
+		formatString: 0
+		displayFolder: Plan\Status
+		lineageTag: b5f90bc8-6c92-4d4f-89a2-19c05be8a63a
+
+	/// [Plan Status] in words (PlanStatus.Word): Under plan: forecasting risk, Under plan, On plan or Over plan. BLANK when the status is BLANK. Shown on the executive summary's first panel. Follows the filter context and does not read the reporting position, so it works for any year, period or release in context.
+	measure 'Plan Status Word' = PlanStatus.Word ( [Plan Status] )
+		displayFolder: Plan\Status
+		lineageTag: 32be0ad6-2d02-4b28-b290-5393c90c7558
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
+
 	column 'Fiscal Year Key'
 		dataType: string
 		isHidden
