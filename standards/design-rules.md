@@ -481,6 +481,12 @@ Colour 4, Text and numbers 5, Accessibility 6, Interactivity 4, Governance and m
 - **Change**: model/DAX change.
 - **Check**: pass if the tolerance lives in one model object, the status measure returns the neutral state within it, and
   the stress-test state S3 shows "on plan" everywhere.
+- **Amended 2026-12-11 (review of the model items)**: the status is decided on the variance rounded to 0.1%, the precision
+  the page shows, so a variance shown as 0.5% is always on plan whatever its unrounded value. The forecasting risk of
+  `standards/stakeholders.md` is a fourth state of the same status code (2: under plan beyond the risk threshold), so the
+  status function is the only reader of both thresholds and no word or sentence tests a figure or a text for it. The
+  status words are direction words (Under plan, On plan, Over plan, Under plan: forecasting risk), as in the headline
+  (C19).
 
 #### VAR-07 Period notation in words
 
@@ -927,7 +933,8 @@ Colour 4, Text and numbers 5, Accessibility 6, Interactivity 4, Governance and m
 - Winner: plain language, in the sentence only.
 - Final rule: VAR-03 as amended. The headline says "under plan" or "over plan", the word chosen by the status measure;
   an on-plan clause keeps its signs; every card, table and chart keeps its signs. Under plan is favourable because the
-  page shows spending only; a page with income lines would need the word from the line's sign convention.
+  page shows spending only; a page with income lines would need the word from the line's sign convention. The cards'
+  status words use the same direction words (amended 2026-12-11), so the card and the sentence read alike.
 - What is lost: one notation for every variance on the page. A reader comparing the sentence with a card sees "under
   plan" beside "−£8.5bn".
 
@@ -951,7 +958,7 @@ query only (`DEFINE MEASURE`), which tests the message, word and colour measures
 - [ ] The key message names the right direction for each comparison, and in S1 names both directions.
 - [ ] The key message gives figures with units and a direction word (under or over plan, VAR-03 as amended by C19), or
       signs when on plan, and no sentence is left over from another state.
-- [ ] Each card's status word matches its variance (adverse, favourable, on plan).
+- [ ] Each card's status word matches its variance (over plan, under plan, under plan with a forecasting risk, on plan).
 - [ ] Each variance shows the correct sign, and positive variances show "+".
 - [ ] Colours follow the status measure: adverse red, favourable green, on plan grey; nothing is coloured by sign alone.
 - [ ] The highlight sits on the item the message names and has moved if that item changed.

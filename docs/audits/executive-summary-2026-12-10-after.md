@@ -153,6 +153,22 @@ Re-checked on branch `feature/exec-summary-model` (base `610286c`), on the captu
 
 Counts for these twelve rows: 7 pass, 4 fail, 1 not verified, against 1 pass and 11 fail on 2026-12-10 (the table above).
 
+### 2026-12-11, after the review of the model items
+
+The review of PR #47 changed four of the rows above. The results stand; the evidence changes.
+
+| Rule | Result | Evidence | Fix type |
+|---|---|---|---|
+| VAR-04 Favourable or adverse by business impact | pass | The status words are now direction words: `p1_status` reads "Under plan", `p2_status` "Over plan" (capture of 2026-12-11). An underspend beyond −2% reads "Under plan: forecasting risk" (stress states S2 and S4). Under plan is favourable because the page shows spending only. | model/DAX |
+| VAR-06 A tolerance band: favourable, on plan, adverse | pass | `PlanStatus.FromVariance` is the only reader of `Plan Tolerance` and `Underspend Risk Threshold` (pytest). It decides on the variance rounded to 0.1%, so the word always matches the figure shown: DAX test 804 checks 0.49%, 0.5% and 0.51% (on plan), 0.56% (over plan), −0.56% (under plan), −2.0% and −2.01% (under plan, no risk), and −2.06% (risk). | model/DAX |
+| GOV-01 Status colour and wording come from measures | pass | The risk is status code 2 of the same function, so neither the sentence nor the words test a figure or a text for it (the headline no longer uses `CONTAINSSTRING`; pytest). | model/DAX |
+| LAY-01 Lay the page on a module grid | pass | **Accepted** with a changed check. Panel 1's drawn text spreads 2.5 px, over the old 2 px limit. Every box in that panel is at x 24, and the spread comes from the hyphen that starts its value, whose ink starts about 1.2 px right of a "£". `tools/check_exec_alignment.ps1` now checks two things: the heading, callout and first small card have identical x positions in the report files (24, 440, 856, all identical), and the drawn text starts within 3 px on the capture (2.5, 1.9 and 1.3 px; baselines level). The files check catches a box out of place; the drawn check catches different padding. The callout is now 168 px wide and the status word 232 px. | visual-only |
+
+The year-end state was checked again with 2026-27 left out of `Fiscal Year`
+(`screenshots/executive-summary-2026-12-11-year-end.png`; 25 of 25 rows of test 779 against SQL, `evidence/report/year_end_779_*.csv`).
+The subtitle reads "No 2026-27 data released yet. Full-year 2025-26 is in the first panel." ACC-01 and ACC-03 still fail: the seven
+alt-text bindings and the tab order are the manual steps in [docs/manual-steps.md](../manual-steps.md).
+
 ## Page load
 
 **Tested**, 2026-12-10, on the final report of [PR #45](https://github.com/Shivansh9307/uk-group-finance-reporting/pull/45), in Power BI Desktop (Store build 2.159) on this machine. I opened the project, refreshed the

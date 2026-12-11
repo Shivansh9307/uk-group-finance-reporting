@@ -84,45 +84,62 @@ audits in [docs/audits/](audits/); the latest is [executive-summary-2026-12-10-a
 - **Headline sentence** (MSG-02): one line under the page buttons from the measure `Headline Message`, today "2025-26 closed £8.5bn
   (1.3%) under plan, but 2026-27 is £3.2bn (2.0%) over its phased plan to June." (**tested**: 779 against an expected file that rebuilds
   the wording in Python). Each clause takes its direction word from the same status measure as the card beside its panel (`Plan Status`,
-  `Phased Plan Status`; the tolerance, 0.5% of the plan, is the one measure `Plan Tolerance`), so the sentence and the cards cannot
-  disagree: `tools/stress_exec_summary.py` forces four other states with query-scoped overrides and checks both (**tested**,
-  `evidence/report/stress_exec_summary.csv`). The words "under" and "over" replace the signs in the sentence (VAR-03 as amended, conflict
-  C19); an on-plan clause keeps them. An underspend of more than 2% adds "enough to flag as a forecasting risk". The longest sentence
-  the measure can write is 153 characters, 1,101 px at 12 points in the 1,216 px band, so the sentence is 12 points (14 would need 1,284 px).
+  `Phased Plan Status`), so the sentence and the cards cannot disagree. Both read one function, `PlanStatus.FromVariance`, the only
+  reader of the tolerance (`Plan Tolerance`, 0.5% of the plan) and of the risk threshold (`Underspend Risk Threshold`, −2%). It
+  decides on the variance rounded to 0.1%, as the page shows it, and returns 2 for an underspend beyond the threshold, 1 under plan,
+  0 on plan and −1 over plan. The edges are **tested** by DAX test 804: 0.51% is on plan and −2.01% is not a risk, because both
+  show as 0.5% and −2.0%; 0.56% and −2.06% are the first values outside. The sentence joins its clauses with "and" when the two codes
+  point the same way and "but" when they do not. `tools/stress_exec_summary.py` forces four other states with query-scoped
+  overrides and checks the sentence and both card words in each (**tested**, `evidence/report/stress_exec_summary.csv`, 5 of 5
+  pass). The words "under" and "over" replace the signs in the sentence and on the cards (VAR-03 as amended, conflict C19); an
+  on-plan clause keeps them. A risk adds "enough to flag as a forecasting risk" to the sentence. The longest sentence the measure can
+  write is 153 characters, 1,101 px at 12 points in the 1,216 px band (GDI+). At 14 points it would need 1,284 px, so the
+  sentence stays at 12 points.
 - **Reporting position** (model item B4): the panels and charts are not filtered on fixed years. SQL works out, from the latest release,
   the last full year, the current year, its latest period and the closed years (`sql/dw/690_reporting_position.sql`, one of each
-  **tested** by `sql/tests/690_…`), and the model carries them as flags on `Fiscal Year` and `Fiscal Period` (test 778). The headline
-  and the panels read the same flags, and test 779 checks that the sentence's figures equal the panels'.
+  **tested** by `sql/tests/690_…`), and the model carries them as flags on `Fiscal Year` and `Fiscal Period` (test 778). The last
+  full year of a release is the newest year-end release that came out no later than it; `sql/tests/691_…` checks every release
+  against the publication dates. A year-end release published after the next year's first release does not happen in today's
+  data, so I proved the test can fail by swapping two releases inside a transaction that I rolled back. The headline and the
+  panels read the same flags, and test 779 checks that the sentence's figures equal the panels'. Every measure that reads the
+  flags says in its description that it reports on the latest release only.
 - **Three panels**, each a heading over a callout and three small cards, all from one left edge, with the three callouts on one
-  baseline. `tools/check_exec_alignment.ps1` measures where the ink starts on the capture (**tested**, 2026-12-11,
-  `evidence/report/exec_alignment.csv`): the heading title, the callout value and the first small card's label are within 1.9 px in
-  panel 2 and 1.3 px in panel 3, and the three callout baselines are level (spread 0). Panel 1 is 2.5 px, over the 2 px limit: its
-  value starts with a hyphen used as the minus sign, whose ink starts about 1.2 px further right than a "£" on the canvas. A heading is a new card with
+  baseline. `tools/check_exec_alignment.ps1` checks two things (**tested**, 2026-12-11, `evidence/report/exec_alignment.csv`).
+  In the report files, the heading, the callout and the first small card of each panel have identical x positions (24, 440,
+  856). On the capture, the drawn text starts within 3 px: 2.5 px in panel 1, 1.9 px in panel 2 and 1.3 px in panel 3, with the
+  three callout baselines level (spread 0). The limit was 2 px until the review of 2026-12-11. Panel 1's value starts with a
+  hyphen used as the minus sign, whose ink starts about 1.2 px further right than a "£", so with every box at the same x
+  the drawn spread is 2.5 px. A heading is a new card with
   no value, so that its title and subtitle can come from measures; its title sits about 9 px inside the card and the card padding does
   not move it, so the other cards have no inner padding to match it (`tools/build_report.sh exec_page`).
   The small cards follow the order variance %, plan, outturn. The panels are not grouped in the Selection pane: `pbir validate` reads a
   grouped visual's position as a page position and reports overlaps that are not on the canvas
   ([docs/spikes/pbir_group_offsets.md](spikes/pbir_group_offsets.md)).
   - **Variance to plan, last full year (DEL)**, today 2025-26: the variance (`Comparison Amount`, item Variance) with its status word
-    (`Plan Status Word`, "Favourable"), under it the variance %, the plan and outturn on the plan's basis ("Outturn (DEL)"): -8.5bn,
+    (`Plan Status Word`, "Under plan"; the callout is 168 px wide and the word beside it 232 px, because "Under plan: forecasting
+    risk" is 225 px at 14 points), under it the variance %, the plan and outturn on the plan's basis ("Outturn (DEL)"): -8.5bn,
     -1.3%, 646.0bn, 637.5bn (tests 788 and 779). The heading is a card with no value whose title and subtitle are measures
     (`Full Year Panel Title`, `Full Year Panel Subtitle`, which is `Plan Source and Grain` at the last full year), so the year moves with
     the next year-end release.
   - **Variance to phased plan, year to date (DEL)**, today to June 2026: `Variance to Phased Plan` with its status word (`Phased Plan
-    Status Word`, "Adverse"), its percentage, `Plan (phased)` and `Outturn (plan basis)`, filtered on `Is Year To Date` (periods 0 to the
+    Status Word`, "Over plan"), its percentage, `Plan (phased)` and `Outturn (plan basis)`, filtered on `Is Year To Date` (periods 0 to the
     latest period of the current year) with no YTD calculation item: 3.2bn, 2.0%, 156.6bn, 159.8bn (tests 788 and 779, which agree with the
     fixed filters it replaced). The September 2026 release reports to June 2026, so the year to date stops at period 3 (test 786). The
     phased plan is my allocation of the annual plan; the subtitle says "derived monthly phasing" and the visual header tooltip gives the
     method (`sql/dw/555_plan_phasing_profile.sql`).
   - **After a year-end release** (a P12 release, before the first in-year release of the next year) no period is in the year to date. The
     sentence then has the full-year clause only, the panel title reads "Variance to phased plan, no year to date yet (DEL)", the subtitle
-    says which year has no in-year release yet and that the closed year is in the first panel, and the four cards show a dash
-    (`showBlankAs`), not a blank box. See "Year-end check" below.
+    says which year has no data released yet and that the closed year is in the first panel, and the cards show a dash
+    (`showBlankAs`), not a blank box. The subtitle builds the next year's name from the current year's start, so it does not need a
+    row for that year in `Fiscal Year`. Each of the five cards has an alt-text measure (`Year to Date Variance Alt Text` and four
+    more) that gives its value, or "not yet available" after a year-end release, so a screen reader does not read the dash. They
+    are bound in Desktop (see [manual-steps.md](manual-steps.md)). See "Year-end check" below.
 - **Year-end check** (**tested**, 2026-12-11, on my local database only). I pointed the two model time views at release 30, the
-  2025-26 P12 release, refreshed the model, captured the page and ran test 779, then put the views back from
-  `sql/dw/700_v_model_time.sql` and refreshed again. The sentence read "2025-26 closed £8.5bn (1.3%) under plan."; panel 2's title read
-  "Variance to phased plan, no year to date yet (DEL)" and its subtitle "No in-year release for 2026-27 yet; 2025-26 closed in the first
-  panel"; its cards showed a dash; panels 1 and 3 were unchanged. The 20 rows of test 779 equal an expected file generated from SQL at
+  2025-26 P12 release, and left 2026-27 out of the year view, so that `Fiscal Year` had no row for the next year. I refreshed the
+  model, captured the page and ran test 779, then put the views back from `sql/dw/700_v_model_time.sql` and refreshed again. The
+  sentence read "2025-26 closed £8.5bn (1.3%) under plan."; panel 2's title read "Variance to phased plan, no year to date yet
+  (DEL)" and its subtitle "No 2026-27 data released yet. Full-year 2025-26 is in the first panel."; its cards showed a dash and their
+  alt-text measures said "not yet available"; panels 1 and 3 were unchanged. The 25 rows of test 779 equal an expected file generated from SQL at
   the same position (`evidence/report/year_end_779_result.csv` and `year_end_779_expected.csv`; for that file I set release 30 as the
   latest release in `dw.dim_release` and set it back straight after). Only the reporting position moved: the release card still says
   Sep 2026 and the data of the September release stayed loaded, so this checks the flags and the wording, not a real year-end load.
@@ -132,13 +149,17 @@ audits in [docs/audits/](audits/); the latest is [executive-summary-2026-12-10-a
 - **Decimal places.** The cards set a value precision (1 in the first two panels, 0 in the third), and Desktop applies it over the
   format string of the `Display Unit` item, which keeps two places on the other pages (**tested** on the canvas, 2026-12-08 and
   2026-12-10). The chart labels are in whole billions the same way (labels precision 0).
-- **Charts**: outturn by year in 2025-26 prices, every closed year (`Is Closed Year`; today 2018-19 to 2025-26; 2017-18 is closed but has a
+- **Charts**: outturn by year in real terms, every closed year (`Is Closed Year`; today 2018-19 to 2025-26; 2017-18 is closed but has a
   plan and no outturn), as columns with a label on each (983bn to 1,294bn) and no value axis
   (test 789); the ten largest departments of the current structure in the last full year, a Top N filter, labelled bars and no value axis
-  (test 790), titled from `Department Chart Title`. The alt text that states each chart's main finding is a measure (`Trend Chart Alt
+  (test 790), titled from `Department Chart Title`. The trend chart's title comes from `Trend Chart Title`, which names the price
+  base from `Price Base Year`, the year whose published deflator index is 100 in the default vintage (test 805). `Real.Deflate`
+  reads the same year, so the title and the figures cannot name different prices; tests 770 to 776 did not change when it moved
+  from a typed year to the measure. The chart and its alt text both filter on `Is Closed Year`. The alt text that states each chart's main finding is a measure (`Trend Chart Alt
   Text`, `Department Chart Alt Text`, test 803), for example "…the highest year was 2021-22 at £1,496bn". `pbir` 0.9.33 cannot bind a
   measure to alt text (it resolves `general` to the visual's own object, which has no alt text), so binding it is one manual step in
-  Desktop (Format, General, Alt text, fx); until then each chart has a fixed alt text that describes it without the finding (**designed**).
+  Desktop (Format, General, Alt text, fx), listed in [manual-steps.md](manual-steps.md); until then each chart has a fixed alt text
+  that describes it without the finding (**designed**).
   A click on a chart filters neither the cards, the release card in the header nor the other chart (`pbir pages interactions`).
 - **Removed**: the cards in 2025-26 prices, and the year-to-date real-terms figure with them (dropped from the report, 2026-12-10); the
   nominal line of the trend chart (no other page shows nominal outturn by year, so it is not on hover only either); and the DEL, AME and
