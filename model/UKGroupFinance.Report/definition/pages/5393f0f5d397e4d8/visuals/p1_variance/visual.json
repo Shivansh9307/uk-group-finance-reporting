@@ -112,6 +112,41 @@
                   "Value": "0D"
                 }
               }
+            },
+            "topMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottomMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "leftMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "rightMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "paddingIndividual": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
             }
           },
           "selector": {
@@ -141,7 +176,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Variance to plan, DEL, 2025-26 full year, against the Supplementary Estimate 2025-26 (Departmental DEL budgets at Estimates group); below zero is under plan; the value is shown on the card'"
+                  "Value": "'Variance to plan, DEL, last full year, against that year's plan; below zero is under plan; the value is shown on the card'"
                 }
               }
             }
@@ -153,7 +188,7 @@
   "position": {
     "x": 24,
     "y": 256,
-    "width": 400,
+    "width": 256,
     "height": 56,
     "z": 0,
     "tabOrder": 0
@@ -162,7 +197,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "c912d3ab071fd1a75123",
+        "name": "a816cd4a2d223e885077",
         "field": {
           "Column": {
             "Expression": {
@@ -216,7 +251,7 @@
         }
       },
       {
-        "name": "671e8a15d03d2b60462f",
+        "name": "e76cfc6f9a1633e93285",
         "field": {
           "Column": {
             "Expression": {
@@ -224,7 +259,7 @@
                 "Entity": "Fiscal Year"
               }
             },
-            "Property": "Financial Year"
+            "Property": "Is Last Full Year"
           }
         },
         "type": "Categorical",
@@ -250,7 +285,7 @@
                             "Source": "d"
                           }
                         },
-                        "Property": "Financial Year"
+                        "Property": "Is Last Full Year"
                       }
                     }
                   ],
@@ -258,7 +293,7 @@
                     [
                       {
                         "Literal": {
-                          "Value": "'2025-26'"
+                          "Value": "true"
                         }
                       }
                     ]

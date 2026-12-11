@@ -1,0 +1,5 @@
+panel,title_left,value_left,first_label_left,left_spread,value_baseline,result
+1,32.7,35.2,32.7,2.5,302.1,fail
+2,448.1,450,448.1,1.9,302.1,pass
+3,864,865.3,864.7,1.3,302.1,pass
+all,,,,,spread 0,pass

@@ -96,6 +96,41 @@
                   "Value": "0D"
                 }
               }
+            },
+            "topMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottomMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "leftMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "rightMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "paddingIndividual": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
             }
           },
           "selector": {
@@ -183,7 +218,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Plan, DEL, 2025-26 full year: the Supplementary Estimate 2025-26'"
+                  "Value": "'Plan, DEL, last full year'"
                 }
               }
             }
@@ -204,7 +239,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "ba14ed2a6bfc3e47cfbe",
+        "name": "f404836f16c557c64543",
         "field": {
           "Column": {
             "Expression": {
@@ -212,7 +247,7 @@
                 "Entity": "Fiscal Year"
               }
             },
-            "Property": "Financial Year"
+            "Property": "Is Last Full Year"
           }
         },
         "type": "Categorical",
@@ -238,7 +273,7 @@
                             "Source": "d"
                           }
                         },
-                        "Property": "Financial Year"
+                        "Property": "Is Last Full Year"
                       }
                     }
                   ],
@@ -246,7 +281,7 @@
                     [
                       {
                         "Literal": {
-                          "Value": "'2025-26'"
+                          "Value": "true"
                         }
                       }
                     ]

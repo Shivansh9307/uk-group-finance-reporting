@@ -96,6 +96,41 @@
                   "Value": "0D"
                 }
               }
+            },
+            "topMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottomMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "leftMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "rightMargin": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "paddingIndividual": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
             }
           },
           "selector": {
@@ -183,7 +218,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Outturn in departmental expenditure limits, all DEL budgets, 2025-26 full year'"
+                  "Value": "'Outturn in departmental expenditure limits, all DEL budgets, last full year'"
                 }
               }
             }
@@ -204,7 +239,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "b6938a74bb03e8bf468c",
+        "name": "1d004ed7fd2c784559a1",
         "field": {
           "Column": {
             "Expression": {
@@ -258,7 +293,7 @@
         }
       },
       {
-        "name": "39a138340dd6d543edcc",
+        "name": "743f697bdbaca50f15e3",
         "field": {
           "Column": {
             "Expression": {
@@ -266,7 +301,7 @@
                 "Entity": "Fiscal Year"
               }
             },
-            "Property": "Financial Year"
+            "Property": "Is Last Full Year"
           }
         },
         "type": "Categorical",
@@ -292,7 +327,7 @@
                             "Source": "d"
                           }
                         },
-                        "Property": "Financial Year"
+                        "Property": "Is Last Full Year"
                       }
                     }
                   ],
@@ -300,7 +335,7 @@
                     [
                       {
                         "Literal": {
-                          "Value": "'2025-26'"
+                          "Value": "true"
                         }
                       }
                     ]

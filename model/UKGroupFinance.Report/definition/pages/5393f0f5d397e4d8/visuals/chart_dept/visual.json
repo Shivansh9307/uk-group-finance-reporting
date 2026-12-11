@@ -129,8 +129,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Ten largest departments, 2025-26 outturn (current structure)'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact Outturn"
+                    }
+                  },
+                  "Property": "Department Chart Title"
                 }
               }
             }
@@ -156,7 +161,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bar chart of the ten departments of the current structure with the largest outturn in 2025-26, in billions of pounds, largest first'"
+                  "Value": "'Bar chart of the ten departments of the current structure with the largest outturn in the last full year, in billions of pounds, largest first'"
                 }
               }
             }
@@ -177,7 +182,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "030e242fb3e90f35f153",
+        "name": "88677f834be3a0ddc11f",
         "field": {
           "Column": {
             "Expression": {
@@ -185,7 +190,7 @@
                 "Entity": "Fiscal Year"
               }
             },
-            "Property": "Financial Year"
+            "Property": "Is Last Full Year"
           }
         },
         "type": "Categorical",
@@ -211,7 +216,7 @@
                             "Source": "d"
                           }
                         },
-                        "Property": "Financial Year"
+                        "Property": "Is Last Full Year"
                       }
                     }
                   ],
@@ -219,7 +224,7 @@
                     [
                       {
                         "Literal": {
-                          "Value": "'2025-26'"
+                          "Value": "true"
                         }
                       }
                     ]
@@ -231,7 +236,7 @@
         }
       },
       {
-        "name": "df035272860b74f3996b",
+        "name": "49ef7082cc76351d3594",
         "field": {
           "Column": {
             "Expression": {

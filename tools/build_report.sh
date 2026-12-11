@@ -139,7 +139,8 @@ report_filters() {
 # exec_page: the executive summary, redesigned after the design-rule audit of 2026-12-07 (docs/audits/). Three panels
 # instead of eleven cards (KPI-01): the full year against plan, the year to date against the phased plan, and total
 # spend. Each panel is a callout card (the one number to read) above three small tiles (its supporting values). Everything
-# sits on the 8 px grid (LAY-01). No status colour or status word: those wait for the status measures (VAR-04, VAR-06).
+# sits on the 8 px grid (LAY-01). Each variance callout has its status word beside it, from the status measures (VAR-04,
+# VAR-06, model item B2); status colour waits for B3.
 #
 # Why tiles and not reference labels: a new card written through pbir carries one reference label (a second one under
 # another id is not drawn), and a card with several fields shares one set of filters. A filter Comparison = Variance %
@@ -153,32 +154,41 @@ report_filters() {
 # relative to the group's corner, and pbir validate reads it as a page position and reports overlaps that are not on the
 # canvas (tested 2026-12-10, docs/spikes/pbir_group_offsets.md).
 #
-# panel_head NAME X TITLE SUBTITLE: the panel heading, an empty shape whose title and subtitle carry the text. Both plan
-# sources are fixed texts: a shape has no query, so a measure-driven subtitle on it showed the title again, and a new card
-# whose value is the measure Plan Source and Grain did not wrap the text (seen 2026-12-10). Model item B12 is to bring the
-# measure back once it also describes the year-to-date plan
+# panel_head NAME X TITLE_MEASURE SUBTITLE: the panel heading, a new card with no value and no label whose container title
+# and subtitle carry the text. The title is a measure (Table.Measure), so the year and period move with the latest
+# release (model item B4); the subtitle is a measure when it starts with "m:", otherwise a fixed text. A shape has no
+# query, so a measure on its title showed nothing new (2026-12-10); a card has one. The card is bound to its title
+# measure only so that it has a query; the value is not shown
 panel_head() {
-  q add visual shape "$P" -n "$1" -x "$2" -y 184 -w 400 -h 72
-  q set "$P/$1.Visual.fill.show" --value false
-  q set "$P/$1.Visual.outline.show" --value false
-  q visuals title "$P/$1.Visual" --show --text "$3" --fontSize 12 --bold
-  q visuals subtitle "$P/$1.Visual" --show --text "$4" --fontSize 10
+  q add visual cardVisual "$P" -n "$1" -x "$2" -y 184 -w 400 -h 72 -d "Data:$3"
+  q set "$P/$1.Visual.value.show" --value false
+  q set "$P/$1.Visual.label.show" --value false
+  nopad "$1"
+  q visuals title "$P/$1.Visual" --show --fontSize 12 --bold
+  q visuals cf "$P/$1.Visual" --measure "title.text $3"
+  case "$4" in
+    m:*) q visuals subtitle "$P/$1.Visual" --show --fontSize 10
+         q visuals cf "$P/$1.Visual" --measure "subTitle.text ${4#m:}" ;;
+    *) q visuals subtitle "$P/$1.Visual" --show --text "$4" --fontSize 10 ;;
+  esac
   q set "$P/$1.Visual.subTitle.titleWrap" --value true
-  # a new card's text sits about 4 px inside its edge even with no padding; 12 px of container padding on the heading puts
-  # its title on the same left edge as the callout and tiles (measured on the capture, 2026-12-10)
-  q visuals padding "$P/$1.Visual" --left 12
-  q visuals general "$P/$1.Visual" --altText "Panel heading: $3"
+  q visuals general "$P/$1.Visual" --altText "$5"
 }
-# nopad VISUAL: no inner padding on a new card, so its text starts at the visual's left edge
+# nopad VISUAL: no inner padding on a new card. Uniform padding 0 still left the value about 12 px in from the visual's
+# edge; individual margins of 0 put it about 9 px in, level with the container title of a heading card, which the card's
+# padding does not move (`visuals padding` on a new card writes the card's own padding, not the container's). Measured on
+# the capture with tools/check_exec_alignment.ps1, 2026-12-11
 nopad() {
   q set "$P/$1.Visual.padding.paddingSelection" --value Custom
   q set "$P/$1.Visual.padding.paddingUniform" --value 0
+  q visuals padding "$P/$1.Visual" --left 0 --top 0 --bottom 0 --right 0
 }
-# callout NAME X FIELD ALT [PRECISION]: the callout of a panel, 400 x 56 at y 256, no title (the heading names it). The
+# callout NAME X FIELD ALT [PRECISION] [WIDTH]: the callout of a panel, 400 x 56 at y 256 (256 wide where a status word
+# stands beside it), no title (the heading names it). The
 # alt text carries the heading's title, period and plan source, because the heading is left out of the tab order (ACC-01,
 # KPI-03); it holds no figure, which would go out of date at the next release
 callout() {
-  q add visual cardVisual "$P" -n "$1" -x "$2" -y 256 -w 400 -h 56 -d "Data:$3"
+  q add visual cardVisual "$P" -n "$1" -x "$2" -y 256 -w "${6:-400}" -h 56 -d "Data:$3"
   q visuals title "$P/$1.Visual" --no-show
   q visuals general "$P/$1.Visual" --altText "$4"
   q set "$P/$1.Visual.label.show" --value false
@@ -187,6 +197,17 @@ callout() {
   # TXT-01: one decimal place on panels 1 and 2, whole billions on panel 3 (precision over the Display Unit format string,
   # seen on the canvas 2026-12-08)
   q set "$P/$1.Visual.value.labelPrecision" --value "${5:-1}"
+  q set "$P/$1.Visual.value.horizontalAlignment" --value left
+  nopad "$1"
+}
+# status NAME X FIELD ALT: the status word of a panel (Favourable, On plan, Adverse), 136 x 56 at y 256 beside a 256-wide
+# callout, from a status measure (model item B2), never a typed word (GOV-01)
+status() {
+  q add visual cardVisual "$P" -n "$1" -x "$2" -y 256 -w 136 -h 56 -d "Data:$3"
+  q visuals title "$P/$1.Visual" --no-show
+  q visuals general "$P/$1.Visual" --altText "$4"
+  q set "$P/$1.Visual.label.show" --value false
+  q set "$P/$1.Visual.value.fontSize" --value 14
   q set "$P/$1.Visual.value.horizontalAlignment" --value left
   nopad "$1"
 }
@@ -223,56 +244,74 @@ exec_page() {
     "GBP billions, nominal unless marked 2025-26 prices; departments on the current structure; plan is DEL" no
   pf "Display Unit" Unit "$BN"
 
-  # y 136 to 176 is kept free for the headline sentence (MSG-02), which waits for the headline measure (B7). The note that
-  # stood there ("plan and variance are DEL only") is carried by the panel titles, the page subtitle and the footnote
+  # the headline sentence (MSG-02, model item B7) in the band kept for it, y 136 to 176: one line of 12 point regular text
+  # from the measure Headline Message. Its longest form is 153 characters, 1,101 px wide at 12 points against 1,216 px
+  # usable; 14 points would need 1,284 px (measured with GDI+, tests 802 and stress_exec_summary)
+  q add visual cardVisual "$P" -n headline -x 24 -y 136 -w 1232 -h 40 -d "Data:Fact Outturn.Headline Message"
+  q visuals title "$P/headline.Visual" --no-show
+  q set "$P/headline.Visual.label.show" --value false
+  q set "$P/headline.Visual.value.fontSize" --value 12
+  q set "$P/headline.Visual.value.fontFamily" --value "Segoe UI"
+  q set "$P/headline.Visual.value.bold" --value false
+  q set "$P/headline.Visual.value.horizontalAlignment" --value left
+  nopad headline
+  q visuals general "$P/headline.Visual" --altText "Headline: the last full year against plan and the year to date against the phased plan, with the status of each"
+
+  # every panel and chart filters on the reporting position of the latest release (model item B4: Is Last Full Year, Is
+  # Year To Date, Is Closed Year, set in SQL from the latest release), not on a fixed year, so the page moves with the next
+  # release and cannot disagree with its headline (test 779)
 
   # panel 1: the latest full year against the published plan (DEL). Supporting values in the order variance %, plan,
   # outturn (VAR-02)
-  panel_head p1_head 24 "Variance to plan, 2025-26 full year (DEL)" \
-    "Supplementary Estimate 2025-26, Departmental DEL budgets at Estimates group"
+  panel_head p1_head 24 "Fact Outturn.Full Year Panel Title" "m:Fact Outturn.Full Year Panel Subtitle" \
+    "Panel heading: variance to plan, last full year, DEL, with the plan source"
   callout p1_variance 24 "$CMP" \
-    "Variance to plan, DEL, 2025-26 full year, against the Supplementary Estimate 2025-26 (Departmental DEL budgets at Estimates group); below zero is under plan; the value is shown on the card"
+    "Variance to plan, DEL, last full year, against that year's plan; below zero is under plan; the value is shown on the card" 1 256
   vf p1_variance "Scenario Comparison" Comparison Variance
-  tile p1_pct 24 "$CMP" "Variance %" "Variance to plan as a percentage of the plan, DEL, 2025-26 full year"
+  status p1_status 288 "Fact Plan.Plan Status Word" "Status of the last full year against plan: favourable, on plan or adverse"
+  tile p1_pct 24 "$CMP" "Variance %" "Variance to plan as a percentage of the plan, DEL, last full year"
   vf p1_pct "Scenario Comparison" Comparison "Variance %"
-  tile p1_plan 160 "Fact Plan.Plan" "Plan (DEL)" "Plan, DEL, 2025-26 full year: the Supplementary Estimate 2025-26"
+  tile p1_plan 160 "Fact Plan.Plan" "Plan (DEL)" "Plan, DEL, last full year"
   tile p1_basis 296 "Fact Outturn.Outturn (plan basis)" "Outturn (DEL)" \
-    "Outturn on the basis the plan is published on, DEL, 2025-26 full year"
-  for v in p1_variance p1_pct p1_plan p1_basis; do vf "$v" "Fiscal Year" "Financial Year" 2025-26; done
+    "Outturn on the basis the plan is published on, DEL, last full year"
+  for v in p1_variance p1_status p1_pct p1_plan p1_basis; do vf "$v" "Fiscal Year" "Is Last Full Year" true; done
 
-  # panel 2: the year to date against the derived phased plan (DEL). The plan source is a fixed text: the measure Plan
-  # Source and Grain describes the plan of the selection, and under a month filter it says the plan is blank at that grain
-  # (model item B12)
-  panel_head p2_head 440 "Variance to phased plan, YTD to Jun 2026 (DEL)" \
-    "Main Estimate 2026-27, Departmental DEL budgets at Estimates group; derived monthly phasing"
+  # panel 2: the year to date against the derived phased plan (DEL), filtered on Is Year To Date (periods 0 to the latest
+  # period of the current year) with no YTD calculation item. The subtitle reads Plan Source and Grain at the current
+  # year, so the month filter that made it say the plan is blank (model item B12) does not reach it. After a year-end
+  # release no period is in the year to date: the title says so, the subtitle says where the closed year is, and the
+  # cards show a dash
+  panel_head p2_head 440 "Fact Outturn.Year to Date Panel Title" "m:Fact Outturn.Year to Date Panel Subtitle" \
+    "Panel heading: variance to the derived phased plan, year to date of the latest release, DEL, with the plan source"
   callout p2_variance 440 "Fact Plan Phased (derived).Variance to Phased Plan" \
-    "Variance to phased plan, DEL, year to date to June 2026, against the Main Estimate 2026-27 with derived monthly phasing; below zero is under plan; the value is shown on the card"
+    "Variance to phased plan, DEL, year to date of the latest release, against the current year's plan with derived monthly phasing; below zero is under plan; the value is shown on the card" 1 256
+  status p2_status 704 "Fact Plan Phased (derived).Phased Plan Status Word" "Status of the year to date against the phased plan: favourable, on plan or adverse"
   q set "$P/p2_variance.Visual.visualHeaderTooltip.text" --value "The phased plan is derived, not published: each month gets the share of the year's plan that the same month had of the previous year's outturn, or one twelfth where there is no positive prior-year outturn (sql/dw/555_plan_phasing_profile.sql)."
   tile p2_pct 440 "Fact Plan Phased (derived).Variance to Phased Plan %" "Variance %" \
-    "Variance to the derived phased plan as a percentage, DEL, year to date to June 2026"
+    "Variance to the derived phased plan as a percentage, DEL, year to date of the latest release"
   tile p2_phased 576 "Fact Plan Phased (derived).Plan (phased)" "Phased plan" \
-    "Derived phased plan, DEL, year to date to June 2026"
+    "Derived phased plan, DEL, year to date of the latest release"
   tile p2_basis 712 "Fact Outturn.Outturn (plan basis)" "Outturn (DEL)" \
-    "Outturn on the basis the plan is published on, DEL, year to date to June 2026"
-  for v in p2_variance p2_pct p2_phased p2_basis; do
-    vf "$v" "Fiscal Year" "Financial Year" 2026-27
-    vf "$v" "Fiscal Period" "Period Number" 3
-    vf "$v" "Time Intelligence" "Time Calculation" YTD
+    "Outturn on the basis the plan is published on, DEL, year to date of the latest release"
+  for v in p2_variance p2_status p2_pct p2_phased p2_basis; do
+    vf "$v" "Fiscal Period" "Is Year To Date" true
+    q set "$P/$v.Visual.value.showBlankAs" --value "–"
   done
 
   # panel 3: total spend of all budgets and its split by control budget (each tile the same measure, its own filter), in
   # whole billions so that the parts add to the total as printed (TXT-01). The split is a breakdown, which KPI-01 wants as
   # a chart: model item B16 replaces it with the prior-year comparison
-  panel_head p3_head 856 "Outturn, all budgets, 2025-26" "All budgets; not comparable with the DEL plan"
+  panel_head p3_head 856 "Fact Outturn.Outturn Panel Title" "All budgets; not comparable with the DEL plan" \
+    "Panel heading: outturn of all budgets, last full year"
   callout p3_outturn 856 "Fact Outturn.Outturn" \
-    "Outturn of all budgets (DEL, AME and non-budget), 2025-26 full year, not comparable with the DEL plan; the value is shown on the card" 0
-  tile p3_del 856 "Fact Outturn.Outturn" "DEL (all budgets)" "Outturn in departmental expenditure limits, all DEL budgets, 2025-26 full year" 0
+    "Outturn of all budgets (DEL, AME and non-budget), last full year, not comparable with the DEL plan; the value is shown on the card" 0
+  tile p3_del 856 "Fact Outturn.Outturn" "DEL (all budgets)" "Outturn in departmental expenditure limits, all DEL budgets, last full year" 0
   vf p3_del "Control Budget" "Control Budget" DEL
-  tile p3_ame 992 "Fact Outturn.Outturn" "AME" "Outturn in annually managed expenditure, 2025-26 full year" 0
+  tile p3_ame 992 "Fact Outturn.Outturn" "AME" "Outturn in annually managed expenditure, last full year" 0
   vf p3_ame "Control Budget" "Control Budget" AME
-  tile p3_nonbudget 1128 "Fact Outturn.Outturn" "Non-budget" "Outturn outside the control budgets, 2025-26 full year" 0
+  tile p3_nonbudget 1128 "Fact Outturn.Outturn" "Non-budget" "Outturn outside the control budgets, last full year" 0
   vf p3_nonbudget "Control Budget" "Control Budget" Non-budget
-  for v in p3_outturn p3_del p3_ame p3_nonbudget; do vf "$v" "Fiscal Year" "Financial Year" 2025-26; done
+  for v in p3_outturn p3_del p3_ame p3_nonbudget; do vf "$v" "Fiscal Year" "Is Last Full Year" true; done
 
   # the charts (y 392, h 288)
   # outturn by year in real terms only, as labelled columns (review of 2026-12-10): eight periods are columns (CHT-01), the
@@ -282,9 +321,9 @@ exec_page() {
   # shows the year and the value: the report-page tooltip with the nominal figure is no longer linked here, because no other
   # page shows nominal outturn by year and a figure must not be on hover only (ACC-04)
   visual clusteredColumnChart chart_year "Outturn by year, all budgets, in 2025-26 prices" 24 392 520 288 \
-    "Column chart of outturn of all budgets by financial year from 2018-19 to 2025-26, in 2025-26 prices, in billions of pounds; each column is labelled with its value" \
+    "Column chart of outturn of all budgets by financial year, every closed year, in 2025-26 prices, in billions of pounds; each column is labelled with its value" \
     "Category:Fiscal Year.Financial Year" "Y:Fact Outturn.Outturn (real terms)"
-  vf chart_year "Fiscal Year" "Financial Year" 2018-19 2019-20 2020-21 2021-22 2022-23 2023-24 2024-25 2025-26
+  vf chart_year "Fiscal Year" "Is Closed Year" true
   q visuals sort "$P/chart_year.Visual" -f "Fiscal Year.Financial Year" -d Ascending
   q visuals labels "$P/chart_year.Visual" --show
   q set "$P/chart_year.Visual.labels.labelDisplayUnits" --value 1
@@ -296,10 +335,11 @@ exec_page() {
   q set "$P/chart_year.Visual.categoryAxis.showAxisTitle" --value false
   q set "$P/chart_year.Visual.categoryAxis.fontSize" --value 10
   q set "$P/chart_year.Visual.legend.show" --value false
-  visual clusteredBarChart chart_dept "Ten largest departments, 2025-26 outturn (current structure)" 560 392 696 288 \
-    "Bar chart of the ten departments of the current structure with the largest outturn in 2025-26, in billions of pounds, largest first" \
+  visual clusteredBarChart chart_dept "Ten largest departments" 560 392 696 288 \
+    "Bar chart of the ten departments of the current structure with the largest outturn in the last full year, in billions of pounds, largest first" \
     "Category:Department (current structure).Department" "Y:Fact Outturn.Outturn (current structure)"
-  vf chart_dept "Fiscal Year" "Financial Year" 2025-26
+  q visuals cf "$P/chart_dept.Visual" --measure "title.text Fact Outturn.Department Chart Title"
+  vf chart_dept "Fiscal Year" "Is Last Full Year" true
   q add filter "Department (current structure)" Department -v "$P/chart_dept.Visual" --type TopN --n 10 --by-table "Fact Outturn" --by-field "Outturn (current structure)"
   q visuals labels "$P/chart_dept.Visual" --show
   q set "$P/chart_dept.Visual.labels.labelDisplayUnits" --value 1
@@ -308,10 +348,10 @@ exec_page() {
   q set "$P/chart_dept.Visual.valueAxis.show" --value false
   q set "$P/chart_dept.Visual.categoryAxis.maxMarginFactor" --value 45
   # a click on a chart must not change the headline numbers or the release in the header, and the charts do not filter
-  # each other (the departments chart is fixed to 2025-26, so a click on another year would empty it). --disable-from
+  # each other (the departments chart is fixed to the last full year, so a click on another year would empty it). --disable-from
   # fails on this page (pbir cannot find the text boxes whose internal name differs from their folder), so the pairs are
   # named
-  q pages interactions "$P" --source chart_year,chart_dept --target latest_release,p1_variance,p1_pct,p1_basis,p1_plan,p2_variance,p2_pct,p2_basis,p2_phased,p3_outturn,p3_del,p3_ame,p3_nonbudget --type NoFilter
+  q pages interactions "$P" --source chart_year,chart_dept --target latest_release,headline,p1_head,p2_head,p3_head,p1_variance,p1_status,p1_pct,p1_basis,p1_plan,p2_variance,p2_status,p2_pct,p2_basis,p2_phased,p3_outturn,p3_del,p3_ame,p3_nonbudget --type NoFilter
   q pages interactions "$P" --source chart_year --target chart_dept --type NoFilter
   q pages interactions "$P" --source chart_dept --target chart_year --type NoFilter
 
