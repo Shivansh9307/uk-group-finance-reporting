@@ -183,8 +183,9 @@ nopad() {
   q set "$P/$1.Visual.padding.paddingUniform" --value 0
   q visuals padding "$P/$1.Visual" --left 0 --top 0 --bottom 0 --right 0
 }
-# callout NAME X FIELD ALT [PRECISION] [WIDTH]: the callout of a panel, 400 x 56 at y 256 (256 wide where a status word
-# stands beside it), no title (the heading names it). The
+# callout NAME X FIELD ALT [PRECISION] [WIDTH]: the callout of a panel, 400 x 56 at y 256 (168 wide where a status word
+# stands beside it: "-£99.9bn" is 157 px at 28 pt, measured with GDI+ on 2026-12-11; a variance of £100bn or more would not
+# fit, and the DEL plan makes that implausible), no title (the heading names it). The
 # alt text carries the heading's title, period and plan source, because the heading is left out of the tab order (ACC-01,
 # KPI-03); it holds no figure, which would go out of date at the next release
 callout() {
@@ -200,10 +201,11 @@ callout() {
   q set "$P/$1.Visual.value.horizontalAlignment" --value left
   nopad "$1"
 }
-# status NAME X FIELD ALT: the status word of a panel (Favourable, On plan, Adverse), 136 x 56 at y 256 beside a 256-wide
-# callout, from a status measure (model item B2), never a typed word (GOV-01)
+# status NAME X FIELD ALT: the status word of a panel (Under plan: forecasting risk, Under plan, On plan, Over plan), 232 x
+# 56 at y 256 beside a 168-wide callout, ending at the panel's right edge, from a status measure (model item B2), never a
+# typed word (GOV-01). The longest word is 225 px at 14 pt (GDI+, 2026-12-11); a new card does not wrap its value
 status() {
-  q add visual cardVisual "$P" -n "$1" -x "$2" -y 256 -w 136 -h 56 -d "Data:$3"
+  q add visual cardVisual "$P" -n "$1" -x "$2" -y 256 -w 232 -h 56 -d "Data:$3"
   q visuals title "$P/$1.Visual" --no-show
   q visuals general "$P/$1.Visual" --altText "$4"
   q set "$P/$1.Visual.label.show" --value false
@@ -241,7 +243,7 @@ exec_page() {
     q rm "$P/$v.Visual" -f
   done
   header "UK Group Finance: executive summary" \
-    "GBP billions, nominal unless marked 2025-26 prices; departments on the current structure; plan is DEL" no
+    "GBP billions, nominal unless a chart title gives a price base; departments on the current structure; plan is DEL" no
   pf "Display Unit" Unit "$BN"
 
   # the headline sentence (MSG-02, model item B7) in the band kept for it, y 136 to 176: one line of 12 point regular text
@@ -266,9 +268,9 @@ exec_page() {
   panel_head p1_head 24 "Fact Outturn.Full Year Panel Title" "m:Fact Outturn.Full Year Panel Subtitle" \
     "Panel heading: variance to plan, last full year, DEL, with the plan source"
   callout p1_variance 24 "$CMP" \
-    "Variance to plan, DEL, last full year, against that year's plan; below zero is under plan; the value is shown on the card" 1 256
+    "Variance to plan, DEL, last full year, against that year's plan; below zero is under plan; the value is shown on the card" 1 168
   vf p1_variance "Scenario Comparison" Comparison Variance
-  status p1_status 288 "Fact Plan.Plan Status Word" "Status of the last full year against plan: favourable, on plan or adverse"
+  status p1_status 192 "Fact Plan.Plan Status Word" "Status of the last full year against plan: under plan, under plan with a forecasting risk, on plan or over plan"
   tile p1_pct 24 "$CMP" "Variance %" "Variance to plan as a percentage of the plan, DEL, last full year"
   vf p1_pct "Scenario Comparison" Comparison "Variance %"
   tile p1_plan 160 "Fact Plan.Plan" "Plan (DEL)" "Plan, DEL, last full year"
@@ -284,8 +286,8 @@ exec_page() {
   panel_head p2_head 440 "Fact Outturn.Year to Date Panel Title" "m:Fact Outturn.Year to Date Panel Subtitle" \
     "Panel heading: variance to the derived phased plan, year to date of the latest release, DEL, with the plan source"
   callout p2_variance 440 "Fact Plan Phased (derived).Variance to Phased Plan" \
-    "Variance to phased plan, DEL, year to date of the latest release, against the current year's plan with derived monthly phasing; below zero is under plan; the value is shown on the card" 1 256
-  status p2_status 704 "Fact Plan Phased (derived).Phased Plan Status Word" "Status of the year to date against the phased plan: favourable, on plan or adverse"
+    "Variance to phased plan, DEL, year to date of the latest release, against the current year's plan with derived monthly phasing; below zero is under plan; the value is shown on the card" 1 168
+  status p2_status 608 "Fact Plan Phased (derived).Phased Plan Status Word" "Status of the year to date against the phased plan: under plan, under plan with a forecasting risk, on plan or over plan"
   q set "$P/p2_variance.Visual.visualHeaderTooltip.text" --value "The phased plan is derived, not published: each month gets the share of the year's plan that the same month had of the previous year's outturn, or one twelfth where there is no positive prior-year outturn (sql/dw/555_plan_phasing_profile.sql)."
   tile p2_pct 440 "Fact Plan Phased (derived).Variance to Phased Plan %" "Variance %" \
     "Variance to the derived phased plan as a percentage, DEL, year to date of the latest release"
@@ -320,10 +322,12 @@ exec_page() {
   # COL-01). Labels in whole billions: four digits where a value needs one to stay in billions (TXT-01). The default tooltip
   # shows the year and the value: the report-page tooltip with the nominal figure is no longer linked here, because no other
   # page shows nominal outturn by year and a figure must not be on hover only (ACC-04)
-  visual clusteredColumnChart chart_year "Outturn by year, all budgets, in 2025-26 prices" 24 392 520 288 \
-    "Column chart of outturn of all budgets by financial year, every closed year, in 2025-26 prices, in billions of pounds; each column is labelled with its value" \
+  visual clusteredColumnChart chart_year "Outturn by year, all budgets, in real terms" 24 392 520 288 \
+    "Column chart of outturn of all budgets by financial year, every closed year, in real terms at the price base the title names, in billions of pounds; each column is labelled with its value" \
     "Category:Fiscal Year.Financial Year" "Y:Fact Outturn.Outturn (real terms)"
   vf chart_year "Fiscal Year" "Is Closed Year" true
+  # the title names the price base from the Deflator table ([Price Base Year], review of 2026-12-11), never a typed year
+  q visuals cf "$P/chart_year.Visual" --measure "title.text Fact Outturn.Trend Chart Title"
   q visuals sort "$P/chart_year.Visual" -f "Fiscal Year.Financial Year" -d Ascending
   q visuals labels "$P/chart_year.Visual" --show
   q set "$P/chart_year.Visual.labels.labelDisplayUnits" --value 1

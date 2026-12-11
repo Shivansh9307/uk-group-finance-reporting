@@ -13,9 +13,9 @@ PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p1_pct.Visual,"Visual 'p1_
 PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p1_plan.Visual,Visual 'p1_plan' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p1_plan.Visual,"Visual 'p1_plan' (cardVisual) is width 128px, height 56px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p1_status.Visual,Visual 'p1_status' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p1_status.Visual,"Visual 'p1_status' (cardVisual) is width 136px, height 56px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p1_status.Visual,"Visual 'p1_status' (cardVisual) is width 232px, height 56px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p1_variance.Visual,Visual 'p1_variance' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p1_variance.Visual,"Visual 'p1_variance' (cardVisual) is width 256px, height 56px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p1_variance.Visual,"Visual 'p1_variance' (cardVisual) is width 168px, height 56px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p2_basis.Visual,Visual 'p2_basis' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p2_basis.Visual,"Visual 'p2_basis' (cardVisual) is width 128px, height 56px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p2_head.Visual,"Visual 'p2_head' (cardVisual) is width 400px, height 72px (recommend >= width 290px, height 140px)"
@@ -24,9 +24,9 @@ PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p2_pct.Visual,"Visual 'p2_
 PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p2_phased.Visual,Visual 'p2_phased' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p2_phased.Visual,"Visual 'p2_phased' (cardVisual) is width 128px, height 56px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p2_status.Visual,Visual 'p2_status' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p2_status.Visual,"Visual 'p2_status' (cardVisual) is width 136px, height 56px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p2_status.Visual,"Visual 'p2_status' (cardVisual) is width 232px, height 56px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p2_variance.Visual,Visual 'p2_variance' has 1 visual-level filter(s). Visual-level filters are hard to discover and maintain.
-PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p2_variance.Visual,"Visual 'p2_variance' (cardVisual) is width 256px, height 56px (recommend >= width 290px, height 140px)"
+PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p2_variance.Visual,"Visual 'p2_variance' (cardVisual) is width 168px, height 56px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p3_ame.Visual,Visual 'p3_ame' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.
 PBIR_VISUAL_UNDERSIZED,warning,Executive summary.Page/p3_ame.Visual,"Visual 'p3_ame' (cardVisual) is width 128px, height 56px (recommend >= width 290px, height 140px)"
 PBIR_VISUAL_LEVEL_FILTERS,warning,Executive summary.Page/p3_del.Visual,Visual 'p3_del' has 2 visual-level filter(s). Visual-level filters are hard to discover and maintain.

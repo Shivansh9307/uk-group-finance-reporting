@@ -208,7 +208,7 @@
   "position": {
     "x": 440,
     "y": 256,
-    "width": 256,
+    "width": 168,
     "height": 56,
     "z": 0,
     "tabOrder": 0
@@ -217,7 +217,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "3d7d5a3817d3e4075ec0",
+        "name": "9bcdda3bb0cd5322720c",
         "field": {
           "Column": {
             "Expression": {

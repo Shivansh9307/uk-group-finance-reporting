@@ -169,7 +169,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Status of the year to date against the phased plan: favourable, on plan or adverse'"
+                  "Value": "'Status of the year to date against the phased plan: under plan, under plan with a forecasting risk, on plan or over plan'"
                 }
               }
             }
@@ -179,9 +179,9 @@
     }
   },
   "position": {
-    "x": 704,
+    "x": 608,
     "y": 256,
-    "width": 136,
+    "width": 232,
     "height": 56,
     "z": 0,
     "tabOrder": 0
@@ -190,7 +190,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "5b47bf6fa2a38def6d7a",
+        "name": "1e6a9719f03b46507780",
         "field": {
           "Column": {
             "Expression": {

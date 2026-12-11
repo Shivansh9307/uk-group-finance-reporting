@@ -162,7 +162,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Status of the last full year against plan: favourable, on plan or adverse'"
+                  "Value": "'Status of the last full year against plan: under plan, under plan with a forecasting risk, on plan or over plan'"
                 }
               }
             }
@@ -172,9 +172,9 @@
     }
   },
   "position": {
-    "x": 288,
+    "x": 192,
     "y": 256,
-    "width": 136,
+    "width": 232,
     "height": 56,
     "z": 0,
     "tabOrder": 0
@@ -183,7 +183,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "25eb4b41fec0fa449580",
+        "name": "7cdfe7fbb800d963a9cc",
         "field": {
           "Column": {
             "Expression": {

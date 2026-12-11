@@ -170,8 +170,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Outturn by year, all budgets, in 2025-26 prices'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact Outturn"
+                    }
+                  },
+                  "Property": "Trend Chart Title"
                 }
               }
             }
@@ -197,7 +202,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Column chart of outturn of all budgets by financial year, every closed year, in 2025-26 prices, in billions of pounds; each column is labelled with its value'"
+                  "Value": "'Column chart of outturn of all budgets by financial year, every closed year, in real terms at the price base the title names, in billions of pounds; each column is labelled with its value'"
                 }
               }
             }
@@ -218,7 +223,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "a8bf363b6d636ac8043c",
+        "name": "7c5f99bd87af29bd7936",
         "field": {
           "Column": {
             "Expression": {

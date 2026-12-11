@@ -182,6 +182,13 @@
                 }
               }
             },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'All budgets; not comparable with the DEL plan'"
+                }
+              }
+            },
             "fontSize": {
               "expr": {
                 "Literal": {
@@ -193,13 +200,6 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'All budgets; not comparable with the DEL plan'"
                 }
               }
             }
