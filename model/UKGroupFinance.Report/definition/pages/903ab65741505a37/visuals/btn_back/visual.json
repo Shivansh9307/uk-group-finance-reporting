@@ -23,7 +23,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Back'"
+                  "Value": "'← Back'"
                 }
               }
             }

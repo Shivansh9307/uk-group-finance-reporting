@@ -25,6 +25,6 @@ series,forecast accuracy: Department,#0072B2,#FFFFFF,5.19,3.0,pass
 series,forecast accuracy: FTE x cost,#8E5EA2,#FFFFFF,4.91,3.0,pass
 series,forecast accuracy: Run rate,#D55E00,#FFFFFF,3.87,3.0,pass
 series,forecast accuracy: Seasonal,#009E73,#FFFFFF,3.42,3.0,pass
-text,button text (secondLevelElements) on the page,#4B5563,#FFFFFF,7.56,4.5,pass
+text,button text (secondLevelElements) on the page (125 buttons),#4B5563,#FFFFFF,7.56,4.5,pass
 mark,current-page bar against the page (11 pages),#404040,#FFFFFF,10.37,3.0,pass
 pair,good against bad,#00508A,#D55E00,2.16,2.0,pass

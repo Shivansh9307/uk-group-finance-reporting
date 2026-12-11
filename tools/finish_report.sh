@@ -177,12 +177,14 @@ header_grid() {
 }
 
 # back_style: the Back button of the two drill-through pages is text-only like the page buttons (LAY-02, C15 withdrawn:
-# its label identifies it)
+# its label identifies it). The label carries a left arrow (U+2190) so that it reads as a control without an outline; the
+# alt text stays "Back", which a screen reader says without the arrow.
 back_style() {
   local page
   for page in "Department detail" "Group detail"; do
     q set "$R/$page.Page/btn_back.Visual.outline.show" --value false
     q set "$R/$page.Page/btn_back.Visual.fill.show" --value false
+    q set "$R/$page.Page/btn_back.Visual.text.text" --value "← Back"
   done
 }
 

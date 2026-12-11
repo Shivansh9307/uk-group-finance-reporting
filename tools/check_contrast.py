@@ -75,11 +75,21 @@ def theme_colour(theme: dict, expr: dict) -> str:
 
 
 def nav_pairs(theme: dict) -> list[tuple[str, str, str, str, float]]:
-    """The page buttons (LAY-04, COL-03): text-only buttons, so their text against the page (4.5:1), and the current-page
+    """The page and Back buttons (LAY-04, COL-03): text-only buttons, so their text against the page (4.5:1), and the current-page
     bar under the button against the page (3:1, WCAG 1.4.11). The bar's colour is read from every page's `nav_bar`, so a
     page whose bar differs is caught."""
     page = theme["visualStyles"]["page"]["*"]["background"][0]["color"]["solid"]["color"]
-    out = [("text", "button text (secondLevelElements) on the page", theme["secondLevelElements"], page, 4.5)]
+    # every button (page buttons and the Back buttons) takes its text colour from the theme; one with its own colour
+    # would not be covered by the pair below, so it stops the check
+    buttons = 0
+    for vf in sorted(PAGES.glob("*/visuals/*/visual.json")):
+        visual = json.loads(vf.read_text(encoding="utf-8")).get("visual", {})
+        if visual.get("visualType") != "actionButton":
+            continue
+        buttons += 1
+        own = [e for e in visual.get("objects", {}).get("text", []) if "fontColor" in e.get("properties", {})]
+        assert not own, f"{vf.parent.name} sets its own text colour; add it to the contrast check"
+    out = [("text", f"button text (secondLevelElements) on the page ({buttons} buttons)", theme["secondLevelElements"], page, 4.5)]
     bars: dict[str, list[str]] = {}
     for f in sorted(PAGES.glob("*/page.json")):
         bar = f.parent / "visuals" / "nav_bar" / "visual.json"
