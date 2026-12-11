@@ -1,5 +1,5 @@
 {
-  "name": "3241b5e5ce93c93e",
+  "name": "86c33c19517e9c45",
   "visual": {
     "visualType": "actionButton",
     "query": {
@@ -62,6 +62,19 @@
         }
       ],
       "fill": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "outline": [
         {
           "properties": {
             "show": {

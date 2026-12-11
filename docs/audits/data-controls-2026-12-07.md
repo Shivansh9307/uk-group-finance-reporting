@@ -1,5 +1,7 @@
 # Design-rule audit: Data controls
 
+Out of date: predates the 12-08 to 12-10 redesign and rule changes; superseded by the page-tier audit.
+
 - **Page**: Data controls (`b61c86b6f1b5dcd7`, report page, 1280x720)
 - **Report**: `model/UKGroupFinance.Report`
 - **Date**: 2026-12-07

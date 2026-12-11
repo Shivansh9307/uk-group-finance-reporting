@@ -1,5 +1,7 @@
 # Design-rule audit: Tooltip outturn by year
 
+Out of date: predates the 12-08 to 12-10 redesign and rule changes; superseded by the page-tier audit.
+
 - **Page**: Tooltip outturn by year (`50fff64221e3d9c4`, Tooltip, 400x300)
 - **Report**: `model/UKGroupFinance.Report`
 - **Date**: 2026-12-07

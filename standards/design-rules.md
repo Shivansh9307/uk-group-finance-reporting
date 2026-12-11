@@ -130,20 +130,18 @@ Colour 4, Text and numbers 5, Accessibility 6, Interactivity 4, Governance and m
 #### LAY-02 Group by space, not by decoration
 
 - **Rule**: related visuals are grouped by proximity and white space. There are no borders, shadows, rounded frames,
-  coloured backgrounds behind visuals or cards, background images, logos, 3D effects or animation. Interactive controls
-  (buttons, slicers) are exempt: they keep an outline, so they read as controls, when that outline has at least 3:1
-  contrast against the page and against the control's own fill.
+  coloured backgrounds behind visuals or cards, background images, logos, 3D effects or animation. Page buttons are
+  text-only: their label identifies them, so they need no frame (conflict log C15, withdrawn).
 - **Sources**: IBCS (ibcs.md 7); SWD (Gestalt proximity; clutter); Few (useless decoration is a common mistake); DVPBI
   (Kolokolov and Zelensky, ch 8 and 10, overridden on backgrounds, conflict log C10); WCAG 2.2.2 Pause, Stop, Hide (no
-  moving content); WCAG 1.4.11 Non-text Contrast (control outlines, conflict log C15).
+  moving content).
 - **Why it matters**: decoration spends the reader's attention on nothing and, with shadows and 3D, distorts how long a
   bar looks.
-- **How to build**: white canvas and borders and shadows off in the theme (**tested**, rows 10c and 11b). The button
-  outline colour is set once in the theme's button style. No image visuals.
+- **How to build**: white canvas and borders and shadows off in the theme (**tested**, rows 10c and 11b); button
+  outlines off in the theme's button style. No image visuals.
 - **Change**: visual-only.
-- **Check**: pass if no visual other than an interactive control has a border, shadow or background fill, every
-  control's outline reaches 3:1 against the page and its own fill, the canvas is white, and the page holds no image
-  visual or animation.
+- **Check**: pass if no visual has a border, shadow or background fill (the current-page bar of LAY-04 is a marker,
+  not a background), the canvas is white, and the page holds no image visual or animation.
 
 #### LAY-03 The same header on every page
 
@@ -166,7 +164,8 @@ Colour 4, Text and numbers 5, Accessibility 6, Interactivity 4, Governance and m
 - **Why it matters**: a director using a laptop trackpad or a keyboard should not miss a button, and a colour-blind
   reader must still see where they are.
 - **How to build**: action buttons with page-navigation actions, copied between pages (`pbir cp`; the
-  action target is the page id, not its display name). Current page in bold as well as in a different fill.
+  action target is the page id, not its display name). Text-only buttons; the current page is marked by a bar under
+  its button with at least 3:1 contrast against the page, and the button text keeps 4.5:1 (COL-03).
 - **Change**: visual-only.
 - **Check**: pass if every button is at least 24×24 px, positions match across pages, and the current-page button
   differs from the others in a property other than colour.
@@ -883,14 +882,16 @@ Colour 4, Text and numbers 5, Accessibility 6, Interactivity 4, Governance and m
 - Final rule: KPI-04. A target marker in plan notation, with bands only where they stand for an agreed threshold.
 - What is lost: at-a-glance zones on every bullet.
 
-**C15. Undecorated pages against visible controls.**
+**C15. Undecorated pages against visible controls (withdrawn 2026-12-10).**
 - Sources: IBCS (ibcs.md 7) and Few (useless decoration) against WCAG 1.4.11 Non-text Contrast.
-- What each says: IBCS and Few remove every frame and border. WCAG asks that what identifies a user interface
-  component, such as the edge of a button, has at least 3:1 contrast against the colours next to it.
-- Winner: WCAG.
-- Final rule: LAY-02. Interactive controls keep an outline that reaches 3:1 against the page and the control's own
-  fill; nothing else has a frame.
-- What is lost: a thin frame on the row of page buttons.
+- What I logged first: IBCS and Few remove every frame and border; I read WCAG 1.4.11 as asking every button for an
+  edge with 3:1 contrast, so LAY-02 exempted controls and the page buttons kept a grey outline.
+- Why it is withdrawn: 1.4.11 asks for 3:1 only for the visual information needed to identify a component. A
+  component identified by its text needs no border; its text falls under 1.4.3 (4.5:1). The page buttons are
+  identified by their labels, so there was no conflict.
+- Final rule: LAY-02 without an exemption, and LAY-04. The buttons are text-only, their text keeps 4.5:1, and the
+  current page is marked by a bar under its button (3:1 against the page).
+- What is lost: nothing; the frame on the button row goes.
 
 **C16. Few headline figures against a comparison on every card.**
 - Sources: DVPBI (Kolokolov and Zelensky, ch 10, at most six cards in the top row) and Few (choose the few measures

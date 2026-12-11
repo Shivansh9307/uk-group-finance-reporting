@@ -1,5 +1,7 @@
 # Design-rule audit: P&L statement
 
+Out of date: predates the 12-08 to 12-10 redesign and rule changes; superseded by the page-tier audit.
+
 - **Page**: P&L statement (`473dee9efa1a6ccd`, report page, 1280x720)
 - **Report**: `model/UKGroupFinance.Report`
 - **Date**: 2026-12-07

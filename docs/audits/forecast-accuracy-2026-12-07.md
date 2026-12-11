@@ -1,5 +1,7 @@
 # Design-rule audit: Forecast accuracy
 
+Out of date: predates the 12-08 to 12-10 redesign and rule changes; superseded by the page-tier audit.
+
 - **Page**: Forecast accuracy (`45a37323f82ef01c`, report page, 1280x720)
 - **Report**: `model/UKGroupFinance.Report`
 - **Date**: 2026-12-07
