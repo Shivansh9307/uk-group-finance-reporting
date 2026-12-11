@@ -1,0 +1,33 @@
+// The executive summary as the latest release sets it, with the report filter on the plan measure (resource DEL
+// excluding depreciation and capital DEL): the headline sentence and its two clauses, the panel titles and subtitles, and
+// the figures and status words of the panel cards under the panels' own filters (Is Last Full Year for the first and third
+// panels, Is Year To Date for the second). The expected file rebuilds every text from the warehouse with the same
+// rounding and words, so the test fails if the sentence and the panels disagree, or if either disagrees with the
+// warehouse. Variance percentages in parts per million.
+EVALUATE
+CALCULATETABLE (
+    UNION (
+        ROW ( "item", "headline", "value", [Headline Message] ),
+        ROW ( "item", "full_year_clause", "value", [Full Year Message] ),
+        ROW ( "item", "year_to_date_clause", "value", [Year to Date Message] ),
+        ROW ( "item", "full_year_title", "value", [Full Year Panel Title] ),
+        ROW ( "item", "full_year_subtitle", "value", [Full Year Panel Subtitle] ),
+        ROW ( "item", "year_to_date_title", "value", [Year to Date Panel Title] ),
+        ROW ( "item", "year_to_date_subtitle", "value", [Year to Date Panel Subtitle] ),
+        ROW ( "item", "outturn_title", "value", [Outturn Panel Title] ),
+        ROW ( "item", "department_chart_title", "value", [Department Chart Title] ),
+        ROW ( "item", "p1_outturn_plan_basis", "value", CALCULATE ( [Outturn (plan basis)], 'Fiscal Year'[Is Last Full Year] = TRUE () ) & "" ),
+        ROW ( "item", "p1_plan", "value", CALCULATE ( [Plan], 'Fiscal Year'[Is Last Full Year] = TRUE () ) & "" ),
+        ROW ( "item", "p1_variance", "value", CALCULATE ( [Comparison Amount], 'Scenario Comparison'[Comparison] = "Variance", 'Fiscal Year'[Is Last Full Year] = TRUE () ) & "" ),
+        ROW ( "item", "p1_variance_ppm", "value", ROUND ( CALCULATE ( [Comparison Amount], 'Scenario Comparison'[Comparison] = "Variance %", 'Fiscal Year'[Is Last Full Year] = TRUE () ) * 1000000, 0 ) & "" ),
+        ROW ( "item", "p1_status_word", "value", CALCULATE ( [Plan Status Word], 'Fiscal Year'[Is Last Full Year] = TRUE () ) ),
+        ROW ( "item", "p2_outturn_plan_basis", "value", CALCULATE ( [Outturn (plan basis)], 'Fiscal Period'[Is Year To Date] = TRUE () ) & "" ),
+        ROW ( "item", "p2_phased_plan", "value", CALCULATE ( [Plan (phased)], 'Fiscal Period'[Is Year To Date] = TRUE () ) & "" ),
+        ROW ( "item", "p2_variance", "value", CALCULATE ( [Variance to Phased Plan], 'Fiscal Period'[Is Year To Date] = TRUE () ) & "" ),
+        ROW ( "item", "p2_variance_ppm", "value", ROUND ( CALCULATE ( [Variance to Phased Plan %], 'Fiscal Period'[Is Year To Date] = TRUE () ) * 1000000, 0 ) & "" ),
+        ROW ( "item", "p2_status_word", "value", CALCULATE ( [Phased Plan Status Word], 'Fiscal Period'[Is Year To Date] = TRUE () ) ),
+        ROW ( "item", "p3_outturn", "value", CALCULATE ( [Outturn], 'Fiscal Year'[Is Last Full Year] = TRUE () ) & "" )
+    ),
+    TREATAS ( { "RDEL_EX_DEPN", "CDEL" }, 'Fact Plan'[Plan Measure] )
+)
+ORDER BY [item]

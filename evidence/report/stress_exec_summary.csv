@@ -1,0 +1,6 @@
+state,full_year_factor,year_to_date_factor,expected_full_year,full_year_card,expected_year_to_date,year_to_date_card,headline,headline_length,result
+s0_now,,,,Favourable,,Adverse,"2025-26 closed £8.5bn (1.3%) under plan, but 2026-27 is £3.2bn (2.0%) over its phased plan to June.",99,pass
+s1,1.012,0.985,Adverse,Adverse,Favourable,Favourable,"2025-26 closed £7.8bn (1.2%) over plan, but 2026-27 is £2.3bn (1.5%) under its phased plan to June.",99,pass
+s2,0.99,0.97,Favourable,Favourable,Favourable,Favourable,"2025-26 closed £6.5bn (1.0%) under plan, and 2026-27 is £4.7bn (3.0%) under its phased plan to June, enough to flag as a forecasting risk.",138,pass
+s3,1.002,0.997,On plan,On plan,On plan,On plan,"2025-26 closed on plan (+£1.3bn, +0.2%), and 2026-27 is on its phased plan to June (−£0.5bn, −0.3%).",100,pass
+s4_both_risk,0.97,0.97,Favourable,Favourable,Favourable,Favourable,"2025-26 closed £19.4bn (3.0%) under plan, and 2026-27 is £4.7bn (3.0%) under its phased plan to June, both enough to flag as forecasting risks.",143,pass

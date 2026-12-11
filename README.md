@@ -20,7 +20,7 @@ terms, and a page of data controls. It is built and proved in Power BI Desktop a
 | Check | Result | Evidence |
 |---|---|---|
 | Releases that tie to the published files, rows and exact sums | 31 of 31 | [file_control.csv](evidence/build/file_control.csv) |
-| DAX tests that equal an independent SQL result | 129 of 129 | [dax_tests.csv](evidence/model/dax_tests.csv) |
+| DAX tests that equal an independent SQL result | 133 of 133 | [dax_tests.csv](evidence/model/dax_tests.csv) |
 | Security role cases that equal SQL | 173 of 173 | [rls_tests.csv](evidence/model/rls_tests.csv) |
 | Plan variance cells, each with a verdict | 364 | [plan_variance_reconciliation.csv](evidence/full/plan_variance_reconciliation.csv) |
 | Aggregation hit on 100 million rows | 0 statements sent to SQL Server | [aggregation_cases.json](evidence/aggregations/aggregation_cases.json) |
@@ -81,7 +81,7 @@ The flow as text and what is built on it: [docs/architecture.md](docs/architectu
 | Plan grain | A plan is compared only at the grain it is published at, enforced by DAX user-defined functions | [ADR 0006](docs/adr/0006-plan-grain-and-the-grain-guard.md) |
 | Model design | Calculation groups and dynamic format strings for display unit, time and scenario | [model.md](docs/model.md), [format_strings.csv](evidence/model/format_strings.csv) |
 | Security | Row-level and object-level security, tested against SQL for 173 role cases | [security.md](docs/security.md), [rls_tests.csv](evidence/model/rls_tests.csv) |
-| Evidence ledger | A ledger of 997 files that CI checks, because a hosted runner cannot run DAX; a one-measure commit turned only that job red | [evidence.md](docs/evidence.md#the-red-and-the-green-run), [ADR 0008](docs/adr/0008-evidence-ledger-not-dax-in-ci.md) |
+| Evidence ledger | A ledger of 1016 files that CI checks, because a hosted runner cannot run DAX; a one-measure commit turned only that job red | [evidence.md](docs/evidence.md#the-red-and-the-green-run), [ADR 0008](docs/adr/0008-evidence-ledger-not-dax-in-ci.md) |
 | Negative controls | Three planted errors that the build must catch, and a restore that must go green | [reconciliation.md](docs/reconciliation.md#the-negative-control) |
 | Independent recompute | Rows and exact sums of every release recomputed without the readers' code | [inyear_independent_control.csv](data/audit/inyear_independent_control.csv) |
 | Composite model | DirectQuery detail with an Import aggregation; hits and misses traced with Extended Events | [aggregation_cases.json](evidence/aggregations/aggregation_cases.json), [ADR 0010](docs/adr/0010-composite-model-with-a-month-aggregation.md) |

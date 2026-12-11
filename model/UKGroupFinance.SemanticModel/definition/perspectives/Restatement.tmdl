@@ -5,6 +5,12 @@ perspective Restatement
 
 		perspectiveColumn 'Financial Year'
 
+		perspectiveColumn 'Is Closed Year'
+
+		perspectiveColumn 'Is Current Year'
+
+		perspectiveColumn 'Is Last Full Year'
+
 	perspectiveTable 'Fiscal Period'
 
 		perspectiveColumn 'Period Number'
@@ -18,6 +24,8 @@ perspective Restatement
 		perspectiveColumn 'Fiscal Quarter'
 
 		perspectiveColumn 'Is Period 0'
+
+		perspectiveColumn 'Is Year To Date'
 
 	perspectiveTable Release
 

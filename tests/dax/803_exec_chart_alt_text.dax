@@ -1,0 +1,10 @@
+// The alt text of the executive summary's two charts, with their main findings, as the latest release sets them: the
+// trend chart (closed years, the last full year in 2025-26 prices against the first year, the highest year) and the
+// department chart (the largest department of the last full year and the ten largest departments' share of all
+// departmental outturn).
+EVALUATE
+UNION (
+    ROW ( "item", "department_chart_alt_text", "value", [Department Chart Alt Text] ),
+    ROW ( "item", "trend_chart_alt_text", "value", [Trend Chart Alt Text] )
+)
+ORDER BY [item]

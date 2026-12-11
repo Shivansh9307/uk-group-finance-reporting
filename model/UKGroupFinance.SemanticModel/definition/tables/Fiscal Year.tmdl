@@ -22,6 +22,30 @@ table 'Fiscal Year'
 		summarizeBy: none
 		sourceColumn: fiscal_year_start
 
+	/// True for the financial year the latest release reports on (2026-27 after the September 2026 release). Set in SQL (dw.v_reporting_position) from the latest release, so it moves when a new release is loaded.
+	column 'Is Current Year'
+		dataType: boolean
+		displayFolder: Reporting Position
+		lineageTag: 9e86640d-91a6-406b-a1db-11f661b0a4b3
+		summarizeBy: none
+		sourceColumn: is_current_year
+
+	/// True for the last full year: the latest year whose period 12 release is in the data (2025-26 after the September 2026 release; the current year itself after a year-end release). The executive summary's first panel, its outturn panel, its department chart and the full-year clause of its headline all filter on it.
+	column 'Is Last Full Year'
+		dataType: boolean
+		displayFolder: Reporting Position
+		lineageTag: 49c9d581-1462-41c8-a4cd-2f3a816dc5da
+		summarizeBy: none
+		sourceColumn: is_last_full_year
+
+	/// True for every year up to and including the last full year: the years with a complete outturn. The trend chart of the executive summary filters on it.
+	column 'Is Closed Year'
+		dataType: boolean
+		displayFolder: Reporting Position
+		lineageTag: 6646d005-5628-4e88-bb98-3a3cb8462efa
+		summarizeBy: none
+		sourceColumn: is_closed_year
+
 	partition 'Fiscal Year' = m
 		mode: import
 		source =

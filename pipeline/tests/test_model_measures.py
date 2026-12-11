@@ -31,7 +31,13 @@ CALENDAR_FUNCTIONS = (
     "DATESBETWEEN",
 )
 # measures that return text (a label for a page) and so have no number format
-TEXT_MEASURES = {"Plan Source and Grain", "Latest Release in View", "Plan Measure Label"}
+TEXT_MEASURES = {
+    "Plan Source and Grain", "Latest Release in View", "Plan Measure Label",
+    # the executive summary's status words, headline, panel titles and chart alt text (model items B2, B4, B7)
+    "Plan Status Word", "Phased Plan Status Word", "Full Year Message", "Year to Date Message", "Headline Message",
+    "Full Year Panel Title", "Full Year Panel Subtitle", "Year to Date Panel Title", "Year to Date Panel Subtitle",
+    "Outturn Panel Title", "Department Chart Title", "Trend Chart Alt Text", "Department Chart Alt Text",
+}
 
 BASE_MEASURES = {
     "Outturn": ("Fact Outturn", "Base"),
@@ -71,6 +77,25 @@ BASE_MEASURES = {
     "Variance to Phased Plan %": ("Fact Plan Phased (derived)", r"Plan\Derived"),
     "Latest Release in View": ("Fact Outturn", "Report Labels"),
     "Plan Measure Label": ("Plan Variance Check", "Report Labels"),
+    # the plan status (model items B1, B2): one rule, PlanStatus.FromVariance, with the tolerance read from one measure
+    "Plan Tolerance": ("Fact Plan", r"Plan\Status"),
+    "Underspend Risk Threshold": ("Fact Plan", r"Plan\Status"),
+    "Plan Status": ("Fact Plan", r"Plan\Status"),
+    "Plan Status Word": ("Fact Plan", r"Plan\Status"),
+    "Phased Plan Status": ("Fact Plan Phased (derived)", r"Plan\Derived"),
+    "Phased Plan Status Word": ("Fact Plan Phased (derived)", r"Plan\Derived"),
+    # the executive summary's headline, panel titles and chart alt text (model items B4, B7)
+    "Full Year Message": ("Fact Outturn", "Report Labels"),
+    "Year to Date Message": ("Fact Outturn", "Report Labels"),
+    "Headline Message": ("Fact Outturn", "Report Labels"),
+    "Full Year Panel Title": ("Fact Outturn", "Report Labels"),
+    "Full Year Panel Subtitle": ("Fact Outturn", "Report Labels"),
+    "Year to Date Panel Title": ("Fact Outturn", "Report Labels"),
+    "Year to Date Panel Subtitle": ("Fact Outturn", "Report Labels"),
+    "Outturn Panel Title": ("Fact Outturn", "Report Labels"),
+    "Department Chart Title": ("Fact Outturn", "Report Labels"),
+    "Trend Chart Alt Text": ("Fact Outturn", "Report Labels"),
+    "Department Chart Alt Text": ("Fact Outturn", "Report Labels"),
     "File Total (4 decimals)": ("File Control", "Audit and control"),
     "Outturn as at Release (own year)": ("File Control", "Audit and control"),
     "Difference to File Total": ("File Control", "Audit and control"),
@@ -741,3 +766,33 @@ def test_no_allocation_or_what_if_measure_is_scaled_and_the_what_if_is_read_by_i
             "Allocation Coverage (derived)",
         ):
             assert table not in m.expression, f"{m.name} reads {table}"
+
+
+def test_the_plan_status_rule_is_written_once_and_every_status_reads_it(measures, functions, items):
+    # GOV-01: one status rule. The tolerance is read by one function and by nothing else; that function is called by the
+    # two status measures only; the status words, the headline and its clauses take their status from those measures.
+    by_name = {m.name: m for m in measures}
+    fn = {k.strip("'"): v for k, v in functions.items()}
+    readers = sorted(
+        [m.name for m in measures if "[Plan Tolerance]" in m.expression]
+        + [k for k, v in fn.items() if "[Plan Tolerance]" in v]
+        + [i.name for i in items if "[Plan Tolerance]" in i.expression]
+    )
+    assert readers == ["PlanStatus.FromVariance"], readers
+    callers = sorted(
+        [m.name for m in measures if "PlanStatus.FromVariance" in m.expression]
+        + [k for k, v in fn.items() if "PlanStatus.FromVariance" in v and k != "PlanStatus.FromVariance"]
+    )
+    assert callers == ["Phased Plan Status", "Plan Status"], callers
+    for word, status in (("Plan Status Word", "[Plan Status]"), ("Phased Plan Status Word", "[Phased Plan Status]")):
+        assert status in by_name[word].expression
+    assert "[Plan Status]" in by_name["Full Year Message"].expression
+    assert "[Phased Plan Status]" in by_name["Year to Date Message"].expression
+    headline = by_name["Headline Message"].expression
+    assert "[Plan Status]" in headline and "[Phased Plan Status]" in headline
+    for name in ("Full Year Message", "Year to Date Message", "Headline Message"):
+        assert "(derived)" not in by_name[name].expression.replace("'Fact Plan Phased (derived)'", "")
+    # the risk threshold, like the tolerance, is read in one place
+    risk = sorted([m.name for m in measures if "[Underspend Risk Threshold]" in m.expression]
+                  + [k for k, v in fn.items() if "[Underspend Risk Threshold]" in v])
+    assert risk == ["PlanStatus.Phrase"], risk
