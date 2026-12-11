@@ -131,6 +131,28 @@ no status is shown) from pass to fail, and ACC-04 from pass to not verified (too
 - ACC-06: show-as-table not tested in Desktop.
 - The keyboard tab test (ACC-03) was not run; the rule fails on the missing order before the test.
 
+## 2026-12-11: rows re-checked after model items B1, B2, B4 and B7
+
+Re-checked on branch `feature/exec-summary-model` (base `610286c`), on the capture `screenshots/01_executive_summary.png` of
+2026-12-11 and the files named. Only the rows these items block are re-checked; the rest stand as above until the page-tier audit.
+
+| Rule | Result | Evidence | Fix type |
+|---|---|---|---|
+| MSG-01 Know the reader and the decision before designing | pass | `standards/stakeholders.md` names three decisions; the sentence answers the third (whether the full-year position is on track against the Estimate) for the closed year and the year to date, and flags an underspend past the risk threshold for the second (challenge a forecast). The first, by department, is the departments chart's and the Variance page's. | model/DAX |
+| MSG-02 Lead with one key message sentence, built from the data | pass | `headline`, a card on `Headline Message`, 12 point, one line at y 136: "2025-26 closed £8.5bn (1.3%) under plan, but 2026-27 is £3.2bn (2.0%) over its phased plan to June." Test 779 against an expected file built in Python from SQL; longest form 153 characters, 1,101 px of 1,216 (test 802). | model/DAX |
+| MSG-03 Title describes; the message judges | fail | Unchanged: the page title names unit, basis, structure and plan basis, no period. The panel titles now take their periods from the reporting position, but a page-level period label (the first part of B4) is not built. | model/DAX |
+| VAR-03 Variance names and signs (amended, C19) | fail | The sentence passes the amended rule: "under plan" and "over plan" come from the status measure and match the cards' words. The cards still show no "+" on a positive variance (panel 2 reads £3.2bn and 2.0%). Blocked by B13. | model/DAX |
+| VAR-04 Favourable or adverse by business impact | pass | `p1_status` on `Plan Status Word` ("Favourable"), `p2_status` on `Phased Plan Status Word` ("Adverse"), beside each variance callout; under plan is favourable because the page shows spending only (measure description). | model/DAX |
+| VAR-06 A tolerance band: favourable, on plan, adverse | pass | `Plan Tolerance` 0.5% is read only by `PlanStatus.FromVariance` (pytest `test_the_plan_status_rule_is_written_once_and_every_status_reads_it`); state S3 of the stress test gives "On plan" on both cards. | model/DAX |
+| VAR-07 Period notation in words | fail | Unchanged: the headings and chart titles name their periods ("2025-26 full year", "YTD to Jun 2026"), the small cards have no title of their own. | model/DAX |
+| ACC-01 Alt text on every data visual | fail | The finding is now a measure for each chart (`Trend Chart Alt Text`, `Department Chart Alt Text`, test 803), but `pbir` 0.9.33 cannot bind a measure to alt text: `visuals cf --measure "general.altText ..."` and `set ...general.altText` resolve `general` to the visual's own object (valid properties `formatString` and one other). Binding it is one manual step in Desktop. | visual-only (manual step) |
+| INT-01 The default state answers the question | pass | Opened fresh, the page shows the latest release's last full year and year to date, and the sentence, with no interaction. | model/DAX |
+| GOV-01 Status colour and wording come from measures | pass | No conditional-format rule on the page; the two status words and both direction words of the sentence come from `Plan Status` and `Phased Plan Status`; the tolerance and the risk threshold are each one measure, each read by one function (pytest above). No status colour yet (B3). | model/DAX |
+| GOV-03 Pass the stress test and the filter check | not verified | The measure items pass in five states made with query-scoped overrides (`tools/stress_exec_summary.py`, `evidence/report/stress_exec_summary.csv`): direction words, card words, figures and no left-over sentence. The rendered items (colour, highlight, greyscale) were not run: the overrides reach a query, not the canvas. The year-end state was rendered (`screenshots/executive-summary-2026-12-11-year-end.png`). | visual-only |
+| LAY-01 Lay the page on a module grid | pass | `pbir validate --qa`: no overlap, positions on the 8 px grid. Ink check (`evidence/report/exec_alignment.csv`): title, value and first label within 1.9 px (panel 2) and 1.3 px (panel 3); panel 1 2.5 px because its value starts with a hyphen; callout baselines level. | visual-only |
+
+Counts for these twelve rows: 7 pass, 4 fail, 1 not verified, against 1 pass and 11 fail on 2026-12-10 (the table above).
+
 ## Page load
 
 **Tested**, 2026-12-10, on the final report of [PR #45](https://github.com/Shivansh9307/uk-group-finance-reporting/pull/45), in Power BI Desktop (Store build 2.159) on this machine. I opened the project, refreshed the
@@ -152,6 +174,10 @@ against the limit, not a benchmark.
 ## Model items this page waits for
 
 Order: B7 first, because the empty band at the top of the page is the most visible gap; then the other approved items.
+
+Built 2026-12-11: B1, B2, B7 (the measure-driven alt text is in the model; binding it to the charts is a manual step) and the
+reporting-position part of B4 (panels, charts and sentence on the latest release's flags). Still to come: B3, B8, B9, the
+period label of B4, and the items to be shown first.
 
 Approved: B1 tolerance measures (`Plan Tolerance`, `Underspend Risk Threshold`); B2 plan status measures (full year and year to
 date, favourable / on plan / adverse); B3 status colour measure; B4 period label ("Data to Jun 2026 (P3)"); B7 the headline
