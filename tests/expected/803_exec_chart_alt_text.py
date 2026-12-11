@@ -43,6 +43,7 @@ def _pct(x: Decimal) -> str:
 def generate(root, db):
     full_year = db.columns(FULL_YEAR)[1][0][0]
     factor = model_expected.real_terms_factors(root)
+    base_year = model_expected.price_base_year(root)
     _, rows = db.columns(OUTTURN_BY_YEAR.format(y=full_year))
     real = {y: a * factor[y] for y, a in rows if a is not None}
     years = sorted(real)
@@ -50,7 +51,7 @@ def generate(root, db):
     peak = max(years, key=lambda y: real[y])
     change = (real[last] - real[first]) / real[first]
     trend = (
-        f"Column chart of outturn of all budgets by financial year, {first} to {last}, in 2025-26 prices. "
+        f"Column chart of outturn of all budgets by financial year, {first} to {last}, in {base_year} prices. "
         f"{last} was £{_bn(real[last])}bn, {_pct(abs(change))} {'above' if change >= 0 else 'below'} {first}; "
         f"the highest year was {peak} at £{_bn(real[peak])}bn."
     )

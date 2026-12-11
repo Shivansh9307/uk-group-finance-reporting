@@ -37,6 +37,9 @@ TEXT_MEASURES = {
     "Plan Status Word", "Phased Plan Status Word", "Full Year Message", "Year to Date Message", "Headline Message",
     "Full Year Panel Title", "Full Year Panel Subtitle", "Year to Date Panel Title", "Year to Date Panel Subtitle",
     "Outturn Panel Title", "Department Chart Title", "Trend Chart Alt Text", "Department Chart Alt Text",
+    # the price base, the trend chart's title and the second panel's card alt text (review of 2026-12-11)
+    "Price Base Year", "Trend Chart Title", "Year to Date Variance Alt Text", "Year to Date Status Alt Text",
+    "Year to Date Variance % Alt Text", "Year to Date Phased Plan Alt Text", "Year to Date Outturn Alt Text",
 }
 
 BASE_MEASURES = {
@@ -96,6 +99,13 @@ BASE_MEASURES = {
     "Department Chart Title": ("Fact Outturn", "Report Labels"),
     "Trend Chart Alt Text": ("Fact Outturn", "Report Labels"),
     "Department Chart Alt Text": ("Fact Outturn", "Report Labels"),
+    "Trend Chart Title": ("Fact Outturn", "Report Labels"),
+    "Price Base Year": ("Fact Outturn", "Real Terms"),
+    "Year to Date Variance Alt Text": ("Fact Outturn", "Report Labels"),
+    "Year to Date Status Alt Text": ("Fact Outturn", "Report Labels"),
+    "Year to Date Variance % Alt Text": ("Fact Outturn", "Report Labels"),
+    "Year to Date Phased Plan Alt Text": ("Fact Outturn", "Report Labels"),
+    "Year to Date Outturn Alt Text": ("Fact Outturn", "Report Labels"),
     "File Total (4 decimals)": ("File Control", "Audit and control"),
     "Outturn as at Release (own year)": ("File Control", "Audit and control"),
     "Difference to File Total": ("File Control", "Audit and control"),
@@ -769,8 +779,9 @@ def test_no_allocation_or_what_if_measure_is_scaled_and_the_what_if_is_read_by_i
 
 
 def test_the_plan_status_rule_is_written_once_and_every_status_reads_it(measures, functions, items):
-    # GOV-01: one status rule. The tolerance is read by one function and by nothing else; that function is called by the
-    # two status measures only; the status words, the headline and its clauses take their status from those measures.
+    # GOV-01: one status rule. The tolerance and the risk threshold are read by one function and by nothing else; that
+    # function is called by the two status measures only; the status words, the headline and its clauses take their
+    # status, the risk included (code 2), from those measures and never test the text for it.
     by_name = {m.name: m for m in measures}
     fn = {k.strip("'"): v for k, v in functions.items()}
     readers = sorted(
@@ -792,7 +803,14 @@ def test_the_plan_status_rule_is_written_once_and_every_status_reads_it(measures
     assert "[Plan Status]" in headline and "[Phased Plan Status]" in headline
     for name in ("Full Year Message", "Year to Date Message", "Headline Message"):
         assert "(derived)" not in by_name[name].expression.replace("'Fact Plan Phased (derived)'", "")
-    # the risk threshold, like the tolerance, is read in one place
+    # the risk threshold, like the tolerance, is read in one place: the status function
     risk = sorted([m.name for m in measures if "[Underspend Risk Threshold]" in m.expression]
-                  + [k for k, v in fn.items() if "[Underspend Risk Threshold]" in v])
-    assert risk == ["PlanStatus.Phrase"], risk
+                  + [k for k, v in fn.items() if "[Underspend Risk Threshold]" in v]
+                  + [i.name for i in items if "[Underspend Risk Threshold]" in i.expression])
+    assert risk == ["PlanStatus.FromVariance"], risk
+    # the status is decided on the share as the page shows it (0.1%)
+    assert "ROUND ( pct, 3 )" in fn["PlanStatus.FromVariance"]
+    # the headline chooses "and" or "but" by the direction of the two codes and finds the risk by its code
+    assert "CONTAINSSTRING" not in headline
+    assert "SIGN ( FullYearCode ) = SIGN ( YearToDateCode )" in headline
+    assert "FullYearCode = 2 && YearToDateCode = 2" in headline

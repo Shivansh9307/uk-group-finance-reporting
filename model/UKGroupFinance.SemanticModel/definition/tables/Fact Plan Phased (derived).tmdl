@@ -50,7 +50,7 @@ table 'Fact Plan Phased (derived)'
 		displayFolder: Real Terms
 		lineageTag: 65842436-f90d-4dde-a019-e006123abce5
 
-	/// The status of the actual against the phased plan (derived) in the filter context: 1 favourable, 0 on plan, -1 adverse. The variance percentage is [Outturn (plan basis)] less [Plan (phased)], divided by the absolute phased plan, through PlanStatus.FromVariance and [Plan Tolerance], the same rule as [Plan Status]. BLANK when either side is BLANK.
+	/// The status of the actual against the phased plan (derived) in the filter context: 2 under plan by more than [Underspend Risk Threshold] (a forecasting risk), 1 under plan, 0 on plan, -1 over plan. The variance percentage is [Outturn (plan basis)] less [Plan (phased)], divided by the absolute phased plan, rounded to 0.1% and read through PlanStatus.FromVariance, the same rule as [Plan Status]. BLANK when either side is BLANK. Follows the filter context and does not read the reporting position, so it works for any year, period or release in context.
 	measure 'Phased Plan Status' =
 			VAR Actual = [Outturn (plan basis)]
 			VAR PhasedPlan = [Plan (phased)]
@@ -62,7 +62,7 @@ table 'Fact Plan Phased (derived)'
 		displayFolder: Plan\Derived
 		lineageTag: 0bf0df27-9eb5-4ec3-9d19-08b748610f37
 
-	/// [Phased Plan Status] in words: Favourable, On plan or Adverse. BLANK when the status is BLANK. Shown on the executive summary's second panel.
+	/// [Phased Plan Status] in words (PlanStatus.Word): Under plan: forecasting risk, Under plan, On plan or Over plan. BLANK when the status is BLANK. Shown on the executive summary's second panel. Follows the filter context and does not read the reporting position, so it works for any year, period or release in context.
 	measure 'Phased Plan Status Word' = PlanStatus.Word ( [Phased Plan Status] )
 		displayFolder: Plan\Derived
 		lineageTag: ef02b703-645d-4003-b755-b125b65b36b5

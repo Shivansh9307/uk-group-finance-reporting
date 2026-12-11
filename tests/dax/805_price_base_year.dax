@@ -1,0 +1,9 @@
+// The price base of the real-terms measures as the page names it (review of 2026-12-11): [Price Base Year], the year
+// whose published GDP deflator index is 100 in the default vintage (Real.BaseYear, which Real.Deflate also reads), and the
+// trend chart's title built from it, so no title or alt text types the base year.
+EVALUATE
+UNION (
+    ROW ( "item", "price_base_year", "value", [Price Base Year] ),
+    ROW ( "item", "trend_chart_title", "value", [Trend Chart Title] )
+)
+ORDER BY [item]

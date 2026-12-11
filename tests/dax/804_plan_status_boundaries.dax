@@ -1,0 +1,46 @@
+// The plan status at the edges of its bands (model items B1, B2; review of 2026-12-11): PlanStatus.FromVariance and
+// PlanStatus.Word over variances of a GBP 1,000bn plan just inside, on and just outside the 0.5% tolerance on each side,
+// and on and beyond the -2% forecasting-risk threshold, with the share as the page shows it (0.1%). The status follows the
+// variance rounded to 0.1%, so 0.51% (shown 0.5%) is on plan and -2.01% (shown -2.0%) is not a risk; 0.56% and -2.06%
+// are the first values shown outside each band. A BLANK variance has no status.
+EVALUATE
+VAR Boundaries =
+    DATATABLE (
+        "case", STRING, "amount", CURRENCY,
+        {
+            { "a_plus_0_49", 4900000 },
+            { "b_plus_0_50", 5000000 },
+            { "c_plus_0_51", 5100000 },
+            { "d_plus_0_56", 5600000 },
+            { "e_minus_0_49", -4900000 },
+            { "f_minus_0_50", -5000000 },
+            { "g_minus_0_51", -5100000 },
+            { "h_minus_0_56", -5600000 },
+            { "i_minus_2_00", -20000000 },
+            { "j_minus_2_01", -20100000 },
+            { "k_minus_2_06", -20600000 }
+        }
+    )
+VAR WithStatus =
+    ADDCOLUMNS (
+        Boundaries,
+        "@pct", DIVIDE ( [amount], 1000000000 ),
+        "@code", PlanStatus.FromVariance ( DIVIDE ( [amount], 1000000000 ) )
+    )
+RETURN
+    UNION (
+        SELECTCOLUMNS (
+            WithStatus,
+            "case", [case],
+            "shown", FORMAT ( ROUND ( [@pct], 3 ), "0.0%" ),
+            "code", [@code],
+            "word", PlanStatus.Word ( [@code] )
+        ),
+        ROW (
+            "case", "l_blank",
+            "shown", BLANK (),
+            "code", PlanStatus.FromVariance ( BLANK () ),
+            "word", PlanStatus.Word ( PlanStatus.FromVariance ( BLANK () ) )
+        )
+    )
+ORDER BY [case]

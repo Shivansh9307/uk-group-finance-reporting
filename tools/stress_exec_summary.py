@@ -4,7 +4,8 @@ A query-scoped override of [Outturn (plan basis)] is seen only by expressions de
 measures that read it. So this script copies the committed expressions of the status measures, the status words and the
 headline from the TMDL files into each query, under their own names: the queries run the model's text, not a second copy
 of the rule. The override sets the actual to the plan times a factor, one factor for the full year and one for the year to
-date, so the expected status of each state follows from the factor and [Plan Tolerance] alone.
+date, so the expected status of each state follows from the factor, [Plan Tolerance] and [Underspend Risk Threshold]
+alone, with the variance rounded to 0.1% as PlanStatus.FromVariance rounds it.
 
   python tools/stress_exec_summary.py write <query dir>     write one query per state
   powershell.exe -NoProfile -File tools/run_dax.ps1 -QueryDir <query dir> -OutDir <result dir>
@@ -16,7 +17,7 @@ from __future__ import annotations
 import csv
 import re
 import sys
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,7 +46,9 @@ STATES = {
     "s4_both_risk": ("0.97", "0.97"),
 }
 
-DIRECTION = {"Favourable": "under", "Adverse": "over", "On plan": "on"}
+RISK_WORD = "Under plan: forecasting risk"
+# the direction of each status word: the sign of its status code
+DIRECTION = {RISK_WORD: 1, "Under plan": 1, "On plan": 0, "Over plan": -1}
 
 
 def measure_expression(table: str, name: str) -> str:
@@ -70,6 +73,10 @@ def measure_expression(table: str, name: str) -> str:
 
 def tolerance() -> Decimal:
     return Decimal(measure_expression("Fact Plan", "Plan Tolerance"))
+
+
+def risk_threshold() -> Decimal:
+    return Decimal(measure_expression("Fact Plan", "Underspend Risk Threshold"))
 
 
 def query(state: str) -> str:
@@ -102,19 +109,33 @@ CALCULATETABLE (
 
 
 def expected_word(factor: str) -> str:
-    pct = Decimal(factor) - 1
+    pct = (Decimal(factor) - 1).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
     tol = tolerance()
-    return "Adverse" if pct > tol else "Favourable" if pct < -tol else "On plan"
+    if pct > tol:
+        return "Over plan"
+    if pct < risk_threshold():
+        return RISK_WORD
+    return "Under plan" if pct < -tol else "On plan"
 
 
 def clause_word(clause: str) -> str:
     if " closed on plan" in clause or " is on its phased plan" in clause:
         return "On plan"
     if " under " in clause:
-        return "Favourable"
+        return RISK_WORD if clause.endswith(", enough to flag as a forecasting risk") else "Under plan"
     if " over " in clause:
-        return "Adverse"
+        return "Over plan"
     return "none"
+
+
+def joining_word_as_expected(r: dict) -> bool:
+    """"and" when both statuses point the same way, "but" when they differ; one risk wording when both are risks."""
+    if not r["year_to_date_clause"]:
+        return r["headline"] == r["full_year_clause"] + "."
+    if r["full_year_card"] == RISK_WORD and r["year_to_date_card"] == RISK_WORD:
+        return r["headline"].endswith(", both enough to flag as forecasting risks.") and ", and " in r["headline"]
+    same = DIRECTION.get(r["full_year_card"]) == DIRECTION.get(r["year_to_date_card"])
+    return (", and " if same else ", but ") in r["headline"]
 
 
 def write(qdir: Path) -> None:
@@ -138,6 +159,7 @@ def check(rdir: Path) -> int:
             "headline_holds_both_clauses": r["headline"].replace(", both enough to flag as forecasting risks", "").startswith(
                 r["full_year_clause"].replace(", enough to flag as a forecasting risk", "")
             ),
+            "joining_word_by_direction": joining_word_as_expected(r),
             "no_derived_in_headline": "(derived)" not in r["headline"],
         }
         ok = all(checks.values())

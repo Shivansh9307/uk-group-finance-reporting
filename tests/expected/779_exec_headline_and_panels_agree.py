@@ -2,9 +2,10 @@
 
 The position comes from dw.dim_release by a second route (the last full year is the newest year-end release's year). The
 figures are those of test 788 for that year and year to date. The status rule (a tolerance of 0.5% of the plan either
-side) and the risk threshold (more than 2% under plan) are the ones in standards/stakeholders.md, written here again on
-purpose: the texts are rebuilt in Python, with DAX's rounding (half away from zero), so a change of wording, rounding or
-rule in the model fails the test."""
+side) and the risk threshold (more than 2% under plan) are the ones in standards/stakeholders.md, applied to the variance
+share rounded to 0.1% as the page shows it, written here again on purpose: the texts, including the alt text of the second
+panel's cards, are rebuilt in Python, with DAX's rounding (half away from zero), so a change of wording, rounding or rule
+in the model fails the test."""
 
 from __future__ import annotations
 
@@ -61,6 +62,16 @@ FROM (
 """
 
 
+# the labels of the second panel's card alt text (Position.YearToDateAltText)
+ALT_LABEL = {
+    "variance": "Variance to phased plan, DEL",
+    "status": "Status against the phased plan, DEL",
+    "variance_pct": "Variance to phased plan as a percentage, DEL",
+    "phased_plan": "Phased plan (derived), DEL",
+    "outturn": "Outturn on the plan's basis, DEL",
+}
+
+
 def _one(db, sql):
     return db.columns(sql)[1][0]
 
@@ -70,18 +81,27 @@ def _round(x: Decimal, places: int) -> Decimal:
 
 
 def status(pct: Decimal) -> int:
-    return -1 if pct > TOLERANCE else 1 if pct < -TOLERANCE else 0
+    shown = _round(pct, 3)
+    if shown > TOLERANCE:
+        return -1
+    if shown < RISK:
+        return 2
+    return 1 if shown < -TOLERANCE else 0
 
 
-WORD = {1: "Favourable", 0: "On plan", -1: "Adverse"}
+def sign(code: int) -> int:
+    return (code > 0) - (code < 0)
+
+
+WORD = {2: "Under plan: forecasting risk", 1: "Under plan", 0: "On plan", -1: "Over plan"}
 
 
 def phrase(code: int, amount: Decimal, reference: Decimal, noun: str) -> str:
     bn = _round(amount / Decimal(1000000), 1)
     pct = _round(amount / abs(reference), 3)
     size = f"£{abs(bn):,.1f}bn ({abs(pct) * 100:.1f}%)"
-    if code == 1:
-        return f"{size} under {noun}" + (RISK_SUFFIX if amount / abs(reference) < RISK else "")
+    if code in (1, 2):
+        return f"{size} under {noun}" + (RISK_SUFFIX if code == 2 else "")
     if code == -1:
         return f"{size} over {noun}"
     sign_bn = "+" if bn > 0 else MINUS if bn < 0 else ""
@@ -111,11 +131,11 @@ def generate(root, db):
         p2_pct = p2_var / abs(p2_plan)
         p2_code = status(p2_pct)
         ytd_clause = f"{current} is " + phrase(p2_code, p2_var, p2_plan, f"its phased plan to {month_name}")
-        if RISK_SUFFIX in full_clause and RISK_SUFFIX in ytd_clause:
+        if p1_code == 2 and p2_code == 2:
             headline = (full_clause.replace(RISK_SUFFIX, "") + ", and " + ytd_clause.replace(RISK_SUFFIX, "")
                         + ", both enough to flag as forecasting risks.")
         else:
-            headline = full_clause + (", and " if p1_code == p2_code else ", but ") + ytd_clause + "."
+            headline = full_clause + (", and " if sign(p1_code) == sign(p2_code) else ", but ") + ytd_clause + "."
         ytd_title = f"Variance to phased plan, YTD to {month_start:%b %Y} (DEL)"
         ytd_subtitle = _one(db, BADGE.format(y=current))[0] + "; derived monthly phasing"
         rows += [
@@ -126,13 +146,27 @@ def generate(root, db):
             ["p2_variance_ppm", _round(p2_pct * Decimal(1000000), 0)],
             ["p2_status_word", WORD[p2_code]],
         ]
+        period = f"year to date to {month_start:%B %Y}"
+        shown = _round(p2_pct, 3)
+        pct_words = (f"{abs(shown) * 100:.1f}% under the phased plan" if shown < 0
+                     else f"{shown * 100:.1f}% over the phased plan" if shown > 0 else "0.0%, on the phased plan")
+        alt = {
+            "variance": phrase(p2_code, p2_var, p2_plan, "the phased plan"),
+            "status": WORD[p2_code],
+            "variance_pct": pct_words,
+            "phased_plan": f"£{_round(p2_plan / Decimal(1000000), 1):,.1f}bn",
+            "outturn": f"£{_round(p2_basis / Decimal(1000000), 1):,.1f}bn",
+        }
+        rows += [[f"p2_alt_{k}", f"{ALT_LABEL[k]}, {period}: {v}"] for k, v in alt.items()]
     else:
         headline = full_clause + "."
         following = f"{int(current[:4]) + 1}-{str(int(current[:4]) + 2)[2:]}"
         ytd_title = "Variance to phased plan, no year to date yet (DEL)"
-        ytd_subtitle = f"No in-year release for {following} yet; {current} closed in the first panel"
+        ytd_subtitle = f"No {following} data released yet. Full-year {current} is in the first panel."
         rows += [["year_to_date_clause", ""]] + [[k, ""] for k in (
             "p2_outturn_plan_basis", "p2_phased_plan", "p2_variance", "p2_variance_ppm", "p2_status_word")]
+        rows += [[f"p2_alt_{k}", f"{label}, year to date: not yet available, because the latest release closes {current}"]
+                 for k, label in ALT_LABEL.items()]
 
     rows += [
         ["headline", headline],

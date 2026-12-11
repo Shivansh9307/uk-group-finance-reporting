@@ -1,10 +1,10 @@
 case,text,length
-"a_favourable","£8.5bn (1.3%) under plan",24
-"b_favourable_risk","£999.9bn (99.9%) under its phased plan to September, enough to flag as a forecasting risk",89
-"c_adverse","£999.9bn (99.9%) over its phased plan to September",50
+"a_under","£8.5bn (1.3%) under plan",24
+"b_under_risk","£999.9bn (99.9%) under its phased plan to September, enough to flag as a forecasting risk",89
+"c_over","£999.9bn (99.9%) over its phased plan to September",50
 "d_on_plan_positive","on plan (+£3.0bn, +0.5%)",24
 "e_on_plan_negative","on its phased plan to September (−£3.0bn, −0.5%)",48
 "f_on_plan_zero","on plan (£0.0bn, 0.0%)",22
-"g_favourable_at_threshold","£12.0bn (2.0%) under plan",25
-"x_sentence_one_risk_one_adverse","2025-26 closed £999.9bn (99.9%) under plan, enough to flag as a forecasting risk, but 2026-27 is £999.9bn (99.9%) over its phased plan to September.",148
+"g_under_at_threshold","£12.0bn (2.0%) under plan",25
+"x_sentence_one_risk_one_over","2025-26 closed £999.9bn (99.9%) under plan, enough to flag as a forecasting risk, but 2026-27 is £999.9bn (99.9%) over its phased plan to September.",148
 "y_sentence_both_risks","2025-26 closed £999.9bn (99.9%) under plan, and 2026-27 is £999.9bn (99.9%) under its phased plan to September, both enough to flag as forecasting risks.",153

@@ -337,7 +337,7 @@ table 'Fact Outturn'
 		displayFolder: Real Terms
 		lineageTag: e79add6e-f965-4821-b7f0-62280a2284ee
 
-	/// The full-year clause of the executive summary's headline, for example "2025-26 closed £8.5bn (1.3%) under plan": the last full year's outturn on the plan's basis against the plan, with the status word from [Plan Status] put as a direction (PlanStatus.Phrase). Under plan is favourable because the page shows spending only. Also the alt text of the first panel's cards. BLANK when there is no status.
+	/// The full-year clause of the executive summary's headline, for example "2025-26 closed £8.5bn (1.3%) under plan": the last full year's outturn on the plan's basis against the plan, with the status word from [Plan Status] put as a direction (PlanStatus.Phrase). Under plan is favourable because the page shows spending only. BLANK when there is no status. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 	measure 'Full Year Message' =
 			VAR FullYear = MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] ), 'Fiscal Year'[Financial Year] )
 			VAR Code = Position.LastFullYear ( [Plan Status] )
@@ -350,7 +350,7 @@ table 'Fact Outturn'
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
 
-	/// The year-to-date clause of the executive summary's headline, for example "2026-27 is £3.2bn (2.0%) over its phased plan to June": the current year to date against the phased plan (derived), with the status word from [Phased Plan Status] put as a direction. Under plan is favourable because the page shows spending only. Also the alt text of the second panel's cards. BLANK after a year-end release, when there is no year to date.
+	/// The year-to-date clause of the executive summary's headline, for example "2026-27 is £3.2bn (2.0%) over its phased plan to June": the current year to date against the phased plan (derived), with the status word from [Phased Plan Status] put as a direction. Under plan is favourable because the page shows spending only. BLANK after a year-end release, when there is no year to date. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 	measure 'Year to Date Message' =
 			VAR YearToDate = FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Year To Date] )
 			VAR CurrentYear = MAXX ( YearToDate, 'Fiscal Period'[Financial Year] )
@@ -368,7 +368,7 @@ table 'Fact Outturn'
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
 
-	/// The headline sentence of the executive summary (MSG-02): the full-year clause and the year-to-date clause, joined by "but" when their statuses differ and "and" when they agree. Direction words replace signs (VAR-03, conflict C19); under plan is favourable because the page shows spending only. When both clauses flag a forecasting risk it says so once, so the longest sentence stays on one line at 12 pt. The full-year clause alone after a year-end release. It reads the same status measures and positions as the panels.
+	/// The headline sentence of the executive summary (MSG-02): the full-year clause and the year-to-date clause, joined by "and" when both statuses point the same way (the sign of the status code: under, on or over plan) and "but" when they differ. Direction words replace signs (VAR-03, conflict C19); under plan is favourable because the page shows spending only. When both status codes are 2 (forecasting risks) it says so once, so the longest sentence stays on one line at 12 pt. The full-year clause alone after a year-end release. It reads the same status measures and positions as the panels, and no threshold. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 	measure 'Headline Message' =
 			VAR FullYearText = [Full Year Message]
 			VAR YearToDateText = [Year to Date Message]
@@ -379,24 +379,24 @@ table 'Fact Outturn'
 			        TRUE (),
 			        ISBLANK ( FullYearText ), BLANK (),
 			        ISBLANK ( YearToDateText ), FullYearText & ".",
-			        CONTAINSSTRING ( FullYearText, PlanStatus.RiskSuffix () ) && CONTAINSSTRING ( YearToDateText, PlanStatus.RiskSuffix () ),
+			        FullYearCode = 2 && YearToDateCode = 2,
 			            SUBSTITUTE ( FullYearText, PlanStatus.RiskSuffix (), "" ) & ", and "
 			                & SUBSTITUTE ( YearToDateText, PlanStatus.RiskSuffix (), "" ) & ", both enough to flag as forecasting risks.",
-			        FullYearText & IF ( FullYearCode = YearToDateCode, ", and ", ", but " ) & YearToDateText & "."
+			        FullYearText & IF ( SIGN ( FullYearCode ) = SIGN ( YearToDateCode ), ", and ", ", but " ) & YearToDateText & "."
 			    )
 		displayFolder: Report Labels
 		lineageTag: 58beed55-00ee-44a6-b7d2-3e4b668d29f2
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
 
-	/// The title of the executive summary's first panel, for example "Variance to plan, 2025-26 full year (DEL)": the last full year of the latest release.
+	/// The title of the executive summary's first panel, for example "Variance to plan, 2025-26 full year (DEL)": the last full year of the latest release. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 	measure 'Full Year Panel Title' = "Variance to plan, " & MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] ), 'Fiscal Year'[Financial Year] ) & " full year (DEL)"
 		displayFolder: Report Labels
 		lineageTag: 7146b7cf-74b3-4d16-9586-7bf4b2c89265
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
 
-	/// The subtitle of the executive summary's first panel: [Plan Source and Grain] for the last full year, the plan source and edition and the grain it is published at. The empty string appended is deliberate: Desktop showed the panel title in place of a measure-driven subtitle whose measure only passed another measure's text through (2026-12-11), and drew it once the measure built a new string.
+	/// The subtitle of the executive summary's first panel: [Plan Source and Grain] for the last full year, the plan source and edition and the grain it is published at. The empty string appended is deliberate: Desktop showed the panel title in place of a measure-driven subtitle whose measure only passed another measure's text through (2026-12-11), and drew it once the measure built a new string. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 	measure 'Full Year Panel Subtitle' =
 			VAR Source = Position.LastFullYear ( [Plan Source and Grain] )
 			RETURN
@@ -406,7 +406,7 @@ table 'Fact Outturn'
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
 
-	/// The title of the executive summary's second panel, for example "Variance to phased plan, YTD to Jun 2026 (DEL)": the latest period of the latest release. After a year-end release, when there is no year to date, "Variance to phased plan, no year to date yet (DEL)".
+	/// The title of the executive summary's second panel, for example "Variance to phased plan, YTD to Jun 2026 (DEL)": the latest period of the latest release. After a year-end release, when there is no year to date, "Variance to phased plan, no year to date yet (DEL)". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 	measure 'Year to Date Panel Title' =
 			VAR LatestMonth = MAXX ( FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Latest Period] ), 'Fiscal Period'[Month Start Date] )
 			VAR HasYearToDate = NOT ISEMPTY ( FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Year To Date] ) )
@@ -421,39 +421,39 @@ table 'Fact Outturn'
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
 
-	/// The subtitle of the executive summary's second panel: [Plan Source and Grain] for the current year, with the derived monthly phasing named. After a year-end release it says why the panel is empty and where the closed year is, for example "No in-year release for 2026-27 yet; 2025-26 closed in the first panel".
+	/// The subtitle of the executive summary's second panel: [Plan Source and Grain] for the current year, with the derived monthly phasing named. After a year-end release it says why the panel is empty and where the closed year is, for example "No 2026-27 data released yet. Full-year 2025-26 is in the first panel." The following year is built from the current year's start, so it is named even when 'Fiscal Year' has no row for it yet. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 	measure 'Year to Date Panel Subtitle' =
 			VAR HasYearToDate = NOT ISEMPTY ( FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Year To Date] ) )
 			VAR CurrentStart = MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Current Year] ), 'Fiscal Year'[Year Start] )
 			VAR CurrentYear = MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Current Year] ), 'Fiscal Year'[Financial Year] )
-			VAR FollowingYear = MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Year Start] = CurrentStart + 1 ), 'Fiscal Year'[Financial Year] )
+			VAR FollowingYear = FORMAT ( CurrentStart + 1, "0" ) & "-" & RIGHT ( FORMAT ( CurrentStart + 2, "0" ), 2 )
 			RETURN
 			    IF (
 			        HasYearToDate,
 			        CALCULATE ( [Plan Source and Grain], REMOVEFILTERS ( 'Fiscal Period' ), REMOVEFILTERS ( 'Fiscal Year' ), 'Fiscal Year'[Is Current Year] = TRUE () )
 			            & "; derived monthly phasing",
-			        "No in-year release for " & FollowingYear & " yet; " & CurrentYear & " closed in the first panel"
+			        "No " & FollowingYear & " data released yet. Full-year " & CurrentYear & " is in the first panel."
 			    )
 		displayFolder: Report Labels
 		lineageTag: 2e7aa384-fda9-4d08-b33c-49de58281001
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
 
-	/// The title of the executive summary's third panel, for example "Outturn, all budgets, 2025-26": the last full year of the latest release.
+	/// The title of the executive summary's third panel, for example "Outturn, all budgets, 2025-26": the last full year of the latest release. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 	measure 'Outturn Panel Title' = "Outturn, all budgets, " & MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] ), 'Fiscal Year'[Financial Year] )
 		displayFolder: Report Labels
 		lineageTag: ccf82ef0-f27e-48ef-a5d1-3bf05f0b69f4
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
 
-	/// The title of the executive summary's department chart, for example "Ten largest departments, 2025-26 outturn (current structure)": the last full year of the latest release.
+	/// The title of the executive summary's department chart, for example "Ten largest departments, 2025-26 outturn (current structure)": the last full year of the latest release. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 	measure 'Department Chart Title' = "Ten largest departments, " & MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] ), 'Fiscal Year'[Financial Year] ) & " outturn (current structure)"
 		displayFolder: Report Labels
 		lineageTag: 8de0da80-b964-4327-95ed-2f9490bfc0a0
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
 
-	/// The alt text of the executive summary's trend chart with its main finding: the span of closed years, the last full year's outturn in 2025-26 prices and its change since the first year, and the highest year. Billions to the nearest whole number.
+	/// The alt text of the executive summary's trend chart with its main finding: the span of closed years, the last full year's outturn in the prices of [Price Base Year] and its change since the first year, and the highest year. Billions to the nearest whole number. The years are the closed years ('Fiscal Year'[Is Closed Year]), the chart's own filter. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 	measure 'Trend Chart Alt Text' =
 			VAR Years =
 			    CALCULATETABLE (
@@ -469,7 +469,7 @@ table 'Fact Outturn'
 			VAR Peak = TOPN ( 1, Years, [@v], DESC )
 			VAR Change = DIVIDE ( LastValue - FirstValue, FirstValue )
 			RETURN
-			    "Column chart of outturn of all budgets by financial year, " & FirstYear & " to " & LastYear & ", in 2025-26 prices. "
+			    "Column chart of outturn of all budgets by financial year, " & FirstYear & " to " & LastYear & ", in " & [Price Base Year] & " prices. "
 			        & LastYear & " was £" & FORMAT ( DIVIDE ( LastValue, 1000000 ), "#,0" ) & "bn, " & FORMAT ( ABS ( Change ), "0%" )
 			        & IF ( Change >= 0, " above ", " below " ) & FirstYear & "; the highest year was "
 			        & MAXX ( Peak, 'Fiscal Year'[Financial Year] ) & " at £" & FORMAT ( DIVIDE ( MAXX ( Peak, [@v] ), 1000000 ), "#,0" ) & "bn."
@@ -478,7 +478,7 @@ table 'Fact Outturn'
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
 
-	/// The alt text of the executive summary's department chart with its main finding: the largest department of the last full year on the current structure, its outturn in billions, and the share of all departmental outturn that the ten largest hold.
+	/// The alt text of the executive summary's department chart with its main finding: the largest department of the last full year on the current structure, its outturn in billions, and the share of all departmental outturn that the ten largest hold. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 	measure 'Department Chart Alt Text' =
 			VAR FullYear = MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] ), 'Fiscal Year'[Financial Year] )
 			VAR Departments =
@@ -497,6 +497,78 @@ table 'Fact Outturn'
 			        & FORMAT ( DIVIDE ( SUMX ( TopTen, [@v] ), SUMX ( Departments, [@v] ) ), "0%" ) & " of all departmental outturn."
 		displayFolder: Report Labels
 		lineageTag: 5c495bd7-e234-457b-8326-9b1ce5fe761c
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
+
+	/// The title of the executive summary's trend chart, for example "Outturn by year, all budgets, in 2025-26 prices": the price base from [Price Base Year], so the title names the prices the chart is in.
+	measure 'Trend Chart Title' = "Outturn by year, all budgets, in " & [Price Base Year] & " prices"
+		displayFolder: Report Labels
+		lineageTag: 5b4ef805-8182-4e13-9033-f2034c142c5a
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
+
+	/// The base year of the real-terms measures, for example 2025-26 (Real.BaseYear): the financial year whose published GDP deflator index is 100 in the default vintage, the year Real.Deflate rebases to. For titles and alt text that name the price base. BLANK unless the vintage has exactly one such year.
+	measure 'Price Base Year' = Real.BaseYear ()
+		displayFolder: Real Terms
+		lineageTag: 89bb5879-c4d5-4f90-a91c-0dd4c6eea960
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
+
+	/// The alt text of the executive summary's second-panel variance card, for example "Variance to phased plan, DEL, year to date to June 2026: £3.2bn (2.0%) over the phased plan" (Position.YearToDateAltText, PlanStatus.Phrase). After a year-end release, "not yet available". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
+	measure 'Year to Date Variance Alt Text' =
+			VAR Code = Position.YearToDate ( [Phased Plan Status] )
+			VAR Actual = Position.YearToDate ( [Outturn (plan basis)] )
+			VAR PhasedPlan = Position.YearToDate ( [Plan (phased)] )
+			RETURN
+			    Position.YearToDateAltText ( "Variance to phased plan, DEL", PlanStatus.Phrase ( Code, Actual - PhasedPlan, PhasedPlan, "the phased plan" ) )
+		displayFolder: Report Labels
+		lineageTag: 288e0c1c-4fa3-49a9-ba1a-841015c8046c
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
+
+	/// The alt text of the executive summary's second-panel status card, for example "Status against the phased plan, DEL, year to date to June 2026: Over plan" (Position.YearToDateAltText). After a year-end release, "not yet available". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
+	measure 'Year to Date Status Alt Text' = Position.YearToDateAltText ( "Status against the phased plan, DEL", Position.YearToDate ( [Phased Plan Status Word] ) )
+		displayFolder: Report Labels
+		lineageTag: a35ea872-6f19-427c-ace4-0935c773269d
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
+
+	/// The alt text of the executive summary's second-panel variance % card, for example "Variance to phased plan as a percentage, DEL, year to date to June 2026: 2.0% over the phased plan": the percentage rounded to 0.1% as the card shows it, with a direction word (Position.YearToDateAltText). After a year-end release, "not yet available". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
+	measure 'Year to Date Variance % Alt Text' =
+			VAR Rounded = ROUND ( Position.YearToDate ( [Variance to Phased Plan %] ), 3 )
+			VAR Words =
+			    SWITCH (
+			        TRUE (),
+			        Rounded < 0, FORMAT ( - Rounded, "0.0%" ) & " under the phased plan",
+			        Rounded > 0, FORMAT ( Rounded, "0.0%" ) & " over the phased plan",
+			        "0.0%, on the phased plan"
+			    )
+			RETURN
+			    Position.YearToDateAltText ( "Variance to phased plan as a percentage, DEL", Words )
+		displayFolder: Report Labels
+		lineageTag: 16ed9133-7a5d-4086-bd87-32ef1e65f040
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
+
+	/// The alt text of the executive summary's second-panel phased plan card, for example "Phased plan (derived), DEL, year to date to June 2026: £160.2bn", in billions to one decimal (Position.YearToDateAltText). After a year-end release, "not yet available". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
+	measure 'Year to Date Phased Plan Alt Text' =
+			Position.YearToDateAltText (
+			    "Phased plan (derived), DEL",
+			    FORMAT ( DIVIDE ( Position.YearToDate ( [Plan (phased)] ), 1000000 ), "£#,0.0" ) & "bn"
+			)
+		displayFolder: Report Labels
+		lineageTag: 68e13ec6-8239-4134-bcad-9340b4c36c57
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
+
+	/// The alt text of the executive summary's second-panel outturn card, for example "Outturn on the plan's basis, DEL, year to date to June 2026: £163.4bn", in billions to one decimal (Position.YearToDateAltText). After a year-end release, "not yet available". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
+	measure 'Year to Date Outturn Alt Text' =
+			Position.YearToDateAltText (
+			    "Outturn on the plan's basis, DEL",
+			    FORMAT ( DIVIDE ( Position.YearToDate ( [Outturn (plan basis)] ), 1000000 ), "£#,0.0" ) & "bn"
+			)
+		displayFolder: Report Labels
+		lineageTag: d55a083e-b082-4e9d-bd7e-1c04491472dd
 
 		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["UKFR_MEASURE_FOLDER_AND_FORMAT","UKFR_MEASURE_FORMAT_IN_SET"]}
 

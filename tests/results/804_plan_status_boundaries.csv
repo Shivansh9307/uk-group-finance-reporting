@@ -1,0 +1,13 @@
+case,shown,code,word
+"a_plus_0_49","0.5%",0,"On plan"
+"b_plus_0_50","0.5%",0,"On plan"
+"c_plus_0_51","0.5%",0,"On plan"
+"d_plus_0_56","0.6%",-1,"Over plan"
+"e_minus_0_49","-0.5%",0,"On plan"
+"f_minus_0_50","-0.5%",0,"On plan"
+"g_minus_0_51","-0.5%",0,"On plan"
+"h_minus_0_56","-0.6%",1,"Under plan"
+"i_minus_2_00","-2.0%",1,"Under plan"
+"j_minus_2_01","-2.0%",1,"Under plan"
+"k_minus_2_06","-2.1%",2,"Under plan: forecasting risk"
+"l_blank","",,""

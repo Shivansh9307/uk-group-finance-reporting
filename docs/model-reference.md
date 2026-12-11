@@ -5,9 +5,9 @@ built and why is in [model.md](model.md); how its evidence is kept honest is in 
 
 The hash below is the hash of the model's TMDL files that this page was generated from (`ukfr ledger`, see evidence.md). If the model has changed since, `ukfr ledger check` fails with "model-reference.md is stale" until the page is generated again.
 
-Model projection hash: `501893b9b1ed1f67e6b7e50a25560e89e9e914fb42c6a5a63b8b8e64efe0de20`
+Model projection hash: `0528b17d993cc47c244b96dde58b8c56d84fbefde3127a80e45c72feb2ba703b`
 
-The model has 52 tables, 429 columns, 146 measures, 46 relationships, 29 user-defined functions, 2 roles and 3 perspectives.
+The model has 52 tables, 429 columns, 153 measures, 46 relationships, 31 user-defined functions, 2 roles and 3 perspectives.
 
 ## Tables
 
@@ -27,7 +27,7 @@ The model has 52 tables, 429 columns, 146 measures, 46 relationships, 29 user-de
 | Department (current structure) | table | 7 | 0 | The departments of today's structure (63 members: 59 departments and 4 Unallocated members for lines of closed or split departments that no current department took over). Fact Outturn joins on the current-department key written in the warehouse, so every line sits in exactly one department, restated onto the current structure with no weights. Source view dw.v_model_department. |
 | Display Unit | calculation group, precedence 30 | 2 | 0 | Calculation group that shows an amount in GBP thousands, millions or billions. It divides the value (the data is in GBP thousands) and sets a dynamic format string with the unit suffix; no number format scales with commas. It acts on the amount measures only (the base, plan, comparison and statement amounts), leaves percentages and indicators unscaled, and gives Variance %, YoY % and Favourable/Adverse their own formats. Precedence 30: the outermost, so its format string is the one that applies when a unit is selected. |
 | Fact Forecast Accuracy (derived) | table | 20 | 21 | DERIVED from real data, in GBP thousands (not pounds): how well each forecast of the monthly returns scored against the final outturn (R13). One row per forecast line, department group, budget measure, financial year, return and method. The department's own forecasts are the real returns; the run rate, seasonal and FTE x cost methods are my own forecasts, made from only what was known at the return, and every score is computed from them in SQL. The forecast line is a budget measure total (RDEL, CDEL or AME, three methods) or the pay line (A101 of RDEL, four methods: FTE x cost exists only here and only where the department's workforce is published for the month). Flagged Return is true for every department group return that dw.forecast_return_quality flags (a units error, a scale outlier, an organisation missing from the final, a department group missing or nearly missing): all of them, 268 cells of the department's own forecast, not only two. The two with the largest effect are FCDO R0 of FY2020-21 (keyed in pounds) and the Department of Health R1 of FY2018-19 (missing). Every measure has an '(excl. flagged returns)' version that leaves all flagged returns out. The pay line is part of the RDEL budget measure total, so the two forecast lines overlap: the accuracy measures are blank unless exactly one Forecast Line is in the filter context. Scored By Every Method marks the cells that every method of the line scored, the cells on which the methods compare like for like. Nothing synthetic or authored is in it. Ratios are ratios of sums, never averages of percentages. The department is the department of the current structure that the group's department number maps to, so the security roles filter it through Department (current structure). Source view dw.v_model_forecast_accuracy. |
-| Fact Outturn | table | 13 | 45 | Real outturn from the 31 OSCAR in-year releases as revision deltas: one row for each change a release makes to a line (organisation version, sub-segment, economic category, control budget detail, period), only non-zero deltas. The sum of the deltas up to a release equals what that release reports. GBP thousands, spending positive, income negative. Source view dw.v_model_fact_outturn. |
+| Fact Outturn | table | 13 | 52 | Real outturn from the 31 OSCAR in-year releases as revision deltas: one row for each change a release makes to a line (organisation version, sub-segment, economic category, control budget detail, period), only non-zero deltas. The sum of the deltas up to a release equals what that release reports. GBP thousands, spending positive, income negative. Source view dw.v_model_fact_outturn. |
 | Fact Pay Bridge (derived) | table | 11 | 13 | DERIVED from real data, in pounds (not GBP thousands): the paybill and full-time equivalent of the payroll published in the departments' monthly workforce files, compared month against the same month a year earlier. One row per department of the current structure, organisation and month (the later month of the two). A row is continuing (valid in both months in the same department), entry, exit, or not_bridged (left out, with a reason); only the first three enter the bridge. Valid means the cell has a full-time equivalent above zero and a paybill above zero, and no published row behind it is listed in audit.workforce_row_arithmetic. Nothing synthetic or authored is in it; the only authored input is the map from a published name to an organisation. The department is the department of the current structure the body sat in that month, so the security roles filter it through Department (current structure). Source view dw.v_model_pay_bridge. |
 | Fact Plan | table | 13 | 11 | Real plans as published, at the grain of their source (see Plan Grain): OSCAR Plans by organisation to 2021-22, Estimates by Spending Review group from 2022-23, PESA departmental AME and administration budgets by group to 2028-29. Held for the year, not by month; compare with outturn only at the plan's grain or coarser. GBP thousands. Source view dw.v_model_fact_plan. |
 | Fact Plan Phased (derived) | table | 15 | 6 | DERIVED, not published: each plan row spread over periods 1 to 12 by a share taken from the prior year's outturn (or twelve flat twelfths where there is none). The monthly plan is my allocation of a published annual figure; the twelve rows of a plan row add up to it exactly. Scenario is Plan (phased), which is flagged derived. It never enters a real total and must never be shown as a published monthly budget. Source view dw.v_model_fact_plan_phased. |
@@ -727,7 +727,7 @@ Format string expression:
 
 Display folder `Report Labels`.
 
-The alt text of the executive summary's department chart with its main finding: the largest department of the last full year on the current structure, its outturn in billions, and the share of all departmental outturn that the ten largest hold.
+The alt text of the executive summary's department chart with its main finding: the largest department of the last full year on the current structure, its outturn in billions, and the share of all departmental outturn that the ten largest hold. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 
 ```dax
 VAR FullYear = MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] ), 'Fiscal Year'[Financial Year] )
@@ -751,7 +751,7 @@ RETURN
 
 Display folder `Report Labels`.
 
-The title of the executive summary's department chart, for example "Ten largest departments, 2025-26 outturn (current structure)": the last full year of the latest release.
+The title of the executive summary's department chart, for example "Ten largest departments, 2025-26 outturn (current structure)": the last full year of the latest release. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 
 ```dax
 "Ten largest departments, " & MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] ), 'Fiscal Year'[Financial Year] ) & " outturn (current structure)"
@@ -864,7 +864,7 @@ Format string expression:
 
 Display folder `Report Labels`.
 
-The full-year clause of the executive summary's headline, for example "2025-26 closed £8.5bn (1.3%) under plan": the last full year's outturn on the plan's basis against the plan, with the status word from [Plan Status] put as a direction (PlanStatus.Phrase). Under plan is favourable because the page shows spending only. Also the alt text of the first panel's cards. BLANK when there is no status.
+The full-year clause of the executive summary's headline, for example "2025-26 closed £8.5bn (1.3%) under plan": the last full year's outturn on the plan's basis against the plan, with the status word from [Plan Status] put as a direction (PlanStatus.Phrase). Under plan is favourable because the page shows spending only. BLANK when there is no status. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 
 ```dax
 VAR FullYear = MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] ), 'Fiscal Year'[Financial Year] )
@@ -879,7 +879,7 @@ RETURN
 
 Display folder `Report Labels`.
 
-The subtitle of the executive summary's first panel: [Plan Source and Grain] for the last full year, the plan source and edition and the grain it is published at. The empty string appended is deliberate: Desktop showed the panel title in place of a measure-driven subtitle whose measure only passed another measure's text through (2026-12-11), and drew it once the measure built a new string.
+The subtitle of the executive summary's first panel: [Plan Source and Grain] for the last full year, the plan source and edition and the grain it is published at. The empty string appended is deliberate: Desktop showed the panel title in place of a measure-driven subtitle whose measure only passed another measure's text through (2026-12-11), and drew it once the measure built a new string. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 
 ```dax
 VAR Source = Position.LastFullYear ( [Plan Source and Grain] )
@@ -891,7 +891,7 @@ RETURN
 
 Display folder `Report Labels`.
 
-The title of the executive summary's first panel, for example "Variance to plan, 2025-26 full year (DEL)": the last full year of the latest release.
+The title of the executive summary's first panel, for example "Variance to plan, 2025-26 full year (DEL)": the last full year of the latest release. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 
 ```dax
 "Variance to plan, " & MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] ), 'Fiscal Year'[Financial Year] ) & " full year (DEL)"
@@ -965,7 +965,7 @@ Format string expression:
 
 Display folder `Report Labels`.
 
-The headline sentence of the executive summary (MSG-02): the full-year clause and the year-to-date clause, joined by "but" when their statuses differ and "and" when they agree. Direction words replace signs (VAR-03, conflict C19); under plan is favourable because the page shows spending only. When both clauses flag a forecasting risk it says so once, so the longest sentence stays on one line at 12 pt. The full-year clause alone after a year-end release. It reads the same status measures and positions as the panels.
+The headline sentence of the executive summary (MSG-02): the full-year clause and the year-to-date clause, joined by "and" when both statuses point the same way (the sign of the status code: under, on or over plan) and "but" when they differ. Direction words replace signs (VAR-03, conflict C19); under plan is favourable because the page shows spending only. When both status codes are 2 (forecasting risks) it says so once, so the longest sentence stays on one line at 12 pt. The full-year clause alone after a year-end release. It reads the same status measures and positions as the panels, and no threshold. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 
 ```dax
 VAR FullYearText = [Full Year Message]
@@ -977,10 +977,10 @@ RETURN
         TRUE (),
         ISBLANK ( FullYearText ), BLANK (),
         ISBLANK ( YearToDateText ), FullYearText & ".",
-        CONTAINSSTRING ( FullYearText, PlanStatus.RiskSuffix () ) && CONTAINSSTRING ( YearToDateText, PlanStatus.RiskSuffix () ),
+        FullYearCode = 2 && YearToDateCode = 2,
             SUBSTITUTE ( FullYearText, PlanStatus.RiskSuffix (), "" ) & ", and "
                 & SUBSTITUTE ( YearToDateText, PlanStatus.RiskSuffix (), "" ) & ", both enough to flag as forecasting risks.",
-        FullYearText & IF ( FullYearCode = YearToDateCode, ", and ", ", but " ) & YearToDateText & "."
+        FullYearText & IF ( SIGN ( FullYearCode ) = SIGN ( YearToDateCode ), ", and ", ", but " ) & YearToDateText & "."
     )
 ```
 
@@ -1232,10 +1232,20 @@ Format string expression:
 
 Display folder `Report Labels`.
 
-The title of the executive summary's third panel, for example "Outturn, all budgets, 2025-26": the last full year of the latest release.
+The title of the executive summary's third panel, for example "Outturn, all budgets, 2025-26": the last full year of the latest release. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 
 ```dax
 "Outturn, all budgets, " & MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Last Full Year] ), 'Fiscal Year'[Financial Year] )
+```
+
+#### Price Base Year
+
+Display folder `Real Terms`.
+
+The base year of the real-terms measures, for example 2025-26 (Real.BaseYear): the financial year whose published GDP deflator index is 100 in the default vintage, the year Real.Deflate rebases to. For titles and alt text that name the price base. BLANK unless the vintage has exactly one such year.
+
+```dax
+Real.BaseYear ()
 ```
 
 #### Restatement in Release
@@ -1465,7 +1475,7 @@ Format string expression:
 
 Display folder `Report Labels`.
 
-The alt text of the executive summary's trend chart with its main finding: the span of closed years, the last full year's outturn in 2025-26 prices and its change since the first year, and the highest year. Billions to the nearest whole number.
+The alt text of the executive summary's trend chart with its main finding: the span of closed years, the last full year's outturn in the prices of [Price Base Year] and its change since the first year, and the highest year. Billions to the nearest whole number. The years are the closed years ('Fiscal Year'[Is Closed Year]), the chart's own filter. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 
 ```dax
 VAR Years =
@@ -1482,17 +1492,27 @@ VAR LastValue = MAXX ( FILTER ( Years, 'Fiscal Year'[Financial Year] = LastYear 
 VAR Peak = TOPN ( 1, Years, [@v], DESC )
 VAR Change = DIVIDE ( LastValue - FirstValue, FirstValue )
 RETURN
-    "Column chart of outturn of all budgets by financial year, " & FirstYear & " to " & LastYear & ", in 2025-26 prices. "
+    "Column chart of outturn of all budgets by financial year, " & FirstYear & " to " & LastYear & ", in " & [Price Base Year] & " prices. "
         & LastYear & " was £" & FORMAT ( DIVIDE ( LastValue, 1000000 ), "#,0" ) & "bn, " & FORMAT ( ABS ( Change ), "0%" )
         & IF ( Change >= 0, " above ", " below " ) & FirstYear & "; the highest year was "
         & MAXX ( Peak, 'Fiscal Year'[Financial Year] ) & " at £" & FORMAT ( DIVIDE ( MAXX ( Peak, [@v] ), 1000000 ), "#,0" ) & "bn."
+```
+
+#### Trend Chart Title
+
+Display folder `Report Labels`.
+
+The title of the executive summary's trend chart, for example "Outturn by year, all budgets, in 2025-26 prices": the price base from [Price Base Year], so the title names the prices the chart is in.
+
+```dax
+"Outturn by year, all budgets, in " & [Price Base Year] & " prices"
 ```
 
 #### Year to Date Message
 
 Display folder `Report Labels`.
 
-The year-to-date clause of the executive summary's headline, for example "2026-27 is £3.2bn (2.0%) over its phased plan to June": the current year to date against the phased plan (derived), with the status word from [Phased Plan Status] put as a direction. Under plan is favourable because the page shows spending only. Also the alt text of the second panel's cards. BLANK after a year-end release, when there is no year to date.
+The year-to-date clause of the executive summary's headline, for example "2026-27 is £3.2bn (2.0%) over its phased plan to June": the current year to date against the phased plan (derived), with the status word from [Phased Plan Status] put as a direction. Under plan is favourable because the page shows spending only. BLANK after a year-end release, when there is no year to date. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 
 ```dax
 VAR YearToDate = FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Year To Date] )
@@ -1508,23 +1528,36 @@ RETURN
     )
 ```
 
+#### Year to Date Outturn Alt Text
+
+Display folder `Report Labels`.
+
+The alt text of the executive summary's second-panel outturn card, for example "Outturn on the plan's basis, DEL, year to date to June 2026: £163.4bn", in billions to one decimal (Position.YearToDateAltText). After a year-end release, "not yet available". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
+
+```dax
+Position.YearToDateAltText (
+    "Outturn on the plan's basis, DEL",
+    FORMAT ( DIVIDE ( Position.YearToDate ( [Outturn (plan basis)] ), 1000000 ), "£#,0.0" ) & "bn"
+)
+```
+
 #### Year to Date Panel Subtitle
 
 Display folder `Report Labels`.
 
-The subtitle of the executive summary's second panel: [Plan Source and Grain] for the current year, with the derived monthly phasing named. After a year-end release it says why the panel is empty and where the closed year is, for example "No in-year release for 2026-27 yet; 2025-26 closed in the first panel".
+The subtitle of the executive summary's second panel: [Plan Source and Grain] for the current year, with the derived monthly phasing named. After a year-end release it says why the panel is empty and where the closed year is, for example "No 2026-27 data released yet. Full-year 2025-26 is in the first panel." The following year is built from the current year's start, so it is named even when 'Fiscal Year' has no row for it yet. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 
 ```dax
 VAR HasYearToDate = NOT ISEMPTY ( FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Year To Date] ) )
 VAR CurrentStart = MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Current Year] ), 'Fiscal Year'[Year Start] )
 VAR CurrentYear = MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Current Year] ), 'Fiscal Year'[Financial Year] )
-VAR FollowingYear = MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Year Start] = CurrentStart + 1 ), 'Fiscal Year'[Financial Year] )
+VAR FollowingYear = FORMAT ( CurrentStart + 1, "0" ) & "-" & RIGHT ( FORMAT ( CurrentStart + 2, "0" ), 2 )
 RETURN
     IF (
         HasYearToDate,
         CALCULATE ( [Plan Source and Grain], REMOVEFILTERS ( 'Fiscal Period' ), REMOVEFILTERS ( 'Fiscal Year' ), 'Fiscal Year'[Is Current Year] = TRUE () )
             & "; derived monthly phasing",
-        "No in-year release for " & FollowingYear & " yet; " & CurrentYear & " closed in the first panel"
+        "No " & FollowingYear & " data released yet. Full-year " & CurrentYear & " is in the first panel."
     )
 ```
 
@@ -1532,7 +1565,7 @@ RETURN
 
 Display folder `Report Labels`.
 
-The title of the executive summary's second panel, for example "Variance to phased plan, YTD to Jun 2026 (DEL)": the latest period of the latest release. After a year-end release, when there is no year to date, "Variance to phased plan, no year to date yet (DEL)".
+The title of the executive summary's second panel, for example "Variance to phased plan, YTD to Jun 2026 (DEL)": the latest period of the latest release. After a year-end release, when there is no year to date, "Variance to phased plan, no year to date yet (DEL)". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 
 ```dax
 VAR LatestMonth = MAXX ( FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Latest Period] ), 'Fiscal Period'[Month Start Date] )
@@ -1543,6 +1576,62 @@ RETURN
         "Variance to phased plan, YTD to " & FORMAT ( LatestMonth, "mmm yyyy" ) & " (DEL)",
         "Variance to phased plan, no year to date yet (DEL)"
     )
+```
+
+#### Year to Date Phased Plan Alt Text
+
+Display folder `Report Labels`.
+
+The alt text of the executive summary's second-panel phased plan card, for example "Phased plan (derived), DEL, year to date to June 2026: £160.2bn", in billions to one decimal (Position.YearToDateAltText). After a year-end release, "not yet available". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
+
+```dax
+Position.YearToDateAltText (
+    "Phased plan (derived), DEL",
+    FORMAT ( DIVIDE ( Position.YearToDate ( [Plan (phased)] ), 1000000 ), "£#,0.0" ) & "bn"
+)
+```
+
+#### Year to Date Status Alt Text
+
+Display folder `Report Labels`.
+
+The alt text of the executive summary's second-panel status card, for example "Status against the phased plan, DEL, year to date to June 2026: Over plan" (Position.YearToDateAltText). After a year-end release, "not yet available". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
+
+```dax
+Position.YearToDateAltText ( "Status against the phased plan, DEL", Position.YearToDate ( [Phased Plan Status Word] ) )
+```
+
+#### Year to Date Variance % Alt Text
+
+Display folder `Report Labels`.
+
+The alt text of the executive summary's second-panel variance % card, for example "Variance to phased plan as a percentage, DEL, year to date to June 2026: 2.0% over the phased plan": the percentage rounded to 0.1% as the card shows it, with a direction word (Position.YearToDateAltText). After a year-end release, "not yet available". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
+
+```dax
+VAR Rounded = ROUND ( Position.YearToDate ( [Variance to Phased Plan %] ), 3 )
+VAR Words =
+    SWITCH (
+        TRUE (),
+        Rounded < 0, FORMAT ( - Rounded, "0.0%" ) & " under the phased plan",
+        Rounded > 0, FORMAT ( Rounded, "0.0%" ) & " over the phased plan",
+        "0.0%, on the phased plan"
+    )
+RETURN
+    Position.YearToDateAltText ( "Variance to phased plan as a percentage, DEL", Words )
+```
+
+#### Year to Date Variance Alt Text
+
+Display folder `Report Labels`.
+
+The alt text of the executive summary's second-panel variance card, for example "Variance to phased plan, DEL, year to date to June 2026: £3.2bn (2.0%) over the phased plan" (Position.YearToDateAltText, PlanStatus.Phrase). After a year-end release, "not yet available". Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
+
+```dax
+VAR Code = Position.YearToDate ( [Phased Plan Status] )
+VAR Actual = Position.YearToDate ( [Outturn (plan basis)] )
+VAR PhasedPlan = Position.YearToDate ( [Plan (phased)] )
+RETURN
+    Position.YearToDateAltText ( "Variance to phased plan, DEL", PlanStatus.Phrase ( Code, Actual - PhasedPlan, PhasedPlan, "the phased plan" ) )
 ```
 
 ### Fact Pay Bridge (derived)
@@ -1977,7 +2066,7 @@ RETURN
 
 Display folder `Plan\Status`.
 
-The status of the actual against the full plan in the filter context: 1 favourable, 0 on plan, -1 adverse. The variance percentage is [Outturn (plan basis)] less [Plan], divided by the absolute plan, through PlanStatus.FromVariance and [Plan Tolerance]. BLANK when either side is BLANK. The card's status word and the headline read it, so they cannot disagree.
+The status of the actual against the full plan in the filter context: 2 under plan by more than [Underspend Risk Threshold] (a forecasting risk), 1 under plan, 0 on plan, -1 over plan. The variance percentage is [Outturn (plan basis)] less [Plan], divided by the absolute plan, rounded to 0.1% and read through PlanStatus.FromVariance. BLANK when either side is BLANK. The card's status word and the headline read it, so they cannot disagree. Follows the filter context and does not read the reporting position, so it works for any year, period or release in context.
 
 ```dax
 VAR Actual = [Outturn (plan basis)]
@@ -1998,7 +2087,7 @@ Format string expression:
 
 Display folder `Plan\Status`.
 
-[Plan Status] in words: Favourable, On plan or Adverse. BLANK when the status is BLANK. Shown on the executive summary's first panel.
+[Plan Status] in words (PlanStatus.Word): Under plan: forecasting risk, Under plan, On plan or Over plan. BLANK when the status is BLANK. Shown on the executive summary's first panel. Follows the filter context and does not read the reporting position, so it works for any year, period or release in context.
 
 ```dax
 PlanStatus.Word ( [Plan Status] )
@@ -2008,7 +2097,7 @@ PlanStatus.Word ( [Plan Status] )
 
 Display folder `Plan\Status`.
 
-The tolerance band of the plan status, as a share of the plan: a variance within plus or minus 0.5% of the plan is on plan (standards/stakeholders.md). Read only by PlanStatus.FromVariance.
+The tolerance band of the plan status, as a share of the plan: a variance within plus or minus 0.5% of the plan is on plan (standards/stakeholders.md). Read only by PlanStatus.FromVariance, which compares it with the variance rounded to 0.1%. A constant.
 
 ```dax
 0.005
@@ -2056,7 +2145,7 @@ Format string expression:
 
 Display folder `Plan\Status`.
 
-The variance percentage below which an underspend is flagged as a forecasting risk: -2%, more than 2% under plan (standards/stakeholders.md). Read only by PlanStatus.Phrase.
+The variance percentage below which an underspend is flagged as a forecasting risk: -2%, more than 2% under plan (standards/stakeholders.md). Read only by PlanStatus.FromVariance, which gives status code 2 when the variance rounded to 0.1% is below it. A constant.
 
 ```dax
 -0.02
@@ -2074,7 +2163,7 @@ Format string expression:
 
 Display folder `Plan\Derived`.
 
-The status of the actual against the phased plan (derived) in the filter context: 1 favourable, 0 on plan, -1 adverse. The variance percentage is [Outturn (plan basis)] less [Plan (phased)], divided by the absolute phased plan, through PlanStatus.FromVariance and [Plan Tolerance], the same rule as [Plan Status]. BLANK when either side is BLANK.
+The status of the actual against the phased plan (derived) in the filter context: 2 under plan by more than [Underspend Risk Threshold] (a forecasting risk), 1 under plan, 0 on plan, -1 over plan. The variance percentage is [Outturn (plan basis)] less [Plan (phased)], divided by the absolute phased plan, rounded to 0.1% and read through PlanStatus.FromVariance, the same rule as [Plan Status]. BLANK when either side is BLANK. Follows the filter context and does not read the reporting position, so it works for any year, period or release in context.
 
 ```dax
 VAR Actual = [Outturn (plan basis)]
@@ -2095,7 +2184,7 @@ Format string expression:
 
 Display folder `Plan\Derived`.
 
-[Phased Plan Status] in words: Favourable, On plan or Adverse. BLANK when the status is BLANK. Shown on the executive summary's second panel.
+[Phased Plan Status] in words (PlanStatus.Word): Under plan: forecasting risk, Under plan, On plan or Over plan. BLANK when the status is BLANK. Shown on the executive summary's second panel. Follows the filter context and does not read the reporting position, so it works for any year, period or release in context.
 
 ```dax
 PlanStatus.Word ( [Phased Plan Status] )
@@ -3929,16 +4018,25 @@ The plan rows that the filter context selects, as a table of Fact Plan. Rows of 
 
 ### PlanStatus.FromVariance
 
-The plan status of a variance percentage (actual less plan, divided by the absolute plan, so a negative value is favourable for spending and for income): 1 favourable when below minus [Plan Tolerance], -1 adverse when above it, 0 on plan within the band, ends included. BLANK for a BLANK percentage. The one place the status rule is written.
+The plan status of a variance percentage (actual less plan, divided by the absolute plan, so a negative value is under plan, which is favourable for spending). The percentage is first rounded to 0.1% (three decimals), as the page shows it, so the status always matches the figure beside it. 2 under plan below [Underspend Risk Threshold] (favourable, but enough to flag as a forecasting risk), 1 under plan below minus [Plan Tolerance], 0 on plan within the band, ends included, -1 over plan above [Plan Tolerance]. BLANK for a BLANK percentage. The one place the status rule is written and the only reader of both thresholds; the sign of a code is its direction (1 under, 0 on, -1 over).
 
 ```dax
 ( pct : ANYVAL ) =>
-    IF ( ISBLANK ( pct ), BLANK (), IF ( pct > [Plan Tolerance], -1, IF ( pct < - [Plan Tolerance], 1, 0 ) ) )
+    VAR Rounded = ROUND ( pct, 3 )
+    RETURN
+        SWITCH (
+            TRUE (),
+            ISBLANK ( pct ), BLANK (),
+            Rounded > [Plan Tolerance], -1,
+            Rounded < [Underspend Risk Threshold], 2,
+            Rounded < - [Plan Tolerance], 1,
+            0
+        )
 ```
 
 ### PlanStatus.Phrase
 
-A variance in words for the headline: a status code from a status measure, the variance and the plan it is measured against (GBP thousands), and the plan's name. Favourable reads "£8.5bn (1.3%) under plan" and adverse "£3.2bn (2.0%) over plan": direction words, not signs, and under is favourable because the page is spending only. On plan reads "on plan (+£1.3bn, +0.2%)" with a plus sign or a true minus sign. An underspend below [Underspend Risk Threshold] adds PlanStatus.RiskSuffix. Amounts in billions to one decimal, the share to one decimal.
+A variance in words for the headline: a status code from a status measure, the variance and the plan it is measured against (GBP thousands), and the plan's name. Under plan (code 1) reads "£8.5bn (1.3%) under plan" and over plan (code -1) "£3.2bn (2.0%) over plan": direction words, not signs, and under is favourable because the page is spending only. Code 2 adds PlanStatus.RiskSuffix to the under-plan words. On plan (code 0) reads "on plan (+£1.3bn, +0.2%)" with a plus sign or a true minus sign. It reads no threshold: the code carries the status. Amounts in billions to one decimal, the share to one decimal.
 
 ```dax
 ( code : ANYVAL, amount : ANYVAL, reference : ANYVAL, planNoun : STRING ) =>
@@ -3948,11 +4046,11 @@ A variance in words for the headline: a status code from a status measure, the v
     VAR SignBn = IF ( Bn > 0, "+", IF ( Bn < 0, UNICHAR ( 8722 ), "" ) )
     VAR SignPct = IF ( Pct > 0, "+", IF ( Pct < 0, UNICHAR ( 8722 ), "" ) )
     VAR Signed = SignBn & "£" & FORMAT ( ABS ( Bn ), "#,0.0" ) & "bn, " & SignPct & FORMAT ( ABS ( Pct ), "0.0%" )
-    VAR Risk = IF ( DIVIDE ( amount, ABS ( reference ) ) < [Underspend Risk Threshold], PlanStatus.RiskSuffix (), "" )
     RETURN
         SWITCH (
             code,
-            1, Size & " under " & planNoun & Risk,
+            2, Size & " under " & planNoun & PlanStatus.RiskSuffix (),
+            1, Size & " under " & planNoun,
             -1, Size & " over " & planNoun,
             0, "on " & planNoun & " (" & Signed & ")"
         )
@@ -3960,7 +4058,7 @@ A variance in words for the headline: a status code from a status measure, the v
 
 ### PlanStatus.RiskSuffix
 
-The words a clause of the headline adds when an underspend is beyond [Underspend Risk Threshold].
+The words a clause of the headline adds for status code 2: an underspend beyond [Underspend Risk Threshold].
 
 ```dax
 ( ) =>
@@ -3969,11 +4067,11 @@ The words a clause of the headline adds when an underspend is beyond [Underspend
 
 ### PlanStatus.Word
 
-The status word of a status code: 1 Favourable, 0 On plan, -1 Adverse, BLANK otherwise.
+The status word of a status code (PlanStatus.FromVariance): 2 "Under plan: forecasting risk", 1 "Under plan", 0 "On plan", -1 "Over plan", BLANK otherwise. Direction words, as in the headline (VAR-03, conflict C19); under plan is favourable because the page shows spending only.
 
 ```dax
 ( code : ANYVAL ) =>
-    SWITCH ( code, 1, "Favourable", 0, "On plan", -1, "Adverse" )
+    SWITCH ( code, 2, "Under plan: forecasting risk", 1, "Under plan", 0, "On plan", -1, "Over plan" )
 ```
 
 ### Pnl.AtPlanScope
@@ -4029,7 +4127,7 @@ The sign a statement line is presented in: -1 for a line shown with income posit
 
 ### Position.LastFullYear
 
-A measure at the last full year of the latest release ('Fiscal Year'[Is Last Full Year]), whatever year or period is in the filter context: the context of the executive summary's first and third panels and of the full-year clause of its headline.
+A measure at the last full year of the latest release ('Fiscal Year'[Is Last Full Year]), whatever year or period is in the filter context: the context of the executive summary's first and third panels and of the full-year clause of its headline. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 
 ```dax
 ( m : EXPR ) =>
@@ -4038,20 +4136,53 @@ A measure at the last full year of the latest release ('Fiscal Year'[Is Last Ful
 
 ### Position.YearToDate
 
-A measure over the year to date of the latest release ('Fiscal Period'[Is Year To Date]), whatever year or period is in the filter context: the context of the executive summary's second panel and of the year-to-date clause of its headline. BLANK after a year-end release, when no period is in the year to date.
+A measure over the year to date of the latest release ('Fiscal Period'[Is Year To Date]), whatever year or period is in the filter context: the context of the executive summary's second panel and of the year-to-date clause of its headline. BLANK after a year-end release, when no period is in the year to date. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
 
 ```dax
 ( m : EXPR ) =>
     CALCULATE ( m, REMOVEFILTERS ( 'Fiscal Period' ), REMOVEFILTERS ( 'Fiscal Year' ), 'Fiscal Period'[Is Year To Date] = TRUE () )
 ```
 
+### Position.YearToDateAltText
+
+The alt text of a card of the executive summary's second panel: the card's label, the year to date of the latest release and the card's value as text, for example "Phased plan, DEL, year to date to June 2026: £160.2bn". After a year-end release, when there is no year to date and the card shows a dash, the label and "not yet available", so a screen reader does not read the dash. Reports on the latest release only (the reporting-position flags of 'Fiscal Year' and 'Fiscal Period'); not for a page that lets the reader pick an earlier release.
+
+```dax
+( label : STRING, valueText : STRING ) =>
+    VAR HasYearToDate = NOT ISEMPTY ( FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Year To Date] ) )
+    VAR LatestMonth = MAXX ( FILTER ( ALL ( 'Fiscal Period' ), 'Fiscal Period'[Is Latest Period] ), 'Fiscal Period'[Month Start Date] )
+    VAR CurrentYear = MAXX ( FILTER ( ALL ( 'Fiscal Year' ), 'Fiscal Year'[Is Current Year] ), 'Fiscal Year'[Financial Year] )
+    RETURN
+        IF (
+            HasYearToDate,
+            label & ", year to date to " & FORMAT ( LatestMonth, "mmmm yyyy" ) & ": " & valueText,
+            label & ", year to date: not yet available, because the latest release closes " & CurrentYear
+        )
+```
+
+### Real.BaseYear
+
+The base year of the real-terms measures: the financial year whose published GDP deflator index is 100 in the default vintage (2025-26 in the October 2026 Budget vintage). BLANK unless exactly one year has index 100, so a vintage without one clear base gives no real-terms figure rather than one in the wrong prices. Read by Real.Deflate and [Price Base Year], so the prices a figure is in and the label that names them cannot disagree. A filter on Deflator does not move it.
+
+```dax
+( ) =>
+    VAR BaseYears =
+        CALCULATETABLE (
+            DISTINCT ( SELECTCOLUMNS ( FILTER ( Deflator, Deflator[Index Published] = 100 ), "Yr", Deflator[Financial Year] ) ),
+            REMOVEFILTERS ( Deflator ),
+            Deflator[Is Default Vintage] = TRUE ()
+        )
+    RETURN
+        IF ( COUNTROWS ( BaseYears ) = 1, MAXX ( BaseYears, [Yr] ) )
+```
+
 ### Real.Deflate
 
-A measure in 2025-26 prices: for each financial year in context it takes the measure for that year and multiplies it by the index of 2025-26 divided by the index of the year (Real.IndexTable, default vintage), then adds the years. A month takes the index of its financial year. BLANK, never the nominal figure, when a year that has an amount has no index. The index is not related to the facts, so a measure that is deflated sums the same facts as its nominal twin.
+A measure in the prices of the base year (Real.BaseYear, 2025-26 today): for each financial year in context it takes the measure for that year and multiplies it by the index of the base year divided by the index of the year (Real.IndexTable, default vintage), then adds the years. A month takes the index of its financial year. BLANK, never the nominal figure, when a year that has an amount has no index. The index is not related to the facts, so a measure that is deflated sums the same facts as its nominal twin.
 
 ```dax
 ( m : EXPR ) =>
-    VAR BaseYear = "2025-26"
+    VAR BaseYear = Real.BaseYear ()
     VAR YearsInContext = VALUES ( 'Fiscal Year'[Financial Year] )
     VAR IndexByYear = Real.IndexTable ( UNION ( YearsInContext, ROW ( "Financial Year", BaseYear ) ) )
     VAR BaseIndex = MAXX ( FILTER ( IndexByYear, [Yr] = BaseYear ), [Ix] )

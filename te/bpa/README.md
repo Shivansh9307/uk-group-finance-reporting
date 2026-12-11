@@ -127,6 +127,20 @@ A rule that is right in general and wrong for one object is switched off for tha
 | `measure:Fact Outturn[Trend Chart Alt Text]` | `UKFR_MEASURE_FORMAT_IN_SET` | A text measure: it returns a label for a page and not a number, so it has no number format. |
 | `measure:Fact Outturn[Department Chart Alt Text]` | `UKFR_MEASURE_FOLDER_AND_FORMAT` | A text measure: it returns a label for a page and not a number, so it has no number format. |
 | `measure:Fact Outturn[Department Chart Alt Text]` | `UKFR_MEASURE_FORMAT_IN_SET` | A text measure: it returns a label for a page and not a number, so it has no number format. |
+| `measure:Fact Outturn[Trend Chart Title]` | `UKFR_MEASURE_FOLDER_AND_FORMAT` | A text measure: it returns a label for a page and not a number, so it has no number format. |
+| `measure:Fact Outturn[Trend Chart Title]` | `UKFR_MEASURE_FORMAT_IN_SET` | A text measure: it returns a label for a page and not a number, so it has no number format. |
+| `measure:Fact Outturn[Price Base Year]` | `UKFR_MEASURE_FOLDER_AND_FORMAT` | A text measure: it returns a label for a page and not a number, so it has no number format. |
+| `measure:Fact Outturn[Price Base Year]` | `UKFR_MEASURE_FORMAT_IN_SET` | A text measure: it returns a label for a page and not a number, so it has no number format. |
+| `measure:Fact Outturn[Year to Date Variance Alt Text]` | `UKFR_MEASURE_FOLDER_AND_FORMAT` | A text measure: it returns a label for a page and not a number, so it has no number format. |
+| `measure:Fact Outturn[Year to Date Variance Alt Text]` | `UKFR_MEASURE_FORMAT_IN_SET` | A text measure: it returns a label for a page and not a number, so it has no number format. |
+| `measure:Fact Outturn[Year to Date Status Alt Text]` | `UKFR_MEASURE_FOLDER_AND_FORMAT` | A text measure: it returns a label for a page and not a number, so it has no number format. |
+| `measure:Fact Outturn[Year to Date Status Alt Text]` | `UKFR_MEASURE_FORMAT_IN_SET` | A text measure: it returns a label for a page and not a number, so it has no number format. |
+| `measure:Fact Outturn[Year to Date Variance % Alt Text]` | `UKFR_MEASURE_FOLDER_AND_FORMAT` | A text measure: it returns a label for a page and not a number, so it has no number format. |
+| `measure:Fact Outturn[Year to Date Variance % Alt Text]` | `UKFR_MEASURE_FORMAT_IN_SET` | A text measure: it returns a label for a page and not a number, so it has no number format. |
+| `measure:Fact Outturn[Year to Date Phased Plan Alt Text]` | `UKFR_MEASURE_FOLDER_AND_FORMAT` | A text measure: it returns a label for a page and not a number, so it has no number format. |
+| `measure:Fact Outturn[Year to Date Phased Plan Alt Text]` | `UKFR_MEASURE_FORMAT_IN_SET` | A text measure: it returns a label for a page and not a number, so it has no number format. |
+| `measure:Fact Outturn[Year to Date Outturn Alt Text]` | `UKFR_MEASURE_FOLDER_AND_FORMAT` | A text measure: it returns a label for a page and not a number, so it has no number format. |
+| `measure:Fact Outturn[Year to Date Outturn Alt Text]` | `UKFR_MEASURE_FORMAT_IN_SET` | A text measure: it returns a label for a page and not a number, so it has no number format. |
 | `measure:Fact Outturn[Outturn as at Release (naive)]` | `UNNECESSARY_MEASURES` | Kept on purpose as evidence: the plain form of Outturn as at Release, timed and traced in docs/performance.md and compared with the rewrite in tests 810 to 812. It is hidden and no report or measure reads it. |
 | `measure:Allocation Bridge (derived)[Allocated Amount (naive)]` | `UNNECESSARY_MEASURES` | Kept on purpose as evidence: the plain form of Allocated Amount, timed and traced in docs/performance.md and compared with the rewrite in tests 952 and 953. It is hidden and no report or measure reads it. |
 | `measure:Fact Outturn[Department Group Rank (YTD Variance %) (naive)]` | `UNNECESSARY_MEASURES` | Kept on purpose as evidence: the plain form of Department Group Rank (YTD Variance %), timed and traced in docs/performance.md and compared with the rewrite in test 813. It is hidden and no report or measure reads it. |

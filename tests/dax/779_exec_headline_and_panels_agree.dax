@@ -1,7 +1,8 @@
 // The executive summary as the latest release sets it, with the report filter on the plan measure (resource DEL
 // excluding depreciation and capital DEL): the headline sentence and its two clauses, the panel titles and subtitles, and
 // the figures and status words of the panel cards under the panels' own filters (Is Last Full Year for the first and third
-// panels, Is Year To Date for the second). The expected file rebuilds every text from the warehouse with the same
+// panels, Is Year To Date for the second), and the alt text of the second panel's cards ("not yet available" after a
+// year-end release). The expected file rebuilds every text from the warehouse with the same
 // rounding and words, so the test fails if the sentence and the panels disagree, or if either disagrees with the
 // warehouse. Variance percentages in parts per million.
 EVALUATE
@@ -26,6 +27,11 @@ CALCULATETABLE (
         ROW ( "item", "p2_variance", "value", CALCULATE ( [Variance to Phased Plan], 'Fiscal Period'[Is Year To Date] = TRUE () ) & "" ),
         ROW ( "item", "p2_variance_ppm", "value", ROUND ( CALCULATE ( [Variance to Phased Plan %], 'Fiscal Period'[Is Year To Date] = TRUE () ) * 1000000, 0 ) & "" ),
         ROW ( "item", "p2_status_word", "value", CALCULATE ( [Phased Plan Status Word], 'Fiscal Period'[Is Year To Date] = TRUE () ) ),
+        ROW ( "item", "p2_alt_variance", "value", [Year to Date Variance Alt Text] ),
+        ROW ( "item", "p2_alt_status", "value", [Year to Date Status Alt Text] ),
+        ROW ( "item", "p2_alt_variance_pct", "value", [Year to Date Variance % Alt Text] ),
+        ROW ( "item", "p2_alt_phased_plan", "value", [Year to Date Phased Plan Alt Text] ),
+        ROW ( "item", "p2_alt_outturn", "value", [Year to Date Outturn Alt Text] ),
         ROW ( "item", "p3_outturn", "value", CALCULATE ( [Outturn], 'Fiscal Year'[Is Last Full Year] = TRUE () ) & "" )
     ),
     TREATAS ( { "RDEL_EX_DEPN", "CDEL" }, 'Fact Plan'[Plan Measure] )
